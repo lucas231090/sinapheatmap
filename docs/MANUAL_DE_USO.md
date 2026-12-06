@@ -21,7 +21,6 @@
    - [5.5 Analisar Resultados (Heatmap, Bolhas e Fixações)](#55-analisar-resultados-heatmap-bolhas-e-fixações)
 6. [Guia do Participante (Quem Realiza o Teste)](#6-guia-do-participante-quem-realiza-o-teste)
 7. [Perguntas Frequentes e Solução de Problemas](#7-perguntas-frequentes-e-solução-de-problemas)
-8. [Checklist de Mídias (Screenshots Integrados e Vídeos Opcionais)](#8-checklist-de-mídias-screenshots-integrados-e-vídeos-opcionais)
 
 ---
 
@@ -415,36 +414,3 @@ Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
 | A opção de **Download de Vídeo** demora um pouco | O vídeo está sendo renderizado quadro a quadro em alta qualidade (60 fps, H.264) pelo servidor Remotion. | Mantenha a aba aberta até o banner *"Renderizando vídeo no servidor..."* concluir e o download iniciar automaticamente. |
 | No Gráfico de Fixações não aparecem círculos | A coleta foi muito curta ou o olhar não permaneceu estável em uma região de 50 px por pelo menos 80 ms. | Verifique a camada de **Bolhas** ou **Heatmap** para confirmar se houve pontos capturados para aquela peça/participante. |
 | A imagem exportada em PNG saiu sem a camada desejada | Apenas camadas marcadas como visíveis são incluídas na composição. | Ative os toggles desejados na barra lateral antes de clicar em **Baixar imagem**. |
-
----
-
-## 8. Checklist de Mídias (Screenshots Integrados e Vídeos Opcionais)
-
-### Screenshots Reais Capturados e Integrados (`docs/assets/images/` — 20/20 Concluídos)
-- [x] `01-tela-login.png` — Tela de Login (`/login`)
-- [x] `02-barra-navegacao.png` — Cabeçalho superior com ícones de tema, admin e sair
-- [x] `03-admin-painel-usuarios.png` — Painel `/admin` com lista de usuários
-- [x] `04-admin-modal-usuario.png` — Modal de criação/edição de usuário
-- [x] `05-pesquisador-home.png` — Página inicial `/home` com tabela de experimentos
-- [x] `06-tabela-acoes.png` — Detalhe dos botões de ação (criado vs importado)
-- [x] `07-criar-etapa1-basico.png` — Assistente Etapa 1 (Dados básicos)
-- [x] `08-criar-etapa2-amostras-pecas.png` — Assistente Etapa 2 (Amostras e Peças)
-- [x] `09-criar-etapa3-organizacao.png` — Assistente Etapa 3 (Organização final e randomização)
-- [x] `10-editar-importado.png` — Edição de experimento importado
-- [x] `11-importar-csv.png` — Página de importação `/import` com prévia de mídia
-- [x] `12-resultados-filtros.png` — Filtros superiores de `/heatmap/:id`
-- [x] `13-modos-estaticos-comparativo.png` — Heatmap, Bolhas (com hover) e Fixações (com tooltip) *(+ individuais `13a`, `13b`, `13c`)*
-- [x] `14-modo-video-player.png` — Player de vídeo Remotion com controles e Modo Fade
-- [x] `15-participante-boas-vindas.png` — Tela de boas-vindas do teste (`/test/:id`)
-- [x] `16-participante-tutorial.png` — Tela do vídeo tutorial
-- [x] `17-participante-alinhamento.png` — Alinhamento facial com elipse verde
-- [x] `18-participante-calibracao.png` — Calibração de 13 pontos em andamento
-- [x] `19-participante-execucao.png` — Contagem regressiva e pausa entre amostras
-- [x] `20-participante-conclusao.png` — Tela de agradecimento final
-
-### Vídeos Demonstrativos Opcionais (`docs/assets/videos/`)
-- [ ] `00-visao-geral-sistema.mp4` — Apresentação geral da plataforma (45–60s)
-- [ ] `01-fluxo-administrador.mp4` — Gestão de usuários no `/admin` (30–45s)
-- [ ] `02-criar-experimento.mp4` — Criação completa de experimento em 3 etapas (1–2 min)
-- [ ] `03-analise-e-exportacao-resultados.mp4` — Análise estática, modo vídeo, fade e exportação (1–2 min)
-- [ ] `04-jornada-participante.mp4` — Jornada do participante do início ao fim (1 min)

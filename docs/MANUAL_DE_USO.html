@@ -564,37 +564,6 @@
     .lightbox img { max-width: 94vw; max-height: 85vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
     .lightbox-cap { color: #e2e8f0; font-size: 0.9rem; font-weight: 600; text-align: center; }
 
-    .check-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      font-size: 0.81rem;
-    }
-    .check-item.done { border-color: rgba(22, 163, 74, 0.35); background: rgba(22, 163, 74, 0.07); }
-    .check-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-    .check-dot.ok { background: var(--green); color: #fff; }
-    .check-dot.opt { background: var(--border); color: var(--muted); }
-
     @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { position: static; height: auto; }
@@ -647,7 +616,6 @@
 
       <div class="nav-group-label">Apoio</div>
       <a class="nav-link" href="#faq">Perguntas Frequentes</a>
-      <a class="nav-link" href="#checklist-midias">Status das Mídias (20/20)</a>
     </aside>
 
     <!-- Main -->
@@ -1028,16 +996,6 @@
             <tr><td>PNG exportado saiu sem uma camada</td><td>Apenas camadas marcadas como visíveis entram na imagem.</td><td>Ative os toggles desejados na barra lateral antes de clicar em <strong>Baixar</strong>.</td></tr>
           </tbody>
         </table>
-      </section>
-
-      <!-- CHECKLIST DE MÍDIAS -->
-      <section class="section-card" id="checklist-midias" data-roles="all researcher admin">
-        <div class="section-kicker">Status da Documentação Visual</div>
-        <h2>Screenshots Reais Integrados (20/20) &amp; Vídeos Opcionais</h2>
-        <p>
-          Todas as <strong>20 capturas de tela reais</strong> do SinapHeatmap já estão salvas em <code>docs/assets/images/</code> e integradas neste manual (e no <code>MANUAL_DE_USO.md</code>). Caso deseje complementar futuramente com gravações de tela, salve os vídeos opcionais em <code>docs/assets/videos/</code>:
-        </p>
-        <div class="check-grid" id="mediaChecklist"></div>
       </section>
     </main>
   </div>
@@ -1468,42 +1426,6 @@
       setTimeout(() => { e.target.textContent = "Copiar exemplo"; }, 1600);
     });
     updateCsvPreview();
-
-    // ─── Status das Mídias (20/20 Prints Concluídos + 5 Vídeos Opcionais) ─────
-    const mediaList = [
-      ["01-tela-login.png", "Tela de Login (/login)", true],
-      ["02-barra-navegacao.png", "Barra de Navegação Superior", true],
-      ["03-admin-painel-usuarios.png", "Painel Admin (/admin)", true],
-      ["04-admin-modal-usuario.png", "Modal Nova Conta", true],
-      ["05-pesquisador-home.png", "Página Inicial (/home)", true],
-      ["06-tabela-acoes.png", "Ações da Tabela", true],
-      ["07-criar-etapa1-basico.png", "Criar Etapa 1 (Básico)", true],
-      ["08-criar-etapa2-amostras-pecas.png", "Criar Etapa 2 (Amostras/Peças)", true],
-      ["09-criar-etapa3-organizacao.png", "Criar Etapa 3 (Organização)", true],
-      ["10-editar-importado.png", "Editar Importado", true],
-      ["11-importar-csv.png", "Importar CSV (/import)", true],
-      ["12-resultados-filtros.png", "Filtros de Resultados", true],
-      ["13-modos-estaticos-comparativo.png", "Comparativo 3 Modos (+13a/b/c)", true],
-      ["14-modo-video-player.png", "Player Modo Vídeo (60 fps)", true],
-      ["15-participante-boas-vindas.png", "Participante: Boas-vindas", true],
-      ["16-participante-tutorial.png", "Participante: Tutorial", true],
-      ["17-participante-alinhamento.png", "Participante: Alinhamento Verde", true],
-      ["18-participante-calibracao.png", "Participante: Calibração 13 pts", true],
-      ["19-participante-execucao.png", "Participante: Contagem & Pausa", true],
-      ["20-participante-conclusao.png", "Participante: Agradecimento", true],
-      ["00-visao-geral-sistema.mp4", "Vídeo opcional: Visão geral", false],
-      ["02-criar-experimento.mp4", "Vídeo opcional: Criar estudo", false],
-      ["03-analise-e-exportacao-resultados.mp4", "Vídeo opcional: Análise/MP4", false],
-      ["04-jornada-participante.mp4", "Vídeo opcional: Participante", false],
-    ];
-    const checkGrid = document.getElementById("mediaChecklist");
-    mediaList.forEach(([file, label, done]) => {
-      checkGrid.innerHTML += `
-        <div class="check-item ${done ? "done" : ""}">
-          <span class="check-dot ${done ? "ok" : "opt"}">${done ? "✓" : "○"}</span>
-          <div><strong>${label}</strong><br/><code style="font-size:0.74rem">${file}</code></div>
-        </div>`;
-    });
   </script>
 </body>
 </html>
