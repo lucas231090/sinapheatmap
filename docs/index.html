@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentação — SinapHeatmap (SINAPEYE)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #00a8bc;
+      --accent-bright: #00bed5;
+      --accent-soft: #e0f7fa;
+      --accent-strong: #0e7490;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --border: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #22d3ee;
+        --accent-bright: #06b6d4;
+        --accent-soft: rgba(34, 211, 238, 0.12);
+        --accent-strong: #67e8f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+      width: 100%;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0e7490 55%, #00bed5 100%);
+      color: #ffffff;
+      border-radius: 28px;
+      padding: 44px 42px;
+      box-shadow: 0 20px 50px rgba(0, 168, 188, 0.22);
+      margin-bottom: 32px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.12;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      font-size: 1.04rem;
+      opacity: 0.94;
+      line-height: 1.6;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .kicker {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+    .card h2 { margin: 0; font-size: 1.45rem; font-weight: 800; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
+    .features {
+      margin: 4px 0 8px;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .actions {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .btn-primary {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--accent-bright);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      transition: filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-pill {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+    .btn-pill:hover { border-color: var(--accent); color: var(--accent-strong); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="badge">Sinapsense UFPR • Documentação Oficial</span>
+      <h1>SinapHeatmap (SINAPEYE)</h1>
+      <p>
+        Portal interativo de documentação do sistema de eye-tracking via webcam, mapas de calor,
+        gráficos de fixação e caminhos de sacada. Explore os guias abaixo diretamente pelo navegador
+        ou salve em PDF para apresentar em reuniões e artigos.
+      </p>
+    </header>
+
+    <section class="cards">
+      <article class="card">
+        <span class="kicker">Guia Prático Interativo</span>
+        <h2>Manual de Uso do Sistema</h2>
+        <p>
+          Passo a passo interativo dividido por perfil de usuário, com simulações clicáveis das telas
+          do sistema para aprender sem precisar ler manuais longos.
+        </p>
+        <ul class="features">
+          <li>Filtro direto por perfil: Participante, Pesquisador ou Administrador</li>
+          <li>Playground ao vivo do painel de resultados (Heatmap, Bolhas, Fixações e Modo Vídeo)</li>
+          <li>Tour clicável das 6 etapas do teste e modelos de CSV prontos para copiar</li>
+        </ul>
+        <div class="actions">
+          <a class="btn-primary" href="./MANUAL_DE_USO.html">Abrir Manual Interativo →</a>
+          <a class="btn-pill" href="./MANUAL_DE_USO.html#participante">Participante</a>
+          <a class="btn-pill" href="./MANUAL_DE_USO.html#pesquisador">Pesquisador</a>
+          <a class="btn-pill" href="./MANUAL_DE_USO.html#administrador">Admin</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <span class="kicker">Ciência &amp; Algoritmos</span>
+        <h2>Fundamentos Matemáticos</h2>
+        <p>
+          Explicação didática, sem jargão e com referências visuais de cada tecnologia e fórmula
+          usada no eye-tracking e nos três tipos de visualização.
+        </p>
+        <ul class="features">
+          <li>Glossário visual: MediaPipe (478 pontos), Yaw/Pitch/Roll e Fixação vs. Sacada</li>
+          <li>5 simuladores interativos: EAR/Piscada, EMA Adaptativa, Fade 3s, I-DT e RDP</li>
+          <li>Equações renderizadas em LaTeX (KaTeX) e tabela de todas as constantes do código</li>
+        </ul>
+        <div class="actions">
+          <a class="btn-primary" href="./FORMULAS_MATEMATICAS.html">Abrir Guia Matemático →</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      SinapHeatmap (SINAPEYE) • Documentação interativa pronta para GitHub Pages e uso offline.
+    </footer>
+  </div>
+</body>
+</html>
