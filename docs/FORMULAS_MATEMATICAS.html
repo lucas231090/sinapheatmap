@@ -26,6 +26,7 @@
       --text: #0f172a;
       --muted: #475569;
       --accent: #00a8bc;
+      --accent-bright: #00bed5;
       --accent-soft: #e0f7fa;
       --accent-strong: #0e7490;
       --green: #16a34a;
@@ -44,6 +45,7 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #22d3ee;
+      --accent-bright: #06b6d4;
       --accent-soft: rgba(34, 211, 238, 0.12);
       --accent-strong: #67e8f9;
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
@@ -60,11 +62,10 @@
       transition: background 0.25s, color 0.25s;
     }
 
-    /* Layout principal */
     .layout {
       display: grid;
-      grid-template-columns: 275px minmax(0, 1fr);
-      max-width: 1380px;
+      grid-template-columns: 280px minmax(0, 1fr);
+      max-width: 1400px;
       margin: 0 auto;
       gap: 28px;
       padding: 24px;
@@ -79,18 +80,18 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px 18px;
+      padding: 20px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
     .brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding-bottom: 14px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
     .brand-title {
@@ -99,8 +100,9 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--accent-strong);
+      text-decoration: none;
     }
-    .brand-sub { font-size: 0.75rem; color: var(--muted); }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); }
     .toolbar-btns { display: flex; gap: 6px; }
     .icon-btn {
       border: 1px solid var(--border);
@@ -108,15 +110,21 @@
       color: var(--text);
       border-radius: 10px;
       padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      text-decoration: none;
     }
     .icon-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .icon-btn.primary {
+      background: var(--accent-bright);
+      color: #0f172a;
+      border-color: var(--accent-bright);
+    }
 
     .nav-group-label {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.12em;
@@ -127,17 +135,17 @@
       display: block;
       text-decoration: none;
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       padding: 5px 10px;
       border-radius: 10px;
       transition: background 0.15s, color 0.15s;
     }
-    .nav-link:hover {
+    .nav-link:hover, .nav-link.active {
       background: var(--accent-soft);
       color: var(--accent-strong);
+      font-weight: 600;
     }
 
-    /* Conteúdo */
     main {
       display: flex;
       flex-direction: column;
@@ -146,7 +154,7 @@
     }
 
     .hero {
-      background: linear-gradient(135deg, #0e7490 0%, #00bed5 55%, #0284c7 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #0e7490 52%, #00bed5 100%);
       color: #ffffff;
       border-radius: 24px;
       padding: 36px 40px;
@@ -154,11 +162,11 @@
     }
     .hero-badge {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -175,6 +183,20 @@
       max-width: 820px;
       font-size: 1rem;
       opacity: 0.95;
+    }
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
 
     .section-card {
@@ -194,7 +216,7 @@
     }
     h2 {
       margin: 0 0 16px;
-      font-size: 1.6rem;
+      font-size: 1.58rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -220,10 +242,9 @@
       flex-shrink: 0;
     }
 
-    /* Cartões de explicação de tecnologias para iniciantes */
     .tech-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
       margin: 18px 0;
     }
@@ -239,7 +260,7 @@
     .tech-tag {
       display: inline-block;
       align-self: flex-start;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -248,18 +269,40 @@
       background: var(--accent-soft);
       color: var(--accent-strong);
     }
-    .tech-card h4 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 800;
-    }
-    .tech-card p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .tech-card h4 { margin: 0; font-size: 0.98rem; font-weight: 800; }
+    .tech-card p { margin: 0; font-size: 0.87rem; color: var(--muted); }
 
-    /* Figuras e referências visuais */
+    /* Guia de símbolos matemáticos */
+    .symbol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .symbol-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .symbol-glyph {
+      min-width: 56px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--accent-strong);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+    .symbol-desc { font-size: 0.82rem; line-height: 1.4; }
+    .symbol-desc strong { display: block; font-size: 0.85rem; }
+    .symbol-desc span { color: var(--muted); }
+
     .figure-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -291,19 +334,9 @@
       padding: 10px 12px;
       font-size: 0.83rem;
     }
-    .figure-label-item strong {
-      display: block;
-      margin-bottom: 2px;
-      font-size: 0.88rem;
-    }
-    .figure-caption {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      text-align: left;
-    }
+    .figure-label-item strong { display: block; margin-bottom: 2px; font-size: 0.88rem; }
+    .figure-caption { margin-top: 10px; font-size: 0.84rem; color: var(--muted); text-align: left; }
 
-    /* Caixa de fórmula destacada */
     .formula-box {
       background: var(--surface-alt);
       border-left: 4px solid var(--accent);
@@ -312,24 +345,18 @@
       margin: 14px 0;
       overflow-x: auto;
     }
-    .formula-caption {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
+    .formula-caption { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
 
-    /* Caixa de tradução simples / analogia */
     .intuition {
       background: var(--accent-soft);
       border: 1px solid rgba(0, 190, 213, 0.3);
       border-radius: 14px;
       padding: 14px 18px;
       margin: 14px 0;
-      font-size: 0.93rem;
+      font-size: 0.92rem;
     }
     .intuition strong { color: var(--accent-strong); }
 
-    /* Caixa de "Lendo a fórmula em voz alta" */
     .plain-read {
       background: rgba(124, 58, 237, 0.07);
       border: 1px solid rgba(124, 58, 237, 0.22);
@@ -342,12 +369,42 @@
     body.dark .plain-read { background: rgba(167, 139, 250, 0.12); border-color: rgba(167, 139, 250, 0.28); }
     body.dark .plain-read strong { color: #c4b5fd; }
 
-    /* Tabelas */
+    /* Exemplo numérico expansível */
+    details.worked-example {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 0.89rem;
+    }
+    details.worked-example summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--accent-strong);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    details.worked-example summary::before {
+      content: "▸";
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    details.worked-example[open] summary::before { transform: rotate(90deg); }
+    details.worked-example .ex-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 14px 0;
-      font-size: 0.89rem;
+      font-size: 0.88rem;
     }
     th, td {
       text-align: left;
@@ -357,7 +414,7 @@
     th {
       background: var(--surface-alt);
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--muted);
@@ -381,58 +438,56 @@
     }
     .sim-title {
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--accent-strong);
       display: flex;
       align-items: center;
       gap: 8px;
     }
+    .sim-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .sim-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.05fr 0.95fr;
       gap: 20px;
       align-items: center;
     }
-    .controls { display: flex; flex-direction: column; gap: 12px; }
+    .controls { display: flex; flex-direction: column; gap: 11px; }
     .control-row label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
     .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-      gap: 10px;
-      margin-top: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
     }
     .metric {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 11px;
     }
-    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
-    .metric-val { font-size: 1.12rem; font-weight: 800; margin-top: 2px; }
+    .metric-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .metric-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
 
     .badge {
       display: inline-block;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
     }
     .badge-open { background: rgba(22, 163, 74, 0.16); color: var(--green); }
     .badge-blink { background: rgba(220, 38, 38, 0.16); color: var(--red); }
     .badge-warn { background: rgba(217, 119, 6, 0.16); color: var(--amber); }
 
-    .svg-stage {
+    .svg-stage, canvas.sim-canvas {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -440,6 +495,7 @@
       height: auto;
       display: block;
     }
+    canvas.sim-canvas { cursor: crosshair; }
 
     .pipeline {
       display: grid;
@@ -453,8 +509,8 @@
       border-radius: 14px;
       padding: 14px;
     }
-    .pipe-step strong { display: block; color: var(--accent-strong); font-size: 0.92rem; margin-bottom: 4px; }
-    .pipe-step span { font-size: 0.82rem; color: var(--muted); }
+    .pipe-step strong { display: block; color: var(--accent-strong); font-size: 0.9rem; margin-bottom: 4px; }
+    .pipe-step span { font-size: 0.81rem; color: var(--muted); }
 
     .heat-bar {
       height: 18px;
@@ -463,12 +519,7 @@
       border: 1px solid var(--border);
       margin: 10px 0 4px;
     }
-    .heat-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
+    .heat-labels { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); }
 
     .ref-list {
       list-style: none;
@@ -483,18 +534,14 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
-    .ref-list a {
-      color: var(--accent-strong);
-      font-weight: 700;
-      text-decoration: none;
-    }
+    .ref-list a { color: var(--accent-strong); font-weight: 700; text-decoration: none; }
     .ref-list a:hover { text-decoration: underline; }
 
     code {
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85em;
+      font-size: 0.84em;
       background: var(--surface-alt);
       padding: 2px 6px;
       border-radius: 6px;
@@ -507,7 +554,7 @@
     }
 
     @media print {
-      .sidebar, .icon-btn { display: none !important; }
+      .sidebar, .icon-btn, .sim-actions { display: none !important; }
       .layout { display: block; padding: 0; }
       .section-card, .sim-box, .figure-card { box-shadow: none; break-inside: avoid; }
       body { background: #fff; color: #000; }
@@ -520,8 +567,8 @@
     <aside class="sidebar">
       <div class="brand">
         <div>
-          <a href="./index.html" class="brand-title" style="text-decoration:none">SinapHeatmap</a>
-          <div class="brand-sub">Guia Matemático Visual</div>
+          <a href="./index.html" class="brand-title">SinapHeatmap</a>
+          <div class="brand-sub">Guia Matemático Interativo</div>
         </div>
         <div class="toolbar-btns">
           <button class="icon-btn" id="themeBtn" title="Alternar tema">Tema</button>
@@ -530,128 +577,163 @@
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0">
-        <a class="icon-btn" href="./index.html" style="text-align:center;text-decoration:none">Portal</a>
-        <a class="icon-btn" href="./MANUAL_DE_USO.html" style="text-align:center;text-decoration:none">Manual</a>
+        <a class="icon-btn" href="./index.html" style="text-align:center">Portal</a>
+        <a class="icon-btn" href="./MANUAL_DE_USO.html" style="text-align:center">Manual</a>
       </div>
 
       <div class="nav-group-label">Para Começar</div>
-      <a class="nav-link" href="#conceitos-base">Tecnologias Explicadas (Sem Jargão)</a>
+      <a class="nav-link" href="#conceitos-base">Tecnologias Sem Jargão</a>
+      <a class="nav-link" href="#simbolos">Guia de Símbolos</a>
       <a class="nav-link" href="#tres-modos">Os 3 Tipos de Gráfico</a>
       <a class="nav-link" href="#pipeline">Fluxo Matemático Completo</a>
 
       <div class="nav-group-label">1. Eye-Tracking</div>
-      <a class="nav-link" href="#et-geometria">Malha Facial &amp; Íris</a>
-      <a class="nav-link" href="#et-ear">EAR &amp; Detecção de Piscada</a>
-      <a class="nav-link" href="#et-pose">Postura da Cabeça (Yaw/Pitch/Roll)</a>
-      <a class="nav-link" href="#et-ridge">Calibração: Ridge + RANSAC</a>
-      <a class="nav-link" href="#et-ema">Suavização EMA Adaptativa</a>
+      <a class="nav-link" href="#et-geometria">Alinhamento &amp; Íris (Sim. 1)</a>
+      <a class="nav-link" href="#et-ear">EAR &amp; Piscada (Sim. 2)</a>
+      <a class="nav-link" href="#et-pose">Postura 3D &amp; 21 Features</a>
+      <a class="nav-link" href="#et-ridge">Ridge, Gauss-Jordan &amp; RANSAC (Sim. 3)</a>
+      <a class="nav-link" href="#et-ema">EMA Adaptativa (Sim. 4)</a>
+      <a class="nav-link" href="#et-escala">Fisher-Yates, Escala &amp; FPS</a>
 
       <div class="nav-group-label">2. Heatmaps</div>
-      <a class="nav-link" href="#hm-interp">Interpolação &amp; Kernel Térmico</a>
-      <a class="nav-link" href="#hm-video">Tempo Real &amp; Modo Fade (3s)</a>
+      <a class="nav-link" href="#hm-interp">Interpolação &amp; Kernel (Sim. 5)</a>
+      <a class="nav-link" href="#hm-video">60 fps &amp; Fade 3s (Sim. 6)</a>
 
       <div class="nav-group-label">3. Gaze Plots (Fixações)</div>
-      <a class="nav-link" href="#gp-idt">Algoritmo I-DT &amp; Centroides</a>
-      <a class="nav-link" href="#gp-raio">Raio Proporcional &amp; Setas</a>
+      <a class="nav-link" href="#gp-idt">Algoritmo I-DT (Sim. 7)</a>
+      <a class="nav-link" href="#gp-raio">Raio, Zoom, Setas &amp; Revisitas</a>
 
       <div class="nav-group-label">4. Bubble Maps (Sacadas)</div>
-      <a class="nav-link" href="#bm-rdp">Ramer-Douglas-Peucker (RDP)</a>
-      <a class="nav-link" href="#bm-hover">Zoom &amp; Hit-Testing</a>
+      <a class="nav-link" href="#bm-rdp">Ramer-Douglas-Peucker (Sim. 8)</a>
+      <a class="nav-link" href="#bm-hover">Zoom &amp; Hit-Testing 2 Passagens</a>
 
       <div class="nav-group-label">Consulta</div>
       <a class="nav-link" href="#tabela-constantes">Tabela de Constantes</a>
-      <a class="nav-link" href="#referencias">Referências Externas</a>
+      <a class="nav-link" href="#referencias">Referências Científicas</a>
     </aside>
 
     <!-- Conteúdo Principal -->
     <main>
       <header class="hero">
-        <span class="hero-badge">SINAPEYE • Guia Visual &amp; Didático</span>
+        <span class="hero-badge">SINAPEYE • Ciência, Algoritmos &amp; Simuladores</span>
         <h1>A Matemática por Trás do SinapHeatmap</h1>
         <p>
-          Não é preciso ser programador ou especialista em inteligência artificial para entender como o sistema funciona.
-          Este guia explica <strong>em português simples, com ilustrações e simuladores interativos</strong>, cada tecnologia
-          e fórmula usada para transformar o vídeo de uma webcam comum em <strong>Mapas de Calor</strong>,
+          Não é preciso ser programador ou especialista em visão computacional para entender cada equação do sistema.
+          Este guia combina <strong>explicações em português claro, exemplos resolvidos e 8 simuladores interativos</strong>
+          para mostrar exatamente como o vídeo de uma webcam comum vira <strong>Mapas de Calor</strong>,
           <strong>Gráficos de Fixação</strong> e <strong>Caminhos de Sacada</strong>.
         </p>
+        <div class="hero-stats">
+          <span class="hero-stat">478 Landmarks 3D</span>
+          <span class="hero-stat">21 Features Polinomiais</span>
+          <span class="hero-stat">Calibração 13 Pontos + RANSAC</span>
+          <span class="hero-stat">8 Simuladores Interativos</span>
+        </div>
       </header>
 
-      <!-- NOVA SEÇÃO: GLOSSÁRIO VISUAL DE TECNOLOGIAS -->
+      <!-- SEÇÃO 0: TECNOLOGIAS E SÍMBOLOS -->
       <section class="section-card" id="conceitos-base">
         <div class="section-kicker">Antes das Fórmulas • Guia para Iniciantes</div>
         <h2>As Tecnologias do Sistema Explicadas Sem Jargão</h2>
         <p>
-          Antes de ver qualquer equação, conheça as quatro ferramentas principais que trabalham juntas nos bastidores do SinapHeatmap:
+          Conheça as quatro peças principais que trabalham juntas nos bastidores do SinapHeatmap:
         </p>
 
         <div class="tech-grid">
           <div class="tech-card">
             <span class="tech-tag">Visão Computacional (Google)</span>
-            <h4>O que é MediaPipe FaceLandmarker?</h4>
+            <h4>MediaPipe FaceLandmarker</h4>
             <p>
-              É uma inteligência artificial gratuita criada pelo Google que roda <strong>diretamente no seu navegador</strong>
-              (sem enviar o vídeo do rosto para nenhum servidor). Ela olha cada quadro da webcam e posiciona uma
-              "malha invisível" com <strong>478 pontos anatômicos 3D</strong> (chamados de <em>landmarks</em>) ao redor do rosto,
-              pálpebras e centro das íris.
+              IA gratuita do Google que roda <strong>direto no navegador</strong> (o vídeo do rosto nunca sai do computador).
+              A cada quadro, ela posiciona uma malha 3D com <strong>478 pontos anatômicos</strong> (<em>landmarks</em>)
+              no rosto, pálpebras e centro das íris.
             </p>
           </div>
           <div class="tech-card">
             <span class="tech-tag">Medida Universal</span>
-            <h4>O que são Coordenadas Normalizadas (0 a 1)?</h4>
+            <h4>Coordenadas Normalizadas (0 a 1)</h4>
             <p>
-              Em vez de medir em pixels (que mudam de um notebook para um monitor 4K), o sistema converte posições para uma escala
-              de <strong>0% a 100%</strong> escrita entre <code>0,0</code> e <code>1,0</code>. Assim, <code>0,5</code> significa
-              sempre <strong>exatamente o centro da tela</strong>, em qualquer computador.
+              Em vez de pixels (que variam de um notebook a uma TV 4K), o sistema converte tudo para <strong>0% a 100%</strong>
+              escritos entre <code>0,0</code> e <code>1,0</code>. Assim, <code>(0,5; 0,5)</code> é sempre o
+              <strong>centro exato da tela</strong>.
             </p>
           </div>
           <div class="tech-card">
             <span class="tech-tag">Renderização Térmica</span>
-            <h4>O que faz o heatmap.js?</h4>
+            <h4>heatmap.js (Kernel Radial)</h4>
             <p>
-              É a biblioteca responsável por transformar coordenadas numéricas em manchas coloridas de calor.
-              Pense nela como um "spray transparente": cada ponto olhado borrifa uma camada suave; onde o olho passa
-              várias vezes, a cor acumula e vai do <strong>azul</strong> (pouca atenção) ao <strong>vermelho</strong> (foco intenso).
+              Funciona como um "spray transparente": cada olhar borrifa uma camada circular suave; onde vários pontos
+              se sobrepõem, o calor soma e muda de <strong>azul → verde → amarelo → vermelho</strong>.
             </p>
           </div>
           <div class="tech-card">
             <span class="tech-tag">Vídeos em 60 fps</span>
-            <h4>O que é Remotion?</h4>
+            <h4>Remotion</h4>
             <p>
-              É uma tecnologia que cria vídeos animados com código web. No SinapHeatmap, ela desenha <strong>60 quadros por segundo</strong>
-              sincronizando o vídeo/imagem de fundo com a movimentação exata do olhar — tanto para assistir no navegador quanto para baixar em MP4.
+              Motor de vídeo programático que desenha <strong>60 quadros por segundo</strong> sincronizando o estímulo
+              com a trajetória real do olhar — tanto no player do navegador quanto na exportação MP4 (H.264).
             </p>
           </div>
         </div>
 
-        <!-- IMAGEM DE REFERÊNCIA 1: MEDIAPIPE -->
+        <h3 id="simbolos"><span class="step-pill">∑</span> Como Ler Qualquer Símbolo Matemático Deste Guia</h3>
+        <div class="symbol-grid">
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\sum\)</div>
+            <div class="symbol-desc"><strong>Somatório</strong><span>Soma todos os itens de uma lista (ex.: somar todos os pontos de uma fixação).</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\sqrt{a^2+b^2}\)</div>
+            <div class="symbol-desc"><strong>Distância Euclidiana</strong><span>Teorema de Pitágoras: distância em linha reta entre dois pontos.</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\operatorname{clamp}\)</div>
+            <div class="symbol-desc"><strong>Limitar Intervalo</strong><span>Trava um número entre um mínimo e um máximo (ex.: manter dentro da tela <code>0..1</code>).</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\mathbf{w}\cdot\mathbf{f}\)</div>
+            <div class="symbol-desc"><strong>Produto Escalar</strong><span>Multiplica cada uma das 21 pistas pelo seu peso e soma tudo em um único valor.</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\lfloor x \rfloor\)</div>
+            <div class="symbol-desc"><strong>Parte Inteira (Piso)</strong><span>Arredonda sempre para baixo (ex.: \(\lfloor 95/30 \rfloor = 3\) passos).</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\operatorname{atan2}\)</div>
+            <div class="symbol-desc"><strong>Ângulo de Inclinação</strong><span>Calcula o ângulo (em radianos) da linha que liga dois pontos (usado no <em>roll</em>).</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(|x|\)</div>
+            <div class="symbol-desc"><strong>Valor Absoluto</strong><span>Ignora o sinal negativo para medir distância pura (ex.: \(|-0{,}35| = 0{,}35\)).</span></div>
+          </div>
+          <div class="symbol-item">
+            <div class="symbol-glyph">\(\iff / \land\)</div>
+            <div class="symbol-desc"><strong>"Se e somente se" / "E"</strong><span>Define regras exatas que precisam ser todas verdadeiras ao mesmo tempo.</span></div>
+          </div>
+        </div>
+
         <div class="figure-card">
           <img src="./assets/math/mediapipe-face-mesh.jpg" alt="Ilustração da malha facial de 478 pontos do MediaPipe destacando os olhos e o centro da íris" />
           <div class="figure-caption">
             <strong>Referência Visual — Como o MediaPipe "enxerga" seu rosto:</strong> a rede neural sobrepõe 478 pontos de referência
             em tempo real. No destaque ampliado à direita, os <strong>pontos em ciano</strong> marcam os quatro extremos do olho
             (canto externo, canto interno, pálpebra superior e inferior) e o <strong>ponto em coral</strong> marca o centro exato da íris.
-            É a partir dessas pequenas distâncias que toda a matemática começa!
           </div>
         </div>
 
-        <!-- COMO O OLHO HUMANO FUNCIONA + OS 3 MODOS -->
         <h3 id="tres-modos"><span class="step-pill">★</span> Como o Olho Funciona e a Diferença entre os 3 Gráficos</h3>
         <p>
-          Quando você olha para um anúncio ou site, seus olhos <strong>não deslizam suavemente como uma filmadora</strong>.
-          Na realidade, o olho humano alterna entre dois comportamentos:
+          O olho humano <strong>não desliza suavemente como uma câmera</strong>: ele alterna entre <strong>Fixações</strong>
+          (paradas de 80 ms a 500 ms em que o cérebro realmente lê e absorve conteúdo) e <strong>Sacadas</strong>
+          (saltos ultrarrápidos de 20–50 ms entre uma fixação e outra).
         </p>
-        <ul>
-          <li><strong>Fixação:</strong> o olho para quase imóvel por cerca de 80 ms a 500 ms em um ponto (ex.: um preço ou rosto). É <em>somente durante as fixações</em> que o cérebro realmente lê e absorve informação.</li>
-          <li><strong>Sacada:</strong> um salto ultrarrápido (muitas vezes em menos de 50 ms) levando o olhar de uma fixação para a próxima.</li>
-        </ul>
 
-        <!-- IMAGEM DE REFERÊNCIA 2: 3 MODOS -->
         <div class="figure-card">
-          <img src="./assets/math/visualizations-comparison.jpg" alt="Comparação visual entre Mapa de Calor (Heatmap), Gráfico de Fixação (Gaze Plot) e Caminho de Sacada (Bubble Map)" />
+          <img src="./assets/math/visualizations-comparison.jpg" alt="Comparação visual entre Mapa de Calor, Gráfico de Fixação e Caminho de Sacada" />
           <div class="figure-labels">
             <div class="figure-label-item">
               <strong style="color: #dc2626;">1. Mapa de Calor (Heatmap)</strong>
-              Responde: <em>"Onde as pessoas olharam mais?"</em> Ideal para resumir vários participantes em áreas quentes (vermelho) e frias (azul).
+              Responde: <em>"Onde as pessoas olharam mais?"</em> Resume dezenas de participantes em zonas quentes (vermelho) e frias (azul).
             </div>
             <div class="figure-label-item">
               <strong style="color: #0284c7;">2. Gráfico de Fixações (Gaze Plot)</strong>
@@ -659,32 +741,32 @@
             </div>
             <div class="figure-label-item">
               <strong style="color: #db2777;">3. Caminho de Sacada (Bubble Map)</strong>
-              Responde: <em>"Qual percurso o olhar desenhou na tela?"</em> Simplifica o excesso de pontos mantendo apenas as curvas reais do trajeto.
+              Responde: <em>"Qual percurso o olhar desenhou na tela?"</em> Remove ~70% do excesso de pontos preservando todas as curvas reais.
             </div>
           </div>
         </div>
       </section>
 
-      <!-- VISÃO GERAL DO PIPELINE -->
+      <!-- PIPELINE -->
       <section class="section-card" id="pipeline">
         <div class="section-kicker">Panorama</div>
         <h2>Linha de Montagem: Da Webcam até o Gráfico Final</h2>
         <div class="pipeline">
           <div class="pipe-step">
             <strong>1. Captura Facial</strong>
-            <span>MediaPipe identifica os olhos, a íris, a abertura das pálpebras (EAR) e a inclinação da cabeça.</span>
+            <span>MediaPipe extrai 478 pontos, calcula posição relativa da íris, abertura EAR e postura 3D da cabeça.</span>
           </div>
           <div class="pipe-step">
             <strong>2. Calibração &amp; Predição</strong>
-            <span>13 pontos calibram uma equação personalizada (RANSAC + Ridge). Um filtro adaptativo remove tremores.</span>
+            <span>13 alvos treinam 21 pesos (RANSAC + Ridge + Gauss-Jordan). Freio de piscada + EMA estabilizam o olhar.</span>
           </div>
           <div class="pipe-step">
             <strong>3. Agrupamento Visual</strong>
-            <span>Os pontos viram densidade térmica (Heatmap), paradas de foco (I-DT) ou trajeto enxuto (RDP).</span>
+            <span>Os pontos viram densidade térmica (Heatmap), paradas de foco (I-DT) ou trajeto simplificado (RDP).</span>
           </div>
           <div class="pipe-step">
             <strong>4. Escala &amp; Animação</strong>
-            <span>Adaptação para qualquer tamanho de monitor, zoom interativo e animação em 60 fps com Fade de 3s.</span>
+            <span>Remapeamento universal entre monitores, zoom interativo, hit-testing 2 passagens e vídeo 60 fps com Fade 3s.</span>
           </div>
         </div>
       </section>
@@ -694,54 +776,93 @@
         <div class="section-kicker">Parte 1 • Eye-Tracking</div>
         <h2>1. Do Vídeo da Webcam até o Ponto na Tela</h2>
 
-        <h3><span class="step-pill">1</span> Verificação de Alinhamento e Posição Relativa da Íris</h3>
+        <h3><span class="step-pill">1</span> Alinhamento Facial e Posição Relativa da Íris</h3>
         <p>
-          Para começar, o sistema verifica se o participante está bem posicionado na elipse da câmera usando a ponta do nariz
-          (ponto <code>1</code>) e as duas laterais do rosto (pontos <code>234</code> e <code>454</code>):
+          Primeiro, o sistema verifica se o participante está bem centralizado e na distância ideal usando a ponta do nariz
+          (ponto <code>1</code>) e as duas laterais do rosto (<code>234</code> e <code>454</code>). Na etapa de alinhamento, essa condição
+          deve permanecer válida por <strong>3 segundos consecutivos</strong> para liberar a calibração:
         </p>
         <div class="formula-box">
-          $$\text{Rosto Válido} \iff \big(0{,}35 < x_{1} < 0{,}65\big) \;\land\; \big(0{,}35 < y_{1} < 0{,}75\big) \;\land\; \big(0{,}20 < |x_{234} - x_{454}| < 0{,}60\big)$$
-        </div>
-        <div class="plain-read">
-          <strong>Lendo em português simples:</strong> o nariz precisa estar dentro do miolo da câmera (entre 35% e 65% na horizontal e entre 35% e 75% na vertical), e o rosto precisa ocupar entre <strong>20% e 60% da largura da imagem</strong> — nem longe demais, nem colado na lente.
+          $$W_{\text{rosto,x}} = |x_{234} - x_{454}|, \qquad \text{Rosto Válido} \iff \big(0{,}35 < x_{1} < 0{,}65\big) \;\land\; \big(0{,}35 < y_{1} < 0{,}75\big) \;\land\; \big(0{,}20 < W_{\text{rosto,x}} < 0{,}60\big)$$
         </div>
 
         <p>
-          Depois disso, em vez de usar a posição absoluta da íris na câmera (que mudaria toda vez que a pessoa se mexesse na cadeira),
-          o sistema mede <strong>onde a íris está dentro da própria "moldura" do olho</strong>. A largura (\(W\)) e a altura (\(H\))
-          de cada olho são calculadas pelo clássico <strong>Teorema de Pitágoras</strong> (distância euclidiana):
+          Em seguida, em vez de usar a posição absoluta da íris na câmera (que mudaria toda vez que a pessoa se ajeitasse na cadeira),
+          o sistema mede <strong>onde a íris está dentro da própria "moldura" do olho</strong>, usando o Teorema de Pitágoras
+          (com piso mínimo \(10^{-6}\) contra divisão por zero):
         </p>
         <div class="formula-box">
-          $$C_x = \frac{x_{\text{ext}} + x_{\text{int}}}{2}, \qquad W = \sqrt{(x_{\text{ext}} - x_{\text{int}})^2 + (y_{\text{ext}} - y_{\text{int}})^2}, \qquad H = \sqrt{(x_{\text{sup}} - x_{\text{inf}})^2 + (y_{\text{sup}} - y_{\text{inf}})^2}$$
-          $$r_X = \frac{x_{\text{íris,D}} - C_{x,D}}{W_D}, \quad r_Y = \frac{y_{\text{íris,D}} - C_{y,D}}{H_D}, \qquad \bar{X} = \frac{r_X + l_X}{2}, \quad \bar{Y} = \frac{r_Y + l_Y}{2}$$
-          <div class="formula-caption">
-            <strong>Por que dividir por \(W\) e \(H\)?</strong> Porque assim o resultado fica entre \(-0{,}5\) (extremo esquerdo/topo do olho) e \(+0{,}5\) (extremo direito/fundo), mesmo se você aproximar ou afastar o rosto um pouco da câmera! Fazer a média dos dois olhos (\(\bar{X}, \bar{Y}\)) reduz o ruído pela metade.
+          $$C_x = \frac{x_{\text{ext}} + x_{\text{int}}}{2}, \qquad W = \max\!\left(10^{-6},\,\sqrt{(x_{\text{ext}} - x_{\text{int}})^2 + (y_{\text{ext}} - y_{\text{int}})^2}\right), \qquad H = \max\!\left(10^{-6},\,\sqrt{(x_{\text{sup}} - x_{\text{inf}})^2 + (y_{\text{sup}} - y_{\text{inf}})^2}\right)$$
+          $$r_X = \frac{x_{468} - C_{x,D}}{W_D}, \quad r_Y = \frac{y_{468} - C_{y,D}}{H_D}, \qquad l_X = \frac{x_{473} - C_{x,E}}{W_E}, \quad l_Y = \frac{y_{473} - C_{y,E}}{H_E}, \qquad \bar{X} = \frac{r_X + l_X}{2}, \quad \bar{Y} = \frac{r_Y + l_Y}{2}$$
+        </div>
+
+        <details class="worked-example">
+          <summary>Exemplo numérico resolvido: por que dividir por W e H torna o rastreio imune à distância?</summary>
+          <div class="ex-body">
+            Suponha o olho direito com canto externo em <code>x = 0,375</code>, canto interno em <code>x = 0,425</code> e íris em <code>x = 0,410</code>.<br/>
+            • Centro do olho: \(C_{x,D} = (0{,}375 + 0{,}425)/2 = 0{,}400\) &nbsp;|&nbsp; Largura: \(W_D = 0{,}050\).<br/>
+            • Posição relativa: \(r_X = (0{,}410 - 0{,}400) / 0{,}050 = +0{,}20\) (+20% para a direita dentro do olho).<br/>
+            • Se a pessoa se afastar 20% da webcam, a largura encolhe para <code>0,040</code> e o deslocamento da íris encolhe para <code>0,008</code> — mas \(0{,}008 / 0{,}040\) continua sendo exatamente <strong>+0,20</strong>!
+          </div>
+        </details>
+
+        <!-- SIMULADOR 1 (NOVO!): ALINHAMENTO FACIAL & ÍRIS -->
+        <div class="sim-box">
+          <div class="sim-header">
+            <div class="sim-title">Simulador 1 — Alinhamento Facial &amp; Posição Relativa da Íris</div>
+            <span id="faceBadge" class="badge badge-open">ROSTO VÁLIDO — Elipse Verde</span>
+          </div>
+          <div class="sim-grid">
+            <svg class="svg-stage" viewBox="0 0 360 225" id="faceSvg" aria-label="Simulador de alinhamento facial e íris"></svg>
+            <div class="controls">
+              <div class="control-row">
+                <label><span>Posição Horizontal do Nariz (\(x_1\))</span><span id="fXVal">0.50</span></label>
+                <input type="range" id="fX" min="0.20" max="0.80" step="0.01" value="0.50" />
+              </div>
+              <div class="control-row">
+                <label><span>Largura do Rosto na Câmera (\(W_{\text{rosto}}\))</span><span id="fWVal">0.36</span></label>
+                <input type="range" id="fW" min="0.14" max="0.68" step="0.01" value="0.36" />
+              </div>
+              <div class="control-row">
+                <label><span>Direção da Íris dentro do Olho (\(r_X\))</span><span id="fIrisVal">+0.15</span></label>
+                <input type="range" id="fIris" min="-0.35" max="0.35" step="0.01" value="0.15" />
+              </div>
+              <div class="metrics">
+                <div class="metric"><div class="metric-label">Centro X</div><div class="metric-val" id="fCxOut">OK</div></div>
+                <div class="metric"><div class="metric-label">Distância</div><div class="metric-val" id="fDistOut">Ideal</div></div>
+                <div class="metric"><div class="metric-label">Íris r_X</div><div class="metric-val" id="fRxOut">+0.15</div></div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- SIMULADOR 1: EAR E PISCADA -->
-        <h3 id="et-ear"><span class="step-pill">2</span> EAR (Abertura do Olho) e Proteção Contra Piscadas</h3>
+        <!-- SIMULADOR 2 (APRIMORADO): EAR E PISCADA ANIMADA -->
+        <h3 id="et-ear"><span class="step-pill">2</span> EAR (Abertura do Olho), Histerese e Proteção Contra Piscadas</h3>
         <p>
-          Quando piscamos, a pálpebra superior desce sobre a íris e engana qualquer detector simples, fazendo parecer que o olhar
-          "despencou" para a parte inferior da tela. Para evitar esse erro, o sistema calcula o <strong>EAR (<em>Eye Aspect Ratio</em>)</strong> —
-          simplesmente a <strong>altura do olho dividida pela sua largura</strong> — e acompanha quão rápido esse valor cai de um quadro para o outro (\(v_{\text{EAR}}\)):
+          Quando piscamos, a pálpebra desce sobre a íris e enganaria qualquer detector simples, fazendo o olhar "cair" para a base da tela.
+          O sistema calcula o <strong>EAR (<em>Eye Aspect Ratio</em>)</strong> — altura dividida pela largura — e acompanha a sua
+          <strong>velocidade de queda</strong> \(v_{\text{EAR}}\) em um histórico dos últimos <strong>10 frames</strong>:
         </p>
         <div class="formula-box">
           $$\overline{\text{EAR}} = \frac{1}{2}\left(\frac{H_D}{W_D} + \frac{H_E}{W_E}\right), \qquad v_{\text{EAR}}(t) = \overline{\text{EAR}}(t) - \overline{\text{EAR}}(t - 1)$$
         </div>
         <div class="intuition">
-          <strong>Analogia do "Freio de Piscada":</strong> quando o olho começa a fechar (\(\overline{\text{EAR}} < 0{,}22\) ou queda mais rápida que \(-0{,}018/\text{frame}\)),
-          o sistema entra em modo <code>BLINKING</code> e <strong>congela o ponto de olhar</strong> no último lugar estável.
-          Quando o olho reabre (\(\overline{\text{EAR}} \ge 0{,}26\)), espera <strong>5 frames</strong> (cerca de 1/6 de segundo) para a íris estabilizar antes de retomar.
+          <strong>Por que usar dois limiares diferentes (0,22 para travar e 0,26 para liberar)?</strong><br/>
+          Essa faixa se chama <strong>histerese</strong> e impede o sistema de ficar piscando entre aberto/fechado quando o ruído oscila perto da borda.
+          Ao detectar \(\overline{\text{EAR}} < 0{,}22\) <strong>ou</strong> queda rápida \(v_{\text{EAR}} < -0{,}018/\text{frame}\), o estado muda para <code>BLINKING</code> e <strong>congela o último olhar estável</strong>.
+          Quando o olho reabre (\(\overline{\text{EAR}} \ge 0{,}26\)), entra em <code>RECOVERING</code> por <strong>5 frames</strong> antes de retomar. Se o rosto sair da câmera, o estado reseta para evitar dados congelados obsoletos.
         </div>
 
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Simulador Interativo — Teste o EAR abrindo e fechando o olho</div>
-            <span id="earBadge" class="badge badge-open">OPEN — Rastreamento ativo</span>
+            <div class="sim-title">Simulador 2 — Teste o EAR manualmente ou dispare uma Piscada Real</div>
+            <div class="sim-actions">
+              <button class="icon-btn primary" id="btnSimBlink">▶ Simular Piscada Real</button>
+              <span id="earBadge" class="badge badge-open">OPEN — Rastreamento ativo</span>
+            </div>
           </div>
           <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 180" id="earSvg" aria-label="Diagrama geométrico do olho e EAR"></svg>
+            <svg class="svg-stage" viewBox="0 0 360 205" id="earSvg" aria-label="Diagrama geométrico do olho, EAR e forma de onda da piscada"></svg>
             <div class="controls">
               <div class="control-row">
                 <label><span>Altura da Pálpebra (\(H\))</span><span id="earHVal">28 px</span></label>
@@ -752,173 +873,173 @@
                 <input type="range" id="earW" min="70" max="120" value="100" />
               </div>
               <div class="metrics">
-                <div class="metric">
-                  <div class="metric-label">EAR = H / W</div>
-                  <div class="metric-val" id="earOut">0.280</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Calibração?</div>
-                  <div class="metric-val" id="earCalib">Aceito</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Ação no Olhar</div>
-                  <div class="metric-val" id="earAction" style="font-size:0.92rem">Atualiza normal</div>
-                </div>
+                <div class="metric"><div class="metric-label">EAR = H / W</div><div class="metric-val" id="earOut">0.280</div></div>
+                <div class="metric"><div class="metric-label">Calibração?</div><div class="metric-val" id="earCalib">Aceito</div></div>
+                <div class="metric"><div class="metric-label">Estado</div><div class="metric-val" id="earAction" style="font-size:0.9rem">OPEN</div></div>
               </div>
+              <p style="font-size:0.8rem;color:var(--muted);margin:0">
+                Clique em <strong>Simular Piscada Real</strong> para ver a máquina <code>OPEN → BLINKING → RECOVERING (5 frames) → OPEN</code> congelando o olhar!
+              </p>
             </div>
           </div>
         </div>
 
-        <!-- POSTURA DA CABEÇA + IMAGEM -->
+        <!-- POSTURA DA CABEÇA + 21 FEATURES -->
         <h3 id="et-pose"><span class="step-pill">3</span> Postura da Cabeça (<em>Yaw, Pitch, Roll</em>) e as 21 Pistas</h3>
         <p>
-          Ninguém consegue ficar como uma estátua durante um teste. Como um leve giro de cabeça muda o ponto para onde os olhos
-          apontam, o sistema mede os <strong>três movimentos possíveis da cabeça no espaço 3D</strong>:
+          Como ninguém fica imóvel como uma estátua durante um experimento, o sistema mede os <strong>3 giros possíveis da cabeça no espaço 3D</strong>:
         </p>
 
-        <!-- IMAGEM DE REFERÊNCIA 3: YAW PITCH ROLL -->
         <div class="figure-card">
           <img src="./assets/math/head-pose-yaw-pitch-roll.jpg" alt="Ilustração dos três eixos de rotação da cabeça: Yaw, Pitch e Roll" />
           <div class="figure-labels">
             <div class="figure-label-item">
               <strong style="color: #0e7490;">Yaw (Guinada — seta azul)</strong>
-              Gesto de <strong>dizer "NÃO"</strong> com a cabeça (virar para a esquerda ou direita). Medido pela diferença de profundidade \(z\) entre os cantos dos olhos.
+              Gesto de <strong>dizer "NÃO"</strong> (virar esquerda/direita). Diferença de profundidade \(z\) entre os cantos dos olhos multiplicada por 10.
             </div>
             <div class="figure-label-item">
               <strong style="color: #d97706;">Pitch (Arfagem — seta amarela)</strong>
-              Gesto de <strong>dizer "SIM"</strong> com a cabeça (olhar para cima ou para baixo). Medido pela distância vertical entre o nariz e o ponto entre os olhos.
+              Gesto de <strong>dizer "SIM"</strong> (inclinar cima/baixo). Distância vertical entre nariz e entre-olhos dividida pela largura facial.
             </div>
             <div class="figure-label-item">
               <strong style="color: #dc2626;">Roll (Rolagem — seta coral)</strong>
-              Gesto de <strong>encostar a orelha no ombro</strong> (tombar a cabeça de lado). Medido pelo ângulo da reta que conecta o centro dos dois olhos.
+              Gesto de <strong>encostar a orelha no ombro</strong>. Ângulo \(\operatorname{atan2}\) da linha que liga os centros dos dois olhos.
             </div>
           </div>
         </div>
 
         <div class="formula-box">
-          $$\text{yaw} = (z_{263} - z_{33}) \times 10, \qquad \text{pitch} = \frac{y_{1} - y_{168}}{W_{\text{face}}}, \qquad \text{roll} = \operatorname{atan2}\!\big(C_{y,E} - C_{y,D},\; C_{x,E} - C_{x,D}\big)$$
+          $$\text{yaw} = (z_{263} - z_{33}) \times 10, \qquad \text{pitch} = \frac{y_{1} - y_{168}}{\max(W_{\text{face}},\, 10^{-6})}, \qquad \text{roll} = \operatorname{atan2}\!\big(C_{y,E} - C_{y,D},\; C_{x,E} - C_{x,D}\big)$$
           <div class="formula-caption">
-            <strong>O que é \(\operatorname{atan2}\)?</strong> É simplesmente uma função trigonométrica que calcula o ângulo de inclinação de uma linha a partir da sua altura e largura.
+            <strong>Por que multiplicar <code>yaw</code> por 10?</strong> A profundidade \(z\) do MediaPipe é cerca de 100× menor que as posições da íris. Na Regressão Ridge, variáveis muito pequenas exigiriam pesos enormes e seriam anuladas pela penalidade \(\lambda w_j^2\). O fator \(\times 10\) equilibra a escala para que giros de cabeça sejam realmente compensados!
           </div>
         </div>
 
         <p>
-          Com todas essas medidas prontas, o sistema monta para cada quadro uma <strong>"ficha de 21 pistas"</strong> (chamada em matemática de <em>vetor de features</em> \(\mathbf{f}\)):
+          Com todas as medidas prontas, cada quadro vira uma <strong>"ficha de 21 pistas"</strong> (vetor de <em>features</em> \(\mathbf{f} \in \mathbb{R}^{21}\)):
         </p>
         <div class="formula-box">
           $$\mathbf{f} = \big[\underbrace{1}_{\text{base}},\; \underbrace{l_X, l_Y, r_X, r_Y}_{\text{íris}},\; \underbrace{\bar{X}, \bar{Y}}_{\text{média}},\; \underbrace{l_X^2, l_Y^2, r_X^2, r_Y^2, \bar{X}^2, \bar{Y}^2}_{\text{curvatura nos cantos}},\; \underbrace{l_X r_X, l_Y r_Y}_{\text{concordância}},\; \underbrace{\text{yaw}, \text{pitch}, \text{roll}}_{\text{pose}},\; \underbrace{\bar{X}\cdot\text{yaw}, \bar{Y}\cdot\text{pitch}}_{\text{íris} \times \text{pose}},\; \underbrace{\overline{\text{EAR}}}_{\text{pálpebra}}\big]^T$$
         </div>
         <div class="plain-read">
-          <strong>Por que elevar ao quadrado (\(l_X^2, \bar{X}^2\)) e multiplicar íris pela postura (\(\bar{X}\cdot\text{yaw}\))?</strong>
-          Porque o olho humano é uma <strong>esfera</strong> e não uma superfície plana. Quando você olha para os cantos extremos da tela, o movimento da pupila deixa de ser uma linha reta e vira uma curva suave — e os termos quadráticos + interações com a cabeça capturam exatamente essa curvatura!
+          <strong>Por que elevar ao quadrado e multiplicar íris × postura?</strong>
+          Porque o globo ocular é uma <strong>esfera</strong>, não uma tela plana. Quando você olha para os cantos extremos, a projeção da pupila vira uma curva suave — e os termos quadráticos somados às interações \(\bar{X}\cdot\text{yaw}\) e \(\bar{Y}\cdot\text{pitch}\) capturam exatamente essa curvatura!
         </div>
 
-        <!-- CALIBRAÇÃO: RIDGE + RANSAC -->
-        <h3 id="et-ridge"><span class="step-pill">4</span> Calibração em 13 Pontos: Ensinando o Sistema (RANSAC + Ridge)</h3>
+        <!-- CALIBRAÇÃO: RIDGE + GAUSS-JORDAN + RANSAC -->
+        <h3 id="et-ridge"><span class="step-pill">4</span> Calibração em 13 Pontos: Ridge, Gauss-Jordan e RANSAC</h3>
         <p>
-          O rosto, a distância da tela e o tamanho do monitor mudam de pessoa para pessoa. Por isso existe a etapa de
-          <strong>calibração em 13 pontos</strong>: o participante olha para 13 posições conhecidas na tela enquanto o sistema grava
-          como estavam as "21 pistas" dos olhos em cada uma delas.
-        </p>
-        <p>
-          Ao final, precisamos achar uma <strong>receita de 21 pesos</strong> (\(\mathbf{w}_X\) para horizontal e \(\mathbf{w}_Y\) para vertical)
-          tal que multiplicar cada pista pelo seu peso e somar tudo devolva a coordenada certa da tela. Isso é feito combinando
-          dois métodos clássicos de estatística:
+          Os <strong>13 alvos</strong> começam pelos 4 cantos extremos (em <code>5%</code> e <code>95%</code>, evitando extrapolações arriscadas nas bordas),
+          seguidos por bordas, quadrantes internos e centro. Em cada ponto: <code>1000 ms</code> para localizar → <code>clearFrameBuffer()</code> (limpa o olhar do ponto anterior!) → <code>800 ms</code> coletando até 50 frames limpos (\(\overline{\text{EAR}} \ge 0{,}26\)) → <code>400 ms</code> de confirmação verde.
         </p>
         <div class="formula-box">
-          $$\mathbf{w} = \big(X^T X + \lambda I'\big)^{-1} X^T \mathbf{y}, \qquad \lambda = 0{,}005, \qquad I' = \operatorname{diag}(0, 1, 1, \dots, 1)$$
+          $$\min_{\mathbf{w}} \sum_{i=1}^{N} (\mathbf{f}_i \cdot \mathbf{w} - y_i)^2 + \lambda \sum_{j=1}^{20} w_j^2 \quad \Longrightarrow \quad \big(X^T X + \lambda I'\big)\mathbf{w} = X^T \mathbf{y}, \qquad \lambda = 0{,}005$$
           <div class="formula-caption">
-            <strong>Regressão Ridge (Mínimos Quadrados Regularizados):</strong> encontra a melhor receita de pesos que minimiza o erro nas 13 posições.
-            A pequena constante \(\lambda = 0{,}005\) funciona como um "amortecedor" que impede pesos exagerados (fenômeno chamado de <em>overfitting</em>, quando o modelo decora ruídos da webcam em vez de aprender o padrão real).
-            O sistema linear de 21 equações é resolvido pelo método clássico de <strong>Eliminação de Gauss-Jordan</strong>.
+            <strong>Regressão Ridge + Eliminação de Gauss-Jordan com Pivoteamento Parcial:</strong> a constante \(\lambda = 0{,}005\) (sem penalizar o bias \(w_0\)) evita <em>overfitting</em>. O sistema linear \(21 \times 21\) é resolvido permutando a linha de maior pivô \(|A_{k,i}|\) em cada coluna para estabilidade numérica, descartando matrizes singulares com \(|\text{pivô}| < 10^{-10}\).
           </div>
         </div>
         <div class="intuition">
-          <strong>E se a pessoa se distraiu durante a calibração? Entra o RANSAC!</strong><br />
-          Imagine tentar traçar a melhor linha reta por vários pontos, mas alguns pontos foram registrados enquanto o participante olhou para o celular (os chamados <em>outliers</em>).
-          O algoritmo <strong>RANSAC</strong> (<em>Random Sample Consensus</em>) faz <strong>200 sorteios</strong> de amostras, testa qual receita acerta o maior número de pontos dentro de uma margem de erro de <strong>4% da tela</strong> (os chamados <em>inliers</em>), e no final calcula a Regressão Ridge <strong>usando apenas os dados bons</strong>!
+          <strong>RANSAC Linear contra distrações:</strong> em <strong>200 iterações</strong>, o algoritmo sorteia 21 amostras distintas sem reposição, calcula um modelo Ridge candidato, conta quantos pontos concordam dentro da margem de <strong>4% da tela</strong> (<em>inliers</em>: \(|\mathbf{w}_{\text{cand}}\cdot\mathbf{f}_i - y_i| \le 0{,}04\)) e <strong>recalcula a Regressão Ridge final apenas sobre o maior conjunto de inliers</strong>! (Se houver menos de 21 amostras, recorre automaticamente ao Ridge direto.)
         </div>
 
-        <!-- Diagrama SVG dos 13 pontos + RANSAC -->
+        <!-- SIMULADOR 3 (NOVO!): RANSAC INTERATIVO + GRADE 13 PONTOS -->
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Referência Visual — Os 13 Pontos de Calibração e o Filtro RANSAC</div>
+            <div class="sim-title">Simulador 3 — Os 13 Pontos de Calibração e o RANSAC ao Vivo (Clique no gráfico à direita!)</div>
+            <div class="sim-actions">
+              <button class="icon-btn primary" id="btnAddOutliers">+ Adicionar 4 Distrações</button>
+              <button class="icon-btn" id="btnResetRansac">Limpar Distrações</button>
+            </div>
           </div>
           <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 210" aria-label="Grade dos 13 pontos de calibração">
-              <rect x="12" y="12" width="336" height="186" rx="10" fill="none" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5" />
+            <svg class="svg-stage" viewBox="0 0 360 220" aria-label="Grade dos 13 pontos de calibração">
+              <rect x="14" y="14" width="332" height="178" rx="10" fill="none" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5" />
               <g id="calibPointsGroup"></g>
-              <text x="180" y="206" text-anchor="middle" font-size="10" fill="#64748b">1–4 Cantos (5% / 95%) • 5–8 Bordas • 9–12 Quadrantes • 13 Centro</text>
+              <text x="180" y="210" text-anchor="middle" font-size="10" fill="#64748b">1–4 Cantos (5%/95%) • 5–8 Bordas • 9–12 Quadrantes • 13 Centro</text>
             </svg>
-            <svg class="svg-stage" viewBox="0 0 360 210" aria-label="Ilustração do RANSAC ignorando outliers">
-              <line x1="28" y1="180" x2="340" y2="180" stroke="#94a3b8" stroke-width="1.2" />
-              <line x1="28" y1="180" x2="28" y2="18" stroke="#94a3b8" stroke-width="1.2" />
-              <polygon points="36,148 332,36 332,68 36,180" fill="rgba(22, 163, 74, 0.14)" />
-              <line x1="36" y1="164" x2="332" y2="52" stroke="#16a34a" stroke-width="2.5" />
-              <line x1="36" y1="145" x2="332" y2="85" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4" />
-              <circle cx="65" cy="150" r="4.5" fill="#16a34a" />
-              <circle cx="95" cy="144" r="4.5" fill="#16a34a" />
-              <circle cx="135" cy="123" r="4.5" fill="#16a34a" />
-              <circle cx="170" cy="116" r="4.5" fill="#16a34a" />
-              <circle cx="215" cy="95" r="4.5" fill="#16a34a" />
-              <circle cx="255" cy="84" r="4.5" fill="#16a34a" />
-              <circle cx="295" cy="64" r="4.5" fill="#16a34a" />
-              <circle cx="115" cy="48" r="5" fill="#dc2626" />
-              <circle cx="270" cy="156" r="5" fill="#dc2626" />
-              <circle cx="310" cy="148" r="5" fill="#dc2626" />
-              <text x="42" y="28" font-size="10.5" font-weight="700" fill="#16a34a">━ Modelo RANSAC (ignora distrações)</text>
-              <text x="42" y="43" font-size="10.5" font-weight="700" fill="#dc2626">┄ Regressão comum (puxada pelos erros)</text>
-              <text x="184" y="200" text-anchor="middle" font-size="10" fill="#64748b">Verde = medições boas (inliers) • Vermelho = distrações (outliers)</text>
-            </svg>
-          </div>
-        </div>
-
-        <!-- SIMULADOR 2: EMA ADAPTATIVA -->
-        <h3 id="et-ema"><span class="step-pill">5</span> Suavização Inteligente — EMA Adaptativa</h3>
-        <p>
-          Mesmo calibrada, uma webcam comum gera pequenos tremores de um quadro para o outro. Um filtro de média comum
-          mistura a posição antiga com a nova para tirar a tremedeira — mas isso cria um problema: quando você mexe o olho
-          rapidamente para o outro lado da tela, um filtro rígido faz o ponto "arrastar" com atraso.
-        </p>
-        <p>
-          A <strong>EMA Adaptativa</strong> (<em>Média Móvel Exponencial Adaptativa</em>) resolve esse dilema mudando o peso \(\alpha\)
-          conforme o tamanho do salto \(d\):
-        </p>
-        <div class="formula-box">
-          $$d = \sqrt{(\hat{x}_t - x_{t-1})^2 + (\hat{y}_t - y_{t-1})^2}, \qquad \alpha(d) = \operatorname{clamp}\!\left(0{,}1 + \frac{d}{0{,}15}\cdot(0{,}9 - 0{,}1),\; 0{,}1,\; 0{,}9\right)$$
-          $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \alpha(d)\cdot(\hat{y}_t - y_{t-1})$$
-        </div>
-        <div class="plain-read">
-          <strong>Lendo em português simples:</strong> se o olho mexeu quase nada (\(d\) pequeno = tremor), o sistema confia só <strong>10%</strong> na posição nova e mantém o ponto firme. Se o olho deu um salto grande (\(d \ge 15\%\) da tela = sacada intencional), ele confia <strong>90%</strong> na posição nova e acompanha o movimento na hora!
-        </div>
-
-        <div class="sim-box">
-          <div class="sim-header">
-            <div class="sim-title">Simulador Interativo — Veja a EMA Adaptativa reagir a tremores vs. sacadas</div>
-            <span id="emaModeBadge" class="badge badge-open">Filtro forte (eliminando tremor)</span>
-          </div>
-          <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 155" id="emaSvg" aria-label="Simulador da EMA Adaptativa"></svg>
-            <div class="controls">
-              <div class="control-row">
-                <label><span>Distância do salto do olhar (\(d\), fração da tela)</span><span id="emaDVal">0.020</span></label>
-                <input type="range" id="emaD" min="0" max="0.30" step="0.005" value="0.02" />
-              </div>
-              <div class="metrics">
-                <div class="metric">
-                  <div class="metric-label">Peso α(d)</div>
-                  <div class="metric-val" id="emaAlpha">0.207</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Avanço imediato</div>
-                  <div class="metric-val" id="emaPct">20.7%</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Tremor absorvido</div>
-                  <div class="metric-val" id="emaDamp">79.3%</div>
-                </div>
+            <div>
+              <svg class="svg-stage" viewBox="0 0 360 220" id="ransacSvg" style="cursor:crosshair" aria-label="Simulador interativo de RANSAC vs regressão comum"></svg>
+              <div class="metrics" style="grid-template-columns:repeat(4,1fr)">
+                <div class="metric"><div class="metric-label">Inliers</div><div class="metric-val" id="rInliers" style="color:var(--green)">14</div></div>
+                <div class="metric"><div class="metric-label">Outliers</div><div class="metric-val" id="rOutliers" style="color:var(--red)">3</div></div>
+                <div class="metric"><div class="metric-label">Erro RANSAC</div><div class="metric-val" id="rErrRansac">0.9%</div></div>
+                <div class="metric"><div class="metric-label">Erro Comum</div><div class="metric-val" id="rErrOls" style="color:var(--red)">11.4%</div></div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 4 (APRIMORADO): EMA ADAPTATIVA -->
+        <h3 id="et-ema"><span class="step-pill">5</span> Suavização Inteligente — EMA Adaptativa</h3>
+        <p>
+          Webcams geram micro-tremores entre quadros. Um filtro rígido tira o tremor, mas cria atraso ("rastro lento") quando o olho salta.
+          A <strong>EMA Adaptativa</strong> ajusta o peso \(\alpha(d)\) automaticamente conforme o tamanho do salto \(d\):
+        </p>
+        <div class="formula-box">
+          $$d = \sqrt{(\hat{x}_t - x_{t-1})^2 + (\hat{y}_t - y_{t-1})^2}, \qquad \alpha(d) = \operatorname{clamp}\!\left(0{,}10 + \frac{d}{0{,}15}\cdot(0{,}90 - 0{,}10),\; 0{,}10,\; 0{,}90\right)$$
+          $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \alpha(d)\cdot(\hat{y}_t - y_{t-1})$$
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-header">
+            <div class="sim-title">Simulador 4 — EMA Adaptativa: Teste um Salto + Compare Sinal Real (Tremor → Sacada)</div>
+            <span id="emaModeBadge" class="badge badge-open">Micro-tremor — suavização forte</span>
+          </div>
+          <div class="sim-grid">
+            <svg class="svg-stage" viewBox="0 0 360 190" id="emaSvg" aria-label="Simulador comparativo da EMA Adaptativa"></svg>
+            <div class="controls">
+              <div class="control-row">
+                <label><span>Distância do salto (\(d\), fração da tela)</span><span id="emaDVal">0.020</span></label>
+                <input type="range" id="emaD" min="0" max="0.30" step="0.005" value="0.02" />
+              </div>
+              <div class="control-row">
+                <label><span>Ruído simulado da webcam (gráfico inferior)</span><span id="emaNoiseVal">±2.0%</span></label>
+                <input type="range" id="emaNoise" min="0.005" max="0.05" step="0.005" value="0.02" />
+              </div>
+              <div class="metrics">
+                <div class="metric"><div class="metric-label">Peso α(d)</div><div class="metric-val" id="emaAlpha">0.207</div></div>
+                <div class="metric"><div class="metric-label">Avanço imediato</div><div class="metric-val" id="emaPct">20.7%</div></div>
+                <div class="metric"><div class="metric-label">Tremor absorvido</div><div class="metric-val" id="emaDamp">79.3%</div></div>
+              </div>
+              <p style="font-size:0.79rem;color:var(--muted);margin:0">
+                No gráfico inferior: <strong>cinza</strong> = webcam ruidosa, <strong>laranja tracejado</strong> = EMA fixa (\(\alpha=0{,}15\), atrasa no salto!), <strong>ciano</strong> = <strong>EMA Adaptativa</strong> (lisa no tremor e instantânea na sacada!).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOVA SUBSEÇÃO 1.7: FISHER-YATES, ESCALA, CONTAIN E FPS -->
+        <h3 id="et-escala"><span class="step-pill">6</span> Randomização Imparcial (Fisher-Yates), Escala Universal e FPS</h3>
+        <div class="tech-grid">
+          <div class="tech-card">
+            <span class="tech-tag">Sem Viés de Ordem</span>
+            <h4>Embaralhamento Fisher-Yates</h4>
+            <p>
+              Quando a randomização de amostras ou peças está ativa, o sistema percorre a lista de trás para frente sorteando
+              \(j \in \{0,\dots,i\}\). Garante probabilidade uniforme exata de \(\frac{1}{n!}\) para cada sequência possível.
+            </p>
+          </div>
+          <div class="tech-card">
+            <span class="tech-tag">Qualquer Monitor</span>
+            <h4>Remapeamento em 3 Níveis</h4>
+            <p>
+              Projeta coordenadas para a resolução de referência (\(W_{\text{ref}} \times H_{\text{ref}}\), padrão <code>1280×720</code>)
+              usando: (1) <code>normalized_x/y</code>, (2) <code>x,y ∈ [0,1]</code> ou (3) regra de três com <code>screen_width/height</code>.
+            </p>
+          </div>
+          <div class="tech-card">
+            <span class="tech-tag">Sem Cortes nem Esticar</span>
+            <h4>Projeção Letterbox (Contain)</h4>
+            <p>
+              Ao renderizar ou baixar PNG, calcula \(s_c = \min(W_c/W_m,\, H_c/H_m)\) e centraliza com
+              \(\text{left} = (W_c - W_m s_c)/2\), preservando a proporção exata do estímulo.
+            </p>
+          </div>
+        </div>
+        <div class="formula-box">
+          $$s = \operatorname{clamp}\!\left(\min\!\left(\frac{W_{\text{janela}}}{W_{\text{ref}}},\; \frac{H_{\text{janela}}}{H_{\text{ref}}},\; 1\right),\; 0{,}1,\; 2\right), \qquad \text{FPS}_{\text{est}} = \operatorname{round}\!\left(\frac{1000}{\operatorname{mediana}(t_i - t_{i-1})}\right)$$
+          <div class="formula-caption">
+            Usar a <strong>mediana</strong> (em vez da média) torna o cálculo de FPS imune a eventuais travamentos momentâneos do navegador. Em estímulos de vídeo, o timestamp usa <code>video.currentTime * 1000</code> para manter sincronia exata com o quadro exibido.
           </div>
         </div>
       </section>
@@ -928,108 +1049,83 @@
         <div class="section-kicker">Parte 2 • Mapas de Calor</div>
         <h2>2. Formação dos Heatmaps (Estático e Vídeo)</h2>
 
-        <h3><span class="step-pill">1</span> Interpolação de Rastro e Soma de Calor (Kernel Radial)</h3>
+        <h3><span class="step-pill">1</span> Interpolação de Rastro (30 px) e Soma de Kernels Radiais</h3>
         <p>
-          Quando o olho salta rapidamente mais de \(30\text{ px}\) entre uma captura e outra, o modo padrão do Heatmap
-          preenche o espaço vazio inserindo \(k = \lfloor d / 30 \rfloor\) pontos intermediários em linha reta
-          (chamado de <strong>interpolação linear</strong>), para que a mancha térmica não fique "picotada":
+          Quando o olho salta mais de \(30\text{ px}\) entre duas amostras, o modo padrão insere \(k = \lfloor d / 30 \rfloor\)
+          pontos intermediários em linha reta para formar uma mancha contínua (peso \(v = 50\)). No modo <strong>"Apenas nos pontos (sem rastro)"</strong>,
+          a interpolação é desligada, aplica-se RDP (\(\varepsilon = 6\text{ px}\)) e o peso sobe para \(v = 200\).
         </p>
         <div class="formula-box">
           $$f_j = \frac{j}{k + 1}, \qquad x_j = \operatorname{round}\!\big(x_{i-1} + f_j(x_i - x_{i-1})\big), \qquad y_j = \operatorname{round}\!\big(y_{i-1} + f_j(y_i - y_{i-1})\big), \qquad t_j = t_{i-1} + f_j(t_i - t_{i-1})$$
-        </div>
-        <p>
-          Depois, cada ponto \((x_k, y_k)\) projeta ao seu redor um <strong>Kernel Radial</strong> — pense em um "morrinho de calor"
-          de raio \(R = \max(10,\; 50 \cdot s)\) que tem força máxima no centro e vai se dissipando suavemente até zero na borda
-          (<code>blur = 0.9</code>). Quando vários pontos caem perto uns dos outros, seus "morrinhos" se somam!
-        </p>
-
-        <!-- MINI DIAGRAMA SVG DO KERNEL RADIAL (SOMA DE CALOR) -->
-        <div class="sim-box">
-          <div class="sim-header">
-            <div class="sim-title">Referência Visual — Como dois pontos próximos se somam e ficam vermelhos</div>
-          </div>
-          <svg class="svg-stage" viewBox="0 0 720 155" aria-label="Ilustração da soma de kernels radiais no heatmap">
-            <defs>
-              <radialGradient id="kGrad1"><stop offset="10%" stop-color="#3b82f6" stop-opacity="0.75"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
-              <radialGradient id="kGradHot"><stop offset="10%" stop-color="#ef4444" stop-opacity="0.88"/><stop offset="48%" stop-color="#eab308" stop-opacity="0.65"/><stop offset="78%" stop-color="#22c55e" stop-opacity="0.38"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
-            </defs>
-            <!-- 1 ponto isolado -->
-            <circle cx="110" cy="70" r="46" fill="url(#kGrad1)" />
-            <circle cx="110" cy="70" r="3.5" fill="#1d4ed8" />
-            <line x1="110" y1="70" x2="156" y2="70" stroke="#1d4ed8" stroke-dasharray="3 2" stroke-width="1.3" />
-            <text x="133" y="64" font-size="10" font-weight="700" fill="#1d4ed8">R</text>
-            <text x="110" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">1 ponto isolado = frio (azul)</text>
-
-            <text x="235" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#94a3b8">+</text>
-
-            <!-- Curva de soma (perfil lateral 1D) -->
-            <line x1="275" y1="108" x2="455" y2="108" stroke="#94a3b8" stroke-width="1.2" />
-            <!-- Curva individual A -->
-            <path d="M 285 108 Q 335 106 348 64 Q 361 106 411 108" fill="none" stroke="#3b82f6" stroke-dasharray="4 3" stroke-width="1.6" />
-            <!-- Curva individual B -->
-            <path d="M 315 108 Q 365 106 378 64 Q 391 106 441 108" fill="none" stroke="#06b6d4" stroke-dasharray="4 3" stroke-width="1.6" />
-            <!-- Soma A + B -->
-            <path d="M 285 108 Q 330 102 363 26 Q 396 102 441 108" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="2.6" />
-            <text x="365" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Sobreposição das curvas (soma I)</text>
-
-            <text x="495" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#94a3b8">=</text>
-
-            <!-- Resultado quente -->
-            <circle cx="605" cy="70" r="54" fill="url(#kGradHot)" />
-            <circle cx="595" cy="70" r="3" fill="#ffffff" />
-            <circle cx="615" cy="70" r="3" fill="#ffffff" />
-            <circle cx="605" cy="64" r="3" fill="#ffffff" />
-            <text x="605" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Vários pontos juntos = quente!</text>
-          </svg>
-        </div>
-
-        <div class="formula-box">
-          $$I(x, y) = \sum_{k=1}^{M} v_k \cdot K\!\left(\frac{\sqrt{(x - x_k)^2 + (y - y_k)^2}}{R}\right), \qquad I_{\text{norm}}(x, y) = \operatorname{clamp}\!\left(\frac{I(x, y)}{200},\; 0,\; 1\right)$$
+          $$I(x, y) = \sum_{k=1}^{M} v_k \cdot K\!\left(\frac{\sqrt{(x - x_k)^2 + (y - y_k)^2}}{R}\right), \qquad R = \max(10,\; 50 \cdot s), \qquad I_{\text{norm}}(x, y) = \operatorname{clamp}\!\left(\frac{I(x, y)}{200},\; 0,\; 1\right)$$
         </div>
         <div class="heat-bar"></div>
         <div class="heat-labels">
           <span>0.0 (Sem atenção)</span>
-          <span>0.25 (Baixa)</span>
-          <span>0.50 (Moderada)</span>
-          <span>0.75 (Alta)</span>
+          <span>0.25 (Baixa — Azul)</span>
+          <span>0.50 (Moderada — Verde)</span>
+          <span>0.75 (Alta — Amarelo)</span>
           <span>1.0 (Foco Máximo — Vermelho)</span>
         </div>
 
-        <!-- SIMULADOR 3: FADE TEMPORAL -->
-        <h3 id="hm-video"><span class="step-pill">2</span> Animação em Vídeo (60 fps) e Modo Fade de 3 Segundos</h3>
+        <!-- SIMULADOR 5 (NOVO!): MINI-CANVAS DE HEATMAP INTERATIVO -->
+        <div class="sim-box">
+          <div class="sim-header">
+            <div class="sim-title">Simulador 5 — Clique no Canvas para Somar Calor (Com Rastro vs. Sem Rastro)</div>
+            <div class="sim-actions">
+              <button class="icon-btn primary" id="btnHmTrail">Modo: Com Rastro (30px)</button>
+              <button class="icon-btn" id="btnHmReset">Restaurar Exemplo</button>
+              <button class="icon-btn" id="btnHmClear">Limpar</button>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <canvas class="sim-canvas" id="hmSimCanvas" width="380" height="220" aria-label="Canvas interativo de soma de kernels radiais"></canvas>
+            <div class="controls">
+              <div class="control-row">
+                <label><span>Raio do Kernel Radial (\(R\))</span><span id="hmRVal">38 px</span></label>
+                <input type="range" id="hmR" min="16" max="65" value="38" />
+              </div>
+              <div class="metrics">
+                <div class="metric"><div class="metric-label">Pontos Clicados</div><div class="metric-val" id="hmRawPts">7</div></div>
+                <div class="metric"><div class="metric-label">Após Interpolação</div><div class="metric-val" id="hmInterpPts">24</div></div>
+                <div class="metric"><div class="metric-label">Pico de Calor</div><div class="metric-val" id="hmPeak" style="color:var(--red)">100%</div></div>
+              </div>
+              <p style="font-size:0.81rem;color:var(--muted);margin:0">
+                <strong>Clique várias vezes no mesmo local</strong> para ver o azul esquentar até vermelho! Depois alterne entre <em>Com Rastro</em> (interpolação de 30 px) e <em>Sem Rastro</em> (apenas pontos) para ver a diferença na prática.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIMULADOR 6 (APRIMORADO): FADE TEMPORAL 3S + SUB-FRAME 60 FPS -->
+        <h3 id="hm-video"><span class="step-pill">2</span> Animação em Vídeo (60 fps), Interpolação Sub-Frame e Fade (3s)</h3>
         <p>
-          Em vídeos longos, acumular o calor do início ao fim deixaria a tela toda vermelha. Por isso existe o
-          <strong>Modo Fade (Rastro de 3 segundos)</strong>: ele funciona como uma "tinta mágica que evapora em 3 segundos",
-          mantendo em evidência apenas onde a pessoa olhou recentemente:
+          No player Remotion (60 fps), cada quadro equivale a \(t_{\text{ms}} = \frac{\text{frame}}{60}\times 1000\). Como webcams coletam em torno de 30 fps,
+          o indicador brilhante do olhar calcula uma <strong>interpolação temporal sub-frame</strong> entre duas capturas consecutivas para deslizar suavemente a 60 fps.
+          E quando o <strong>Modo Fade (3s)</strong> está ativo, cada ponto evapora linearmente após 3000 ms:
         </p>
         <div class="formula-box">
-          $$\phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right), \qquad v'_k = v_k \cdot \phi_k(t)$$
+          $$\text{frac} = \operatorname{clamp}\!\left(\frac{t_{\text{ms}} - t_{\text{prev}}}{t_{\text{next}} - t_{\text{prev}}},\, 0,\, 1\right), \quad x(t) = x_{\text{prev}} + \text{frac}\cdot(x_{\text{next}} - x_{\text{prev}}), \qquad \phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right)$$
         </div>
 
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Simulador Interativo — Veja o rastro desaparecer ao longo de 3 segundos</div>
+            <div class="sim-title">Simulador 6 — Decaimento Linear do Modo Fade (3000 ms)</div>
+            <div class="sim-actions">
+              <button class="icon-btn primary" id="btnFadePlay">▶ Animar 0 → 3.5s</button>
+            </div>
           </div>
           <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 150" id="fadeSvg" aria-label="Decaimento linear de 3 segundos"></svg>
+            <svg class="svg-stage" viewBox="0 0 360 155" id="fadeSvg" aria-label="Decaimento linear de 3 segundos"></svg>
             <div class="controls">
               <div class="control-row">
-                <label><span>Tempo passado desde o olhar (\(\text{age} = t_{\text{ms}} - t_k\))</span><span id="fadeAgeVal">1200 ms</span></label>
+                <label><span>Idade do ponto (\(\text{age} = t_{\text{ms}} - t_k\))</span><span id="fadeAgeVal">1200 ms</span></label>
                 <input type="range" id="fadeAge" min="0" max="3500" step="50" value="1200" />
               </div>
               <div class="metrics">
-                <div class="metric">
-                  <div class="metric-label">Fator φ</div>
-                  <div class="metric-val" id="fadePhi">0.60</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Peso no Heatmap</div>
-                  <div class="metric-val" id="fadeWeight">30.0 / 50</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Visível?</div>
-                  <div class="metric-val" id="fadeVis">Sim (60%)</div>
-                </div>
+                <div class="metric"><div class="metric-label">Fator φ</div><div class="metric-val" id="fadePhi">0.60</div></div>
+                <div class="metric"><div class="metric-label">Peso Térmico</div><div class="metric-val" id="fadeWeight">30.0 / 50</div></div>
+                <div class="metric"><div class="metric-label">Visível?</div><div class="metric-val" id="fadeVis">Sim (60%)</div></div>
               </div>
             </div>
           </div>
@@ -1042,42 +1138,35 @@
         <h2>3. Detecção de Fixações (I-DT), Raio Proporcional e Setas</h2>
 
         <h3><span class="step-pill">1</span> Algoritmo I-DT (Identificação por Limiar de Dispersão)</h3>
-        <p>
-          Como o computador sabe distinguir quando o olho está <strong>parado lendo algo (fixação)</strong> de quando está apenas
-          <strong>passando rápido (sacada)</strong>? O SinapHeatmap usa o algoritmo científico <strong>I-DT</strong>
-          (<em>Identification by Dispersion Threshold</em>):
-        </p>
         <div class="plain-read">
-          <strong>Analogia da "Caixinha de 50 pixels":</strong> imagine colocar um quadrado invisível ao redor dos pontos consecutivos do olhar.
-          Enquanto os novos pontos continuarem cabendo dentro de uma caixinha de <strong>no máximo 50 × 50 pixels</strong>, o sistema entende
-          que a pessoa continua olhando para o mesmo lugar. Se essa parada durar <strong>pelo menos 80 milissegundos</strong> (e tiver 2+ pontos),
-          todos aqueles pontos se fundem em um único círculo no seu <strong>centroide</strong> (o "centro de gravidade" / média das posições)!
+          <strong>Analogia da "Caixinha de 50 pixels":</strong> o sistema envolve pontos consecutivos com um quadrado invisível.
+          Enquanto novos pontos couberem dentro de <strong>50 × 50 px</strong> (norma \(L_\infty\)), o olho ainda está fixado ali.
+          Se a parada durar <strong>pelo menos 80 ms</strong> com 2+ pontos, o bloco inteiro vira 1 círculo no seu <strong>centroide</strong> (média das coordenadas).
         </div>
         <div class="formula-box">
           $$D(a, b) = \max\!\Big(\max_{a \le k \le b} x_k - \min_{a \le k \le b} x_k,\;\; \max_{a \le k \le b} y_k - \min_{a \le k \le b} y_k\Big) \le 50\text{ px}$$
-          $$\text{Fixação Válida} \iff \big(t_{b-1} - t_a \ge 80\text{ ms}\big) \;\land\; \big(m \ge 2\big), \qquad (\bar{x}, \bar{y}) = \left(\frac{1}{m}\sum x_k,\; \frac{1}{m}\sum y_k\right)$$
+          $$\text{Fixação Válida} \iff \big(t_{b-1} - t_a \ge 80\text{ ms}\big) \;\land\; \big(m \ge 2\big), \qquad (\bar{x}, \bar{y}) = \left(\operatorname{round}\frac{\sum x_k}{m},\; \operatorname{round}\frac{\sum y_k}{m}\right)$$
         </div>
 
-        <h3 id="gp-raio"><span class="step-pill">2</span> Raio Proporcional à Duração e Setas Borda a Borda</h3>
+        <h3 id="gp-raio"><span class="step-pill">2</span> Raio Proporcional, Zoom, Setas Borda a Borda e Revisitas</h3>
         <p>
-          O tamanho de cada círculo cresce proporcionalmente ao tempo \(\Delta t\) que a pessoa passou olhando ali.
-          E para as setas ligarem uma fixação à próxima <strong>sem riscar por cima do número</strong>, o sistema usa um
-          <strong>vetor unitário</strong> \(\mathbf{u}\) (uma flechinha de tamanho 1 na direção do salto) para começar exatamente na borda
-          do círculo de saída e parar na borda do círculo de chegada:
+          O raio cresce com a duração \(\Delta t\) e compensa o zoom \(z\) de forma sub-linear (\(1/\sqrt{z}\)), enquanto fonte e setas escalam em \(1/z\).
+          O vetor unitário \(\mathbf{u} = \frac{B-A}{\|B-A\|}\) ancora cada seta exatamente nas bordas dos círculos sem riscar os números.
+          No tooltip, o sistema soma todas as revisitas do mesmo participante num raio de <strong>50 px</strong> (\(\|C_j - C_i\| \le 50\)).
         </p>
         <div class="formula-box">
-          $$R(\Delta t) = R_{\min} + \frac{\Delta t - \Delta t_{\min}}{\Delta t_{\max} - \Delta t_{\min}}\cdot(R_{\max} - R_{\min}), \qquad \begin{cases} R_{\min} = \max(10,\; 18/\sqrt{z}) \\ R_{\max} = \max(25,\; 45/\sqrt{z}) \end{cases}$$
+          $$R(\Delta t) = R_{\min} + \frac{\Delta t - \Delta t_{\min}}{\Delta t_{\max} - \Delta t_{\min}}\cdot(R_{\max} - R_{\min}), \qquad R_{\min} = \max\!\left(10,\frac{18}{\sqrt{z}}\right), \quad R_{\max} = \max\!\left(25,\frac{45}{\sqrt{z}}\right)$$
           $$(x_1, y_1) = (x_A + u_x R_A,\; y_A + u_y R_A), \qquad (x_2, y_2) = (x_B - u_x R_B,\; y_B - u_y R_B)$$
         </div>
 
-        <!-- SIMULADOR 4: I-DT FIXAÇÕES -->
+        <!-- SIMULADOR 7 (APRIMORADO): I-DT INTERATIVO -->
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Simulador Interativo — Experimente mudar a "caixinha" do I-DT</div>
+            <div class="sim-title">Simulador 7 — Experimente a "Caixinha" do I-DT (Passe o mouse nos círculos!)</div>
             <span class="badge badge-open">Padrão do sistema: D_max = 50 px • T_min = 80 ms</span>
           </div>
           <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 220" id="idtSvg" aria-label="Simulador I-DT de fixações"></svg>
+            <svg class="svg-stage" viewBox="0 0 360 225" id="idtSvg" aria-label="Simulador I-DT de fixações"></svg>
             <div class="controls">
               <div class="control-row">
                 <label><span>Tamanho da Caixinha (\(D_{\max}\))</span><span id="idtDispVal">50 px</span></label>
@@ -1088,22 +1177,13 @@
                 <input type="range" id="idtDur" min="30" max="260" step="10" value="80" />
               </div>
               <div class="metrics">
-                <div class="metric">
-                  <div class="metric-label">Pontos Brutos</div>
-                  <div class="metric-val" id="idtRawCount">23</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Fixações Detectadas</div>
-                  <div class="metric-val" id="idtFixCount">3</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Maior Fixação</div>
-                  <div class="metric-val" id="idtMaxDur">280 ms</div>
-                </div>
+                <div class="metric"><div class="metric-label">Pontos Brutos</div><div class="metric-val" id="idtRawCount">23</div></div>
+                <div class="metric"><div class="metric-label">Fixações</div><div class="metric-val" id="idtFixCount">3</div></div>
+                <div class="metric"><div class="metric-label">Maior Fixação</div><div class="metric-val" id="idtMaxDur">280 ms</div></div>
               </div>
-              <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 0;">
-                Pontos cinza = amostras brutas da webcam. Círculos azuis numerados = fixações agrupadas com raio proporcional à duração.
-              </p>
+              <div id="idtInfo" class="intuition" style="margin:2px 0 0;padding:9px 12px;font-size:0.82rem">
+                Passe o mouse sobre qualquer fixação azul à esquerda para inspecionar centroide, pontos agrupados e duração.
+              </div>
             </div>
           </div>
         </div>
@@ -1114,167 +1194,127 @@
         <div class="section-kicker">Parte 4 • Caminhos de Sacada (Bubble Maps)</div>
         <h2>4. Simplificação de Trajetória — Ramer-Douglas-Peucker (RDP)</h2>
 
-        <h3><span class="step-pill">1</span> Como Limpar ~70% do Ruído Mantendo Todas as Curvas do Olhar</h3>
-        <p>
-          Uma gravação de apenas 10 segundos gera cerca de <strong>600 pontos</strong> — desenhar 600 bolhas numeradas tornaria o mapa
-          impossível de ler. Em vez de jogar fora pontos no chute, o sistema usa o algoritmo geométrico
-          <strong>Ramer-Douglas-Peucker (RDP)</strong> — o mesmo usado em aplicativos de GPS para desenhar estradas no mapa com menos pontos!
-        </p>
+        <h3><span class="step-pill">1</span> Removendo ~70% do Ruído Mantendo Todas as Curvas Reais</h3>
         <div class="plain-read">
-          <strong>Analogia do GPS:</strong> se o olhar andou quase em linha reta do ponto \(A\) até o ponto \(B\), não precisamos desenhar
-          20 bolhas no meio da reta. O algoritmo mede a <strong>distância perpendicular (\(d_\perp\))</strong> — a distância em ângulo reto (90°)
-          de cada ponto até a linha reta \(AB\). Se algum ponto se desviar mais do que a tolerância \(\varepsilon = 6\text{ px}\), significa
-          que ali houve uma <strong>curva real do olhar</strong> e o ponto é mantido!
+          <strong>Analogia do GPS:</strong> o RDP liga o início \(A\) ao fim \(B\) e mede a <strong>distância perpendicular \(d_\perp\)</strong>
+          (em ângulo reto de 90°) de cada ponto até a reta \(\overline{AB}\). Se o ponto mais distante desviar mais que \(\varepsilon = 6\text{ px}\),
+          ele representa uma curva real, é preservado e o algoritmo repete nas duas metades! (Se \(A = B\), usa distância direta \(\|P - A\|\).)
         </div>
-
-        <!-- MINI DIAGRAMA SVG DA DISTÂNCIA PERPENDICULAR -->
-        <div class="sim-box">
-          <div class="sim-header">
-            <div class="sim-title">Referência Visual — O que é a Distância Perpendicular (\(d_\perp\))?</div>
-          </div>
-          <svg class="svg-stage" viewBox="0 0 720 140" aria-label="Diagrama da distância perpendicular no algoritmo RDP">
-            <!-- Esquerda: ponto descartado (d <= epsilon) -->
-            <line x1="40" y1="85" x2="310" y2="85" stroke="#00a8bc" stroke-width="2.2" />
-            <rect x="40" y="67" width="270" height="36" fill="rgba(0,190,213,0.10)" stroke="#00a8bc" stroke-dasharray="4 3" stroke-width="1" />
-            <circle cx="40" cy="85" r="6" fill="#0e7490" />
-            <circle cx="310" cy="85" r="6" fill="#0e7490" />
-            <circle cx="175" cy="74" r="5" fill="#94a3b8" />
-            <line x1="175" y1="74" x2="175" y2="85" stroke="#64748b" stroke-width="1.8" />
-            <text x="40" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">A</text>
-            <text x="310" y="108" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">B</text>
-            <text x="175" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">d⊥ ≤ 6 px (dentro da faixa → descartado)</text>
-            <text x="175" y="128" text-anchor="middle" font-size="10.5" fill="#475569">Trecho quase reto: mantém só A e B</text>
-
-            <!-- Direita: ponto mantido (d > epsilon) -->
-            <line x1="400" y1="95" x2="680" y2="95" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.6" />
-            <rect x="400" y="77" width="280" height="36" fill="rgba(0,190,213,0.10)" stroke="#00a8bc" stroke-dasharray="4 3" stroke-width="1" />
-            <polyline points="400,95 540,34 680,95" fill="none" stroke="#db2777" stroke-width="2.4" />
-            <line x1="540" y1="34" x2="540" y2="95" stroke="#dc2626" stroke-dasharray="3 2" stroke-width="2" />
-            <rect x="540" y="85" width="10" height="10" fill="none" stroke="#dc2626" stroke-width="1.4" />
-            <circle cx="400" cy="95" r="6" fill="#0e7490" />
-            <circle cx="680" cy="95" r="6" fill="#0e7490" />
-            <circle cx="540" cy="34" r="7" fill="#db2777" stroke="#fff" stroke-width="2" />
-            <text x="540" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#db2777">P (Curva mantida!)</text>
-            <text x="556" y="68" font-size="11" font-weight="800" fill="#dc2626">d⊥ &gt; 6 px</text>
-            <text x="540" y="128" text-anchor="middle" font-size="10.5" fill="#475569">Desvio grande: mantém P e repete nos dois lados</text>
-          </svg>
-        </div>
-
         <div class="formula-box">
           $$\hat{\mathbf{v}} = \left(\frac{x_B - x_A}{\|\mathbf{v}\|},\; \frac{y_B - y_A}{\|\mathbf{v}\|}\right), \qquad d_{\perp}(P, \overline{AB}) = \left|\,(x_P - x_A)\,\hat{v}_y - (y_P - y_A)\,\hat{v}_x\,\right|$$
         </div>
 
-        <!-- SIMULADOR 5: RDP INTERATIVO -->
+        <!-- SIMULADOR 8 (APRIMORADO): RDP INTERATIVO COM PIVÔ d⊥ -->
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Simulador Interativo — Arraste ε e veja a simplificação em tempo real</div>
-            <span class="badge badge-open">Calibrado no sistema: ε = 6 px</span>
+            <div class="sim-title">Simulador 8 — Ramer-Douglas-Peucker com Destaque da Distância \(d_\perp\)</div>
+            <div class="sim-actions">
+              <button class="icon-btn" onclick="setRdpPreset(0)">0 px (Bruto)</button>
+              <button class="icon-btn primary" onclick="setRdpPreset(6)">6 px (Sistema)</button>
+              <button class="icon-btn" onclick="setRdpPreset(24)">24 px (Agressivo)</button>
+            </div>
           </div>
           <div class="sim-grid">
-            <svg class="svg-stage" viewBox="0 0 360 220" id="rdpSvg" aria-label="Simulador Ramer-Douglas-Peucker"></svg>
+            <svg class="svg-stage" viewBox="0 0 360 225" id="rdpSvg" aria-label="Simulador Ramer-Douglas-Peucker"></svg>
             <div class="controls">
               <div class="control-row">
                 <label><span>Tolerância (\(\varepsilon\))</span><span id="rdpEpsVal">6 px</span></label>
                 <input type="range" id="rdpEps" min="0" max="35" step="1" value="6" />
               </div>
               <div class="metrics">
-                <div class="metric">
-                  <div class="metric-label">Pontos Originais</div>
-                  <div class="metric-val" id="rdpTotal">32</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Bolhas Mantidas</div>
-                  <div class="metric-val" id="rdpKept">9</div>
-                </div>
-                <div class="metric">
-                  <div class="metric-label">Ruído Removido</div>
-                  <div class="metric-val" id="rdpReduced">72%</div>
-                </div>
+                <div class="metric"><div class="metric-label">Originais</div><div class="metric-val" id="rdpTotal">32</div></div>
+                <div class="metric"><div class="metric-label">Mantidas</div><div class="metric-val" id="rdpKept">9</div></div>
+                <div class="metric"><div class="metric-label">Ruído Removido</div><div class="metric-val" id="rdpReduced">72%</div></div>
               </div>
-              <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 0;">
-                Experimente arrastar \(\varepsilon\) para <code>0 px</code> (confusão de bolhas), <code>6 px</code> (equilíbrio ideal do SinapHeatmap) e <code>25 px</code> (perde detalhes importantes).
+              <p style="font-size:0.81rem;color:var(--muted);margin:0">
+                A linha tracejada vermelha no gráfico mostra o <strong>ponto pivô de maior desvio \(d_\perp\)</strong> em relação à corda global \(\overline{AB}\) (exatamente o primeiro corte feito pela recursão do RDP!).
               </p>
             </div>
           </div>
         </div>
 
-        <h3 id="bm-hover"><span class="step-pill">2</span> Compensação de Zoom e Detecção do Mouse (<em>Hit-Testing</em>)</h3>
+        <h3 id="bm-hover"><span class="step-pill">2</span> Zoom Responsivo e <em>Hit-Testing</em> Geométrico em 2 Passagens</h3>
         <p>
-          Quando o pesquisador dá zoom \(z\) na imagem, os círculos se ajustam usando a raiz quadrada \(\sqrt{z}\) para não ficarem
-          gigantes nem minúsculos. Além disso, para saber em qual bolha o mouse está encostando mesmo com zoom e arraste,
-          o sistema converte a posição do cursor de volta para as coordenadas originais da imagem e testa se o cursor caiu dentro
-          do raio \(R_i\) de algum círculo:
+          Em vez de eventos isolados do navegador (que falham com camadas SVG sobrepostas e zoom CSS), o <code>hoverStore.js</code>
+          converte o cursor para o espaço do canvas via <code>getBoundingClientRect()</code> e resolve o apontamento com prioridade de camada
+          (<strong>Fixações: prioridade 2</strong> &gt; <strong>Bolhas: prioridade 1</strong>) em <strong>duas passagens</strong>:
         </p>
         <div class="formula-box">
-          $$R_{\text{bolha}} = \max\!\left(8,\; \frac{15}{\sqrt{z}}\right), \qquad x_{\text{canvas}} = (c_x - \text{rect.left})\cdot\frac{W_{\text{canvas}}}{\text{rect.width}}, \qquad (x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2 \le R_i^2$$
+          $$s_x = \frac{W_{\text{canvas}}}{\text{rect.width}}, \quad x_{\text{canvas}} = (c_x - \text{rect.left})\cdot s_x, \qquad \text{Passagem 1: } (x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2 \le R_i^2$$
+          $$\text{Passagem 2 (borda): } \arg\min_i \Big(\sqrt{(x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2} - R_i\Big) \le 6 \cdot s_x, \qquad R_{\text{bolha}} = \max\!\left(8,\; \frac{15}{\sqrt{z}}\right)$$
         </div>
         <div class="intuition">
-          <strong>Destaque inteligente ao passar o mouse:</strong> a bolha destacada, a anterior e a próxima do mesmo participante
-          ficam com opacidade <code>100%</code> enquanto todas as outras caem para <code>12%</code>, permitindo ler facilmente o
-          "antes e depois" de qualquer ponto sem poluição visual.
+          <strong>Por que 2 passagens?</strong> A Passagem 1 prefere o círculo mais ao topo que contém exatamente o cursor (os primeiros pontos são desenhados por cima para nunca sumirem!). Se o cursor passar rente fora de todos os círculos, a Passagem 2 oferece uma "zona magnética" de <strong>6 pixels reais de tela</strong> (\(6\cdot s_x\)), funcionando perfeitamente em qualquer nível de zoom!
         </div>
       </section>
 
       <!-- TABELA RESUMO -->
       <section class="section-card" id="tabela-constantes">
         <div class="section-kicker">Consulta Rápida</div>
-        <h2>Resumo das Constantes Configuradas no Sistema</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Parâmetro</th>
-              <th>Valor</th>
-              <th>Onde está no código</th>
-              <th>O que controla na prática</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Pontos de calibração</td><td><code>13</code></td><td><code>eyeTrackingMath.js</code></td><td>Cobre cantos extremos (5%/95%), bordas e centro</td></tr>
-            <tr><td>Pistas faciais (features)</td><td><code>21</code></td><td><code>useEyeTracking.js</code></td><td>Íris, termos quadráticos, postura 3D e abertura</td></tr>
-            <tr><td>Limiares EAR</td><td><code>0.26 / 0.22 / 0.16</code></td><td><code>eyeTrackingMath.js</code></td><td>Distingue olho aberto, início de piscada e fechado</td></tr>
-            <tr><td>Recuperação pós-piscada</td><td><code>5 frames</code></td><td><code>eyeTrackingMath.js</code></td><td>Mantém o olhar congelado até a íris estabilizar</td></tr>
-            <tr><td>Amortecedor Ridge (\(\lambda\))</td><td><code>0.005</code></td><td><code>eyeTrackingMath.js</code></td><td>Impede que o modelo decore ruído (overfitting)</td></tr>
-            <tr><td>RANSAC</td><td><code>200 it. / 4%</code></td><td><code>eyeTrackingMath.js</code></td><td>Ignora momentos de distração na calibração</td></tr>
-            <tr><td>EMA Adaptativa</td><td><code>0.1 → 0.9 (d=0.15)</code></td><td><code>eyeTrackingMath.js</code></td><td>Tira tremor sem criar atraso nas sacadas</td></tr>
-            <tr><td>Interpolação Heatmap</td><td><code>30 px</code></td><td><code>heatmapUtils.js</code></td><td>Preenche espaços vazios em saltos rápidos</td></tr>
-            <tr><td>Raio / Blur Heatmap</td><td><code>max(10, 50·s) / 0.9</code></td><td><code>HeatmapRenderer.jsx</code></td><td>Define o tamanho e a suavidade da mancha térmica</td></tr>
-            <tr><td>Janela Fade (Vídeo)</td><td><code>3000 ms (60 fps)</code></td><td><code>useHeatmapSessionData.js</code></td><td>Faz o rastro evaporar suavemente em 3 segundos</td></tr>
-            <tr><td>I-DT (Fixações)</td><td><code>50 px / 80 ms</code></td><td><code>heatmapUtils.js</code></td><td>Define quando pontos agrupados viram fixação</td></tr>
-            <tr><td>Raio de Região</td><td><code>50 px</code></td><td><code>GazePlot.jsx</code></td><td>Soma revisitas na mesma área ao passar o mouse</td></tr>
-            <tr><td>Tolerância RDP (\(\varepsilon\))</td><td><code>6 px</code></td><td><code>BubbleCanvas.jsx</code></td><td>Remove ~70% do excesso de bolhas mantendo curvas</td></tr>
-          </tbody>
-        </table>
+        <h2>Tabela Completa de Constantes Verificadas no Código</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Parâmetro</th>
+                <th>Valor</th>
+                <th>Arquivo no Código</th>
+                <th>Papel na Prática</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Pontos de calibração</td><td><code>13</code> (5% / 95%)</td><td><code>eyeTrackingMath.js</code></td><td>Evita extrapolação polinomial nas bordas</td></tr>
+              <tr><td>Fases da calibração</td><td><code>1000 / 800 / 400 ms</code></td><td><code>NTestStepCalibration.jsx</code></td><td>Localizar → limpar buffer → coletar → confirmar</td></tr>
+              <tr><td>Buffer de calibração</td><td><code>50 frames</code> (EAR ≥ 0,26)</td><td><code>useEyeTracking.js</code></td><td>Garante apenas frames limpos de olho aberto</td></tr>
+              <tr><td>Pistas faciais (features)</td><td><code>21</code> variáveis</td><td><code>useEyeTracking.js</code></td><td>Íris, termos quadráticos, pose 3D e pálpebra</td></tr>
+              <tr><td>Escala de <code>headYaw</code></td><td><code>× 10</code></td><td><code>useEyeTracking.js</code></td><td>Equilibra magnitude frente à penalidade Ridge</td></tr>
+              <tr><td>Limiares EAR (histerese)</td><td><code>0.26 / 0.22 / 0.16</code></td><td><code>eyeTrackingMath.js</code></td><td>Separa aberto, pré-piscada e fechado sem oscilar</td></tr>
+              <tr><td>Velocidade EAR / Histórico</td><td><code>-0.018</code> / <code>10 frames</code></td><td><code>useEyeTracking.js</code></td><td>Trava o olhar antes de a pálpebra cobrir a íris</td></tr>
+              <tr><td>Recuperação pós-piscada</td><td><code>5 frames</code></td><td><code>eyeTrackingMath.js</code></td><td>Aguarda a íris estabilizar após reabrir</td></tr>
+              <tr><td>Ridge (\(\lambda\)) / Pivô</td><td><code>0.005</code> / <code>10⁻¹⁰</code></td><td><code>eyeTrackingMath.js</code></td><td>Evita overfitting e singularidade no Gauss-Jordan</td></tr>
+              <tr><td>RANSAC</td><td><code>200 it. / 4%</code></td><td><code>eyeTrackingMath.js</code></td><td>Ignora distrações na calibração (fallback N &lt; 21)</td></tr>
+              <tr><td>EMA Adaptativa</td><td><code>0.1 → 0.9 (d=0.15)</code></td><td><code>eyeTrackingMath.js</code></td><td>Suaviza tremor sem criar atraso em sacadas</td></tr>
+              <tr><td>Randomização de ordem</td><td><code>Fisher-Yates</code></td><td><code>eyeTrackingMath.js</code></td><td>Permutação imparcial (\(1/n!\)) de amostras/peças</td></tr>
+              <tr><td>Interpolação Heatmap</td><td><code>30 px</code></td><td><code>heatmapUtils.js</code></td><td>Preenche lacunas térmicas em saltos longos</td></tr>
+              <tr><td>Kernel / Blur / Teto</td><td><code>max(10, 50·s) / 0.9 / 200</code></td><td><code>HeatmapRenderer.jsx</code></td><td>Define suavidade e saturação da mancha térmica</td></tr>
+              <tr><td>Fade / Vídeo Remotion</td><td><code>3000 ms / 60 fps</code></td><td><code>useHeatmapSessionData.js</code></td><td>Evaporação linear em 3s + cursor sub-frame 60 fps</td></tr>
+              <tr><td>I-DT (Fixações)</td><td><code>50 px / 80 ms / ≥ 2 pts</code></td><td><code>heatmapUtils.js</code></td><td>Agrupa amostras estáveis em fixações numeradas</td></tr>
+              <tr><td>Raio de Região</td><td><code>50 px</code> (até 6 interv.)</td><td><code>GazePlot.jsx</code></td><td>Soma revisitas na mesma área no tooltip</td></tr>
+              <tr><td>Tolerância RDP (\(\varepsilon\))</td><td><code>6 px</code></td><td><code>BubbleCanvas.jsx</code></td><td>Remove ~70% do excesso de bolhas mantendo curvas</td></tr>
+              <tr><td>Hit-Test (Prior. / Margem)</td><td><code>Gaze 2 &gt; Bolha 1 / 6 px</code></td><td><code>hoverStore.js</code></td><td>Detecção em 2 passagens invariante ao zoom</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
-      <!-- REFERÊNCIAS EXTERNAS -->
+      <!-- REFERÊNCIAS -->
       <section class="section-card" id="referencias">
-        <div class="section-kicker">Quer Saber Mais?</div>
-        <h2>Referências Visuais e Documentação Oficial</h2>
-        <p>Links selecionados para explorar mais imagens, vídeos demonstrativos e artigos originais sobre cada tecnologia:</p>
+        <div class="section-kicker">Quer Aprofundar?</div>
+        <h2>Referências Científicas e Documentação Oficial</h2>
         <ul class="ref-list">
           <li>
             <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" target="_blank" rel="noreferrer">Google MediaPipe — Face Landmarker</a><br />
-            Documentação oficial com imagens da malha facial de 478 pontos e demonstrações interativas.
+            Documentação oficial com a malha facial de 478 pontos e demos interativos.
           </li>
           <li>
-            <a href="https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm" target="_blank" rel="noreferrer">Algoritmo Ramer-Douglas-Peucker (Wikipedia)</a><br />
-            Contém um GIF animado excelente mostrando passo a passo a simplificação de curvas.
+            <a href="https://vision.fe.uni-lj.si/cvww2016/proceedings/papers/05.pdf" target="_blank" rel="noreferrer">Soukupová &amp; Čech (2016) — EAR</a><br />
+            Artigo original que formalizou o <em>Eye Aspect Ratio</em> para detecção de piscadas em tempo real.
           </li>
           <li>
-            <a href="https://en.wikipedia.org/wiki/Random_sample_consensus" target="_blank" rel="noreferrer">RANSAC — Random Sample Consensus</a><br />
-            Explicação visual de como o algoritmo separa pontos válidos (<em>inliers</em>) de ruídos (<em>outliers</em>).
+            <a href="https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm" target="_blank" rel="noreferrer">Ramer-Douglas-Peucker (Wikipedia)</a><br />
+            Animação passo a passo da simplificação recursiva de trajetórias por distância perpendicular.
           </li>
           <li>
-            <a href="https://dl.acm.org/doi/10.1145/355017.355028" target="_blank" rel="noreferrer">Salvucci &amp; Goldberg (2000) — Algoritmo I-DT</a><br />
-            Artigo clássico de referência em eye-tracking que formalizou a identificação de fixações por dispersão.
+            <a href="https://en.wikipedia.org/wiki/Random_sample_consensus" target="_blank" rel="noreferrer">RANSAC — Fischler &amp; Bolles (1981)</a><br />
+            Explicação clássica de como separar <em>inliers</em> de <em>outliers</em> por consenso aleatório.
           </li>
           <li>
-            <a href="https://www.patrick-wied.at/static/heatmapjs/" target="_blank" rel="noreferrer">heatmap.js — Mapas de Calor em Canvas</a><br />
-            Exemplos interativos de mapas de calor em tempo real no navegador.
+            <a href="https://dl.acm.org/doi/10.1145/355017.355028" target="_blank" rel="noreferrer">Salvucci &amp; Goldberg (2000) — I-DT</a><br />
+            Artigo de referência mundial em eye-tracking que formalizou a identificação de fixações por dispersão.
           </li>
           <li>
-            <a href="https://www.remotion.dev/docs/" target="_blank" rel="noreferrer">Remotion — Vídeos Programáticos</a><br />
-            Documentação da engine usada para reproduzir e exportar os vídeos de análise em 60 fps.
+            <a href="https://www.remotion.dev/docs/" target="_blank" rel="noreferrer">Remotion &amp; heatmap.js</a><br />
+            Motores usados para renderização térmica em canvas e exportação de vídeos analíticos em 60 fps.
           </li>
         </ul>
       </section>
@@ -1287,31 +1327,82 @@
       document.body.classList.toggle("dark");
     });
 
-    // ─── Grade de 13 pontos de calibração (exatos de eyeTrackingMath.js) ──────
-    (function drawCalibrationGrid() {
-      const pts = [
-        [0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95],
-        [0.50, 0.05], [0.95, 0.50], [0.50, 0.95], [0.05, 0.50],
-        [0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75],
-        [0.50, 0.50]
-      ];
-      const group = document.getElementById("calibPointsGroup");
-      pts.forEach(([nx, ny], i) => {
-        const cx = 12 + nx * 336;
-        const cy = 12 + ny * 186;
-        const color = i < 4 ? "#ef4444" : i < 8 ? "#f59e0b" : i < 12 ? "#0284c7" : "#16a34a";
-        group.innerHTML += `
-          <circle cx="${cx}" cy="${cy}" r="10" fill="${color}" opacity="0.22" />
-          <circle cx="${cx}" cy="${cy}" r="7.5" fill="${color}" />
-          <text x="${cx}" y="${cy + 3.2}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">${i + 1}</text>
-        `;
-      });
-    })();
+    // ─── Simulador 1: Alinhamento Facial & Geometria da Íris ──────────────────
+    const fX = document.getElementById("fX");
+    const fW = document.getElementById("fW");
+    const fIris = document.getElementById("fIris");
+    function updateFaceSim() {
+      const nx = Number(fX.value);
+      const fw = Number(fW.value);
+      const rx = Number(fIris.value);
+      document.getElementById("fXVal").textContent = nx.toFixed(2);
+      document.getElementById("fWVal").textContent = fw.toFixed(2);
+      document.getElementById("fIrisVal").textContent = (rx >= 0 ? "+" : "") + rx.toFixed(2);
 
-    // ─── Simulador 1: EAR e Piscada ───────────────────────────────────────────
+      const okX = nx > 0.35 && nx < 0.65;
+      const okW = fw > 0.20 && fw < 0.60;
+      const valid = okX && okW;
+
+      const badge = document.getElementById("faceBadge");
+      badge.className = "badge " + (valid ? "badge-open" : "badge-blink");
+      badge.textContent = valid ? "ROSTO VÁLIDO — Elipse Verde" : "AJUSTAR POSIÇÃO — Elipse Vermelha";
+
+      const cxOut = document.getElementById("fCxOut");
+      cxOut.textContent = okX ? "Centralizado" : "Fora X";
+      cxOut.style.color = okX ? "var(--green)" : "var(--red)";
+      const distOut = document.getElementById("fDistOut");
+      distOut.textContent = okW ? "Ideal" : fw <= 0.20 ? "Muito longe" : "Muito perto";
+      distOut.style.color = okW ? "var(--green)" : "var(--red)";
+      document.getElementById("fRxOut").textContent = (rx >= 0 ? "+" : "") + rx.toFixed(2);
+
+      // Left half: camera frame with oval; Right half: zoomed eye measuring r_X
+      const camX = 12, camY = 16, camW = 164, camH = 166;
+      const headCx = camX + nx * camW;
+      const headCy = camY + camH * 0.50;
+      const headRx = (fw * camW) / 2;
+      const headRy = headRx * 1.28;
+      const col = valid ? "#16a34a" : "#dc2626";
+
+      // Zoomed eye on right
+      const ex = 272, ey = 98, ew = 112, eh = 38;
+      const irisCx = ex + rx * ew;
+
+      document.getElementById("faceSvg").innerHTML = `
+        <!-- Câmera -->
+        <rect x="${camX}" y="${camY}" width="${camW}" height="${camH}" rx="10" fill="#0f172a" />
+        <ellipse cx="${camX + camW/2}" cy="${camY + camH/2}" rx="42" ry="56" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 3" />
+        <!-- Cabeça simulada -->
+        <ellipse cx="${headCx}" cy="${headCy}" rx="${headRx}" ry="${headRy}" fill="#e2b890" stroke="${col}" stroke-width="2" />
+        <circle cx="${headCx - headRx*0.36}" cy="${headCy - headRy*0.1}" r="3" fill="#0f172a" />
+        <circle cx="${headCx + headRx*0.36}" cy="${headCy - headRy*0.1}" r="3" fill="#0f172a" />
+        <circle cx="${headCx}" cy="${headCy + headRy*0.12}" r="3.2" fill="#22d3ee" />
+        <text x="${camX + camW/2}" y="202" text-anchor="middle" font-size="9.5" fill="#64748b">Webcam: 0.35 &lt; x₁ &lt; 0.65</text>
+        <text x="${camX + camW/2}" y="214" text-anchor="middle" font-size="9.5" fill="#64748b">e 0.20 &lt; W &lt; 0.60</text>
+
+        <!-- Olho ampliado -->
+        <rect x="190" y="16" width="160" height="166" rx="10" fill="rgba(0,190,213,0.06)" stroke="#cbd5e1" />
+        <text x="270" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#0e7490">Zoom: Moldura do Olho</text>
+        <path d="M ${ex - ew/2} ${ey} Q ${ex} ${ey - eh} ${ex + ew/2} ${ey} Q ${ex} ${ey + eh} ${ex - ew/2} ${ey} Z" fill="#ffffff" stroke="#0e7490" stroke-width="2" />
+        <line x1="${ex - ew/2}" y1="${ey}" x2="${ex + ew/2}" y2="${ey}" stroke="#94a3b8" stroke-dasharray="3 2" />
+        <line x1="${ex}" y1="${ey - 22}" x2="${ex}" y2="${ey + 22}" stroke="#94a3b8" stroke-dasharray="2 2" />
+        <circle cx="${irisCx}" cy="${ey}" r="11" fill="#0284c7" />
+        <circle cx="${irisCx}" cy="${ey}" r="4.5" fill="#0f172a" />
+        <circle cx="${irisCx}" cy="${ey}" r="2.2" fill="#ef4444" />
+        <line x1="${ex}" y1="${ey + 30}" x2="${irisCx}" y2="${ey + 30}" stroke="#dc2626" stroke-width="2.2" />
+        <text x="${ex}" y="${ey + 50}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0e7490">r_X = (íris − C) / W = ${(rx >= 0 ? "+" : "") + rx.toFixed(2)}</text>
+        <text x="270" y="202" text-anchor="middle" font-size="9.5" fill="#64748b">Imune à distância da câmera</text>
+      `;
+    }
+    [fX, fW, fIris].forEach((el) => el.addEventListener("input", updateFaceSim));
+    updateFaceSim();
+
+    // ─── Simulador 2: EAR + Piscada Real Animada ──────────────────────────────
     const earH = document.getElementById("earH");
     const earW = document.getElementById("earW");
-    function updateEAR() {
+    let blinkAnimId = null;
+    const earHistory = Array(24).fill(0.28);
+
+    function drawEar(stateOverride = null, recoveryLeft = 0) {
       const H = Number(earH.value);
       const W = Number(earW.value);
       const ear = H / W;
@@ -1324,100 +1415,433 @@
       const action = document.getElementById("earAction");
 
       let strokeColor = "#16a34a";
-      if (ear >= 0.26) {
+      let stateTxt = stateOverride;
+      if (!stateTxt) {
+        if (ear >= 0.26) stateTxt = "OPEN";
+        else if (ear >= 0.22) stateTxt = "HISTERESE";
+        else stateTxt = "BLINKING";
+      }
+
+      if (stateTxt === "OPEN") {
         badge.className = "badge badge-open";
         badge.textContent = "OPEN (EAR ≥ 0.26) — Olho limpo";
         calib.textContent = "Aceito";
         calib.style.color = "var(--green)";
-        action.textContent = "Atualiza normal";
-      } else if (ear >= 0.22) {
+        action.textContent = "OPEN (normal)";
+        action.style.color = "var(--green)";
+      } else if (stateTxt === "RECOVERING") {
         strokeColor = "#d97706";
         badge.className = "badge badge-warn";
-        badge.textContent = "ZONA INTERMEDIÁRIA (0.22 – 0.26)";
+        badge.textContent = `RECOVERING (aguarda ${recoveryLeft} fr.)`;
+        calib.textContent = "Aguardando";
+        calib.style.color = "var(--amber)";
+        action.textContent = `RECOVER (${recoveryLeft})`;
+        action.style.color = "var(--amber)";
+      } else if (stateTxt === "HISTERESE") {
+        strokeColor = "#d97706";
+        badge.className = "badge badge-warn";
+        badge.textContent = "FAIXA HISTERESE (0.22 – 0.26)";
         calib.textContent = "Ignorado";
         calib.style.color = "var(--amber)";
-        action.textContent = "Fora da calibração";
+        action.textContent = "Mantém estado";
+        action.style.color = "var(--amber)";
       } else {
         strokeColor = "#dc2626";
         badge.className = "badge badge-blink";
         badge.textContent = ear < 0.16 ? "CLOSED / BLINKING (< 0.16)" : "BLINKING (< 0.22)";
         calib.textContent = "Descartado";
         calib.style.color = "var(--red)";
-        action.textContent = "Congela olhar!";
+        action.textContent = "CONGELADO!";
+        action.style.color = "var(--red)";
       }
 
-      const cx = 180, cy = 90;
-      const halfW = W * 1.15;
-      const halfH = H * 1.35;
-      const irisR = Math.min(22, Math.max(6, halfH * 0.72));
+      const cx = 180, cy = 62;
+      const halfW = W * 0.95;
+      const halfH = H * 1.1;
+      const irisR = Math.min(18, Math.max(5, halfH * 0.72));
+
+      // Waveform at bottom
+      const yOf = (v) => 186 - ((Math.max(0.08, Math.min(0.42, v)) - 0.08) / 0.34) * 58;
+      const pts = earHistory.map((v, i) => `${26 + (i / (earHistory.length - 1)) * 308},${yOf(v).toFixed(1)}`).join(" ");
 
       document.getElementById("earSvg").innerHTML = `
-        <path d="M ${cx - halfW} ${cy} Q ${cx} ${cy - halfH * 1.4} ${cx + halfW} ${cy} Q ${cx} ${cy + halfH * 1.4} ${cx - halfW} ${cy} Z"
-              fill="rgba(0, 190, 213, 0.08)" stroke="${strokeColor}" stroke-width="2.5" />
-        <circle cx="${cx + 10}" cy="${cy}" r="${irisR}" fill="#0284c7" opacity="${ear < 0.16 ? 0.25 : 0.85}" />
-        <circle cx="${cx + 10}" cy="${cy}" r="${irisR * 0.42}" fill="#0f172a" opacity="${ear < 0.16 ? 0.25 : 1}" />
-        <line x1="${cx - halfW}" y1="${cy}" x2="${cx + halfW}" y2="${cy}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.5" />
-        <line x1="${cx}" y1="${cy - halfH * 0.72}" x2="${cx}" y2="${cy + halfH * 0.72}" stroke="${strokeColor}" stroke-width="2" />
-        <circle cx="${cx - halfW}" cy="${cy}" r="3.5" fill="#0f172a" />
-        <circle cx="${cx + halfW}" cy="${cy}" r="3.5" fill="#0f172a" />
-        <circle cx="${cx}" cy="${cy - halfH * 0.72}" r="3.5" fill="${strokeColor}" />
-        <circle cx="${cx}" cy="${cy + halfH * 0.72}" r="3.5" fill="${strokeColor}" />
-        <text x="${cx + halfW - 14}" y="${cy - 8}" font-size="11" font-weight="700" fill="#64748b">W</text>
-        <text x="${cx + 6}" y="${cy - halfH * 0.72 + 10}" font-size="11" font-weight="700" fill="${strokeColor}">H</text>
-        <text x="180" y="166" text-anchor="middle" font-size="10.5" fill="#64748b">EAR = H / W = ${ear.toFixed(3)} (Aberto ≥ 0.26 | Piscada &lt; 0.22)</text>
+        <path d="M ${cx - halfW} ${cy} Q ${cx} ${cy - halfH * 1.35} ${cx + halfW} ${cy} Q ${cx} ${cy + halfH * 1.35} ${cx - halfW} ${cy} Z"
+              fill="rgba(0, 190, 213, 0.08)" stroke="${strokeColor}" stroke-width="2.4" />
+        <circle cx="${cx + 6}" cy="${cy}" r="${irisR}" fill="#0284c7" opacity="${ear < 0.16 ? 0.22 : 0.85}" />
+        <circle cx="${cx + 6}" cy="${cy}" r="${irisR * 0.42}" fill="#0f172a" opacity="${ear < 0.16 ? 0.22 : 1}" />
+        <line x1="${cx - halfW}" y1="${cy}" x2="${cx + halfW}" y2="${cy}" stroke="#64748b" stroke-dasharray="4 3" stroke-width="1.3" />
+        <line x1="${cx}" y1="${cy - halfH * 0.7}" x2="${cx}" y2="${cy + halfH * 0.7}" stroke="${strokeColor}" stroke-width="2" />
+        <text x="${cx + halfW - 10}" y="${cy - 7}" font-size="10" font-weight="700" fill="#64748b">W</text>
+        <text x="${cx + 6}" y="${cy - halfH * 0.7 + 10}" font-size="10" font-weight="700" fill="${strokeColor}">H</text>
+
+        <!-- Faixa de histerese no gráfico inferior -->
+        <rect x="26" y="${yOf(0.26).toFixed(1)}" width="308" height="${(yOf(0.22) - yOf(0.26)).toFixed(1)}" fill="rgba(217,119,6,0.14)" />
+        <line x1="26" y1="${yOf(0.26).toFixed(1)}" x2="334" y2="${yOf(0.26).toFixed(1)}" stroke="#16a34a" stroke-dasharray="3 2" stroke-width="1" />
+        <line x1="26" y1="${yOf(0.22).toFixed(1)}" x2="334" y2="${yOf(0.22).toFixed(1)}" stroke="#dc2626" stroke-dasharray="3 2" stroke-width="1" />
+        <polyline points="${pts}" fill="none" stroke="${strokeColor}" stroke-width="2.2" />
+        <text x="334" y="${yOf(0.26) - 3}" text-anchor="end" font-size="8.5" fill="#16a34a">OPEN 0.26</text>
+        <text x="334" y="${yOf(0.22) + 9}" text-anchor="end" font-size="8.5" fill="#dc2626">PRE_BLINK 0.22</text>
+        <text x="180" y="199" text-anchor="middle" font-size="9.5" fill="#64748b">Histórico EAR(t) • Faixa amarela = histerese (0.22–0.26)</text>
       `;
     }
-    earH.addEventListener("input", updateEAR);
-    earW.addEventListener("input", updateEAR);
-    updateEAR();
+    earH.addEventListener("input", () => {
+      earHistory.push(Number(earH.value) / Number(earW.value));
+      if (earHistory.length > 24) earHistory.shift();
+      drawEar();
+    });
+    earW.addEventListener("input", () => {
+      earHistory.push(Number(earH.value) / Number(earW.value));
+      if (earHistory.length > 24) earHistory.shift();
+      drawEar();
+    });
+    document.getElementById("btnSimBlink").addEventListener("click", () => {
+      if (blinkAnimId) clearInterval(blinkAnimId);
+      const seq = [29, 28, 25, 19, 13, 10, 11, 16, 22, 27, 28, 29, 29, 29, 29, 29];
+      let idx = 0, st = "OPEN", rec = 0;
+      earW.value = 100;
+      blinkAnimId = setInterval(() => {
+        if (idx >= seq.length) { clearInterval(blinkAnimId); blinkAnimId = null; return; }
+        const h = seq[idx++];
+        earH.value = h;
+        const e = h / 100;
+        const prev = earHistory[earHistory.length - 1];
+        const vel = e - prev;
+        earHistory.push(e);
+        if (earHistory.length > 24) earHistory.shift();
+        if (st === "OPEN" && (e < 0.22 || vel < -0.018)) st = "BLINKING";
+        else if (st === "BLINKING" && e >= 0.26) { st = "RECOVERING"; rec = 5; }
+        else if (st === "RECOVERING") { rec -= 1; if (rec <= 0) st = "OPEN"; }
+        drawEar(st, rec);
+      }, 150);
+    });
+    drawEar();
 
-    // ─── Simulador 2: EMA Adaptativa ──────────────────────────────────────────
+    // ─── Grade de 13 pontos + Simulador 3: RANSAC Interativo ──────────────────
+    (function drawCalibrationGrid() {
+      const pts = [
+        [0.05, 0.05], [0.95, 0.05], [0.95, 0.95], [0.05, 0.95],
+        [0.50, 0.05], [0.95, 0.50], [0.50, 0.95], [0.05, 0.50],
+        [0.25, 0.25], [0.75, 0.25], [0.75, 0.75], [0.25, 0.75],
+        [0.50, 0.50]
+      ];
+      const group = document.getElementById("calibPointsGroup");
+      pts.forEach(([nx, ny], i) => {
+        const cx = 14 + nx * 332;
+        const cy = 14 + ny * 178;
+        const color = i < 4 ? "#ef4444" : i < 8 ? "#f59e0b" : i < 12 ? "#0284c7" : "#16a34a";
+        group.innerHTML += `
+          <circle cx="${cx}" cy="${cy}" r="10" fill="${color}" opacity="0.22" />
+          <circle cx="${cx}" cy="${cy}" r="7.5" fill="${color}" />
+          <text x="${cx}" y="${cy + 3.2}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">${i + 1}</text>
+        `;
+      });
+    })();
+
+    const trueSlope = 0.75, trueIntercept = 0.14;
+    const baseInliers = Array.from({ length: 14 }, (_, i) => {
+      const x = 0.08 + (i / 13) * 0.84;
+      const noise = Math.sin(i * 4.1) * 0.018;
+      return { x, y: trueSlope * x + trueIntercept + noise };
+    });
+    let rPoints = [...baseInliers, { x: 0.25, y: 0.85 }, { x: 0.76, y: 0.16 }, { x: 0.88, y: 0.24 }];
+
+    function fitOLS(pts) {
+      const n = pts.length;
+      if (n < 2) return { m: trueSlope, b: trueIntercept };
+      const mx = pts.reduce((s, p) => s + p.x, 0) / n;
+      const my = pts.reduce((s, p) => s + p.y, 0) / n;
+      let num = 0, den = 0;
+      pts.forEach((p) => { num += (p.x - mx) * (p.y - my); den += (p.x - mx) ** 2; });
+      const m = den > 1e-9 ? num / den : 0;
+      return { m, b: my - m * mx };
+    }
+
+    function fitRansac1D(pts) {
+      let best = { inliers: [], model: fitOLS(pts) };
+      const thresh = 0.06;
+      for (let it = 0; it < 200; it++) {
+        const i1 = Math.floor(Math.random() * pts.length);
+        let i2 = Math.floor(Math.random() * pts.length);
+        if (i1 === i2) i2 = (i1 + 1) % pts.length;
+        const p1 = pts[i1], p2 = pts[i2];
+        if (Math.abs(p2.x - p1.x) < 0.05) continue;
+        const m = (p2.y - p1.y) / (p2.x - p1.x);
+        const b = p1.y - m * p1.x;
+        const inl = pts.filter((p) => Math.abs(m * p.x + b - p.y) <= thresh);
+        if (inl.length > best.inliers.length) {
+          best = { inliers: inl, model: fitOLS(inl) };
+        }
+      }
+      return best;
+    }
+
+    function renderRansac() {
+      const ols = fitOLS(rPoints);
+      const ransac = fitRansac1D(rPoints);
+      const toSvg = (x, y) => [30 + x * 310, 190 - y * 165];
+
+      const [ox1, oy1] = toSvg(0, ols.b);
+      const [ox2, oy2] = toSvg(1, ols.m + ols.b);
+      const [rx1, ry1] = toSvg(0, ransac.model.b);
+      const [rx2, ry2] = toSvg(1, ransac.model.m + ransac.model.b);
+      const bandDy = 0.06 * 165;
+
+      const inlierSet = new Set(ransac.inliers);
+      const circles = rPoints.map((p) => {
+        const [cx, cy] = toSvg(p.x, p.y);
+        const isIn = inlierSet.has(p);
+        return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isIn ? 4.4 : 5.2}" fill="${isIn ? "#16a34a" : "#dc2626"}" stroke="#fff" stroke-width="1.2" />`;
+      }).join("");
+
+      const errR = Math.abs(ransac.model.m * 0.5 + ransac.model.b - (trueSlope * 0.5 + trueIntercept)) * 100 + Math.abs(ransac.model.m - trueSlope) * 18;
+      const errO = Math.abs(ols.m * 0.5 + ols.b - (trueSlope * 0.5 + trueIntercept)) * 100 + Math.abs(ols.m - trueSlope) * 18;
+
+      document.getElementById("rInliers").textContent = ransac.inliers.length;
+      document.getElementById("rOutliers").textContent = rPoints.length - ransac.inliers.length;
+      document.getElementById("rErrRansac").textContent = errR.toFixed(1) + "%";
+      document.getElementById("rErrOls").textContent = errO.toFixed(1) + "%";
+
+      document.getElementById("ransacSvg").innerHTML = `
+        <line x1="30" y1="190" x2="342" y2="190" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="30" y1="190" x2="30" y2="18" stroke="#94a3b8" stroke-width="1.2" />
+        <polygon points="${rx1},${ry1-bandDy} ${rx2},${ry2-bandDy} ${rx2},${ry2+bandDy} ${rx1},${ry1+bandDy}" fill="rgba(22,163,74,0.14)" />
+        <line x1="${rx1}" y1="${ry1}" x2="${rx2}" y2="${ry2}" stroke="#16a34a" stroke-width="2.6" />
+        <line x1="${ox1}" y1="${oy1}" x2="${ox2}" y2="${oy2}" stroke="#dc2626" stroke-width="1.9" stroke-dasharray="5 4" />
+        ${circles}
+        <text x="38" y="28" font-size="10" font-weight="700" fill="#16a34a">━ RANSAC (ignora distrações)</text>
+        <text x="38" y="42" font-size="10" font-weight="700" fill="#dc2626">┄ Regressão comum (puxada pelos erros)</text>
+        <text x="184" y="209" text-anchor="middle" font-size="9.5" fill="#64748b">Clique em qualquer ponto para injetar uma nova distração!</text>
+      `;
+    }
+    document.getElementById("ransacSvg").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const sx = ((e.clientX - rect.left) / rect.width) * 360;
+      const sy = ((e.clientY - rect.top) / rect.height) * 220;
+      const x = Math.max(0.04, Math.min(0.96, (sx - 30) / 310));
+      const y = Math.max(0.04, Math.min(0.96, (190 - sy) / 165));
+      rPoints.push({ x, y });
+      renderRansac();
+    });
+    document.getElementById("btnAddOutliers").addEventListener("click", () => {
+      for (let i = 0; i < 4; i++) {
+        rPoints.push({ x: 0.1 + Math.random() * 0.8, y: Math.random() > 0.5 ? 0.85 + Math.random() * 0.1 : 0.08 + Math.random() * 0.15 });
+      }
+      renderRansac();
+    });
+    document.getElementById("btnResetRansac").addEventListener("click", () => {
+      rPoints = [...baseInliers];
+      renderRansac();
+    });
+    renderRansac();
+
+    // ─── Simulador 4: EMA Adaptativa + Traço Temporal Real ────────────────────
     const emaD = document.getElementById("emaD");
+    const emaNoise = document.getElementById("emaNoise");
     function updateEMA() {
       const d = Number(emaD.value);
+      const noiseAmp = Number(emaNoise.value);
       const alphaMin = 0.1, alphaMax = 0.9, distThresh = 0.15;
       const alpha = Math.max(alphaMin, Math.min(alphaMax, alphaMin + (d / distThresh) * (alphaMax - alphaMin)));
 
       document.getElementById("emaDVal").textContent = d.toFixed(3);
+      document.getElementById("emaNoiseVal").textContent = "±" + (noiseAmp * 100).toFixed(1) + "%";
       document.getElementById("emaAlpha").textContent = alpha.toFixed(3);
       document.getElementById("emaPct").textContent = (alpha * 100).toFixed(1) + "%";
       document.getElementById("emaDamp").textContent = ((1 - alpha) * 100).toFixed(1) + "%";
 
       const badge = document.getElementById("emaModeBadge");
-      if (d < 0.04) {
-        badge.className = "badge badge-open";
-        badge.textContent = "Micro-tremor — suavização forte";
-      } else if (d < 0.14) {
-        badge.className = "badge badge-warn";
-        badge.textContent = "Movimento moderado — resposta equilibrada";
-      } else {
-        badge.className = "badge badge-blink";
-        badge.textContent = "Sacada rápida — resposta quase instantânea (90%)";
-      }
+      if (d < 0.04) { badge.className = "badge badge-open"; badge.textContent = "Micro-tremor — suavização forte"; }
+      else if (d < 0.14) { badge.className = "badge badge-warn"; badge.textContent = "Movimento moderado — equilibrado"; }
+      else { badge.className = "badge badge-blink"; badge.textContent = "Sacada rápida — resposta imediata (90%)"; }
 
-      const x0 = 42;
-      const targetX = x0 + Math.min(276, d * 920);
-      const smoothX = x0 + alpha * (targetX - x0);
-      const y = 74;
+      // Top bar: single step jump
+      const x0 = 42, targetX = x0 + Math.min(276, d * 920), smoothX = x0 + alpha * (targetX - x0), yBar = 36;
+
+      // Bottom chart: 36 frames of fixation (0.25) -> sudden saccade to (0.80) -> fixation
+      const raw = [], fixedEma = [], adaptEma = [];
+      for (let i = 0; i < 36; i++) {
+        const base = i < 16 ? 0.25 : 0.80;
+        const n = Math.sin(i * 3.7 + 0.4) * noiseAmp;
+        const v = Math.max(0.05, Math.min(0.95, base + n));
+        raw.push(v);
+        if (i === 0) { fixedEma.push(v); adaptEma.push(v); }
+        else {
+          fixedEma.push(fixedEma[i - 1] + 0.15 * (v - fixedEma[i - 1]));
+          const jump = Math.abs(v - adaptEma[i - 1]);
+          const a = Math.max(0.1, Math.min(0.9, 0.1 + (jump / 0.15) * 0.8));
+          adaptEma.push(adaptEma[i - 1] + a * (v - adaptEma[i - 1]));
+        }
+      }
+      const mkPoly = (arr) => arr.map((v, i) => `${(24 + (i / 35) * 316).toFixed(1)},${(174 - v * 78).toFixed(1)}`).join(" ");
 
       document.getElementById("emaSvg").innerHTML = `
-        <line x1="30" y1="${y}" x2="330" y2="${y}" stroke="#cbd5e1" stroke-width="2" />
-        <line x1="${x0}" y1="${y}" x2="${targetX}" y2="${y}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="2" />
-        <line x1="${x0}" y1="${y}" x2="${smoothX}" y2="${y}" stroke="#00a8bc" stroke-width="4" />
-        <circle cx="${x0}" cy="${y}" r="8" fill="#64748b" />
-        <circle cx="${targetX}" cy="${y}" r="8" fill="#ef4444" opacity="0.85" />
-        <circle cx="${smoothX}" cy="${y}" r="9" fill="#00a8bc" stroke="#ffffff" stroke-width="2" />
-        <text x="${x0}" y="${y + 26}" text-anchor="middle" font-size="10" fill="#64748b">Anterior</text>
-        <text x="${targetX}" y="${y - 16}" text-anchor="middle" font-size="10" font-weight="700" fill="#ef4444">Bruto (alvo)</text>
-        <text x="${smoothX}" y="${y + 42}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#00a8bc">Suavizado (α=${alpha.toFixed(2)})</text>
-        <text x="180" y="144" text-anchor="middle" font-size="10" fill="#64748b">Salto d = ${d.toFixed(3)} → ponto avança ${(alpha * 100).toFixed(0)}% em direção ao novo olhar</text>
+        <line x1="30" y1="${yBar}" x2="330" y2="${yBar}" stroke="#cbd5e1" stroke-width="2" />
+        <line x1="${x0}" y1="${yBar}" x2="${targetX}" y2="${yBar}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="2" />
+        <line x1="${x0}" y1="${yBar}" x2="${smoothX}" y2="${yBar}" stroke="#00a8bc" stroke-width="4" />
+        <circle cx="${x0}" cy="${yBar}" r="6.5" fill="#64748b" />
+        <circle cx="${targetX}" cy="${yBar}" r="6.5" fill="#ef4444" />
+        <circle cx="${smoothX}" cy="${yBar}" r="7.5" fill="#00a8bc" stroke="#fff" stroke-width="2" />
+        <text x="${x0}" y="${yBar + 20}" text-anchor="middle" font-size="9" fill="#64748b">Ant.</text>
+        <text x="${targetX}" y="${yBar - 12}" text-anchor="middle" font-size="9" font-weight="700" fill="#ef4444">Alvo</text>
+        <text x="${smoothX}" y="${yBar + 32}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#00a8bc">α=${alpha.toFixed(2)}</text>
+
+        <!-- Gráfico temporal inferior -->
+        <line x1="24" y1="174" x2="340" y2="174" stroke="#cbd5e1" stroke-width="1" />
+        <polyline points="${mkPoly(raw)}" fill="none" stroke="#94a3b8" stroke-width="1.3" />
+        <polyline points="${mkPoly(fixedEma)}" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" />
+        <polyline points="${mkPoly(adaptEma)}" fill="none" stroke="#00a8bc" stroke-width="2.5" />
+        <text x="26" y="92" font-size="9" fill="#64748b">Sinal 1D: Fixação → Sacada Súbita → Fixação</text>
       `;
     }
     emaD.addEventListener("input", updateEMA);
+    emaNoise.addEventListener("input", updateEMA);
     updateEMA();
 
-    // ─── Simulador 3: Modo Fade 3000ms ────────────────────────────────────────
+    // ─── Simulador 5: Mini-Canvas de Heatmap Interativo ───────────────────────
+    const hmCanvas = document.getElementById("hmSimCanvas");
+    const hmCtx = hmCanvas.getContext("2d");
+    const hmRSlider = document.getElementById("hmR");
+    let hmTrailMode = true;
+    const defaultHmPts = [
+      { x: 95, y: 78 }, { x: 102, y: 82 }, { x: 98, y: 85 }, { x: 96, y: 80 }, { x: 100, y: 83 },
+      { x: 268, y: 74 }, { x: 274, y: 78 }, { x: 265, y: 82 }, { x: 270, y: 77 },
+      { x: 185, y: 158 }, { x: 192, y: 154 }, { x: 188, y: 156 }
+    ];
+    let hmPts = [...defaultHmPts];
+
+    function thermalColor(t) {
+      // 0..1 -> transparent -> blue -> cyan -> green -> yellow -> red
+      if (t <= 0.02) return [0, 0, 0, 0];
+      const stops = [
+        [0.00, [37, 99, 235, 0]],
+        [0.25, [37, 99, 235, 160]],
+        [0.48, [6, 182, 212, 190]],
+        [0.68, [34, 197, 94, 210]],
+        [0.84, [234, 179, 8, 225]],
+        [1.00, [239, 68, 68, 240]],
+      ];
+      for (let i = 1; i < stops.length; i++) {
+        if (t <= stops[i][0]) {
+          const [t0, c0] = stops[i - 1], [t1, c1] = stops[i];
+          const f = (t - t0) / (t1 - t0);
+          return c0.map((v, k) => Math.round(v + f * (c1[k] - v)));
+        }
+      }
+      return [239, 68, 68, 240];
+    }
+
+    function renderHmSim() {
+      const R = Number(hmRSlider.value);
+      document.getElementById("hmRVal").textContent = R + " px";
+
+      // Interpolate if trail mode is active
+      let pts = [];
+      if (hmTrailMode && hmPts.length >= 2) {
+        pts.push(hmPts[0]);
+        for (let i = 1; i < hmPts.length; i++) {
+          const a = hmPts[i - 1], b = hmPts[i];
+          const dist = Math.hypot(b.x - a.x, b.y - a.y);
+          if (dist > 30) {
+            const steps = Math.floor(dist / 30);
+            for (let j = 1; j <= steps; j++) {
+              const f = j / (steps + 1);
+              pts.push({ x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) });
+            }
+          }
+          pts.push(b);
+        }
+      } else {
+        pts = [...hmPts];
+      }
+
+      const W = hmCanvas.width, H = hmCanvas.height;
+      // Draw subtle wireframe stimulus background
+      hmCtx.clearRect(0, 0, W, H);
+      hmCtx.fillStyle = "#0f172a";
+      hmCtx.fillRect(0, 0, W, H);
+      hmCtx.fillStyle = "#1e293b";
+      hmCtx.fillRect(16, 16, 348, 26);
+      hmCtx.fillRect(16, 52, 164, 72);
+      hmCtx.fillRect(196, 52, 168, 72);
+      hmCtx.fillRect(16, 136, 348, 68);
+      hmCtx.fillStyle = "#64748b";
+      hmCtx.font = "bold 10px Inter, sans-serif";
+      hmCtx.fillText("TÍTULO PRINCIPAL", 28, 76);
+      hmCtx.fillText("IMAGEM PRODUTO", 214, 76);
+      hmCtx.fillText("BOTÃO DE AÇÃO / OFERTA", 122, 174);
+
+      // Accumulate radial kernels
+      const grid = new Float32Array(W * H);
+      const weight = hmTrailMode ? 55 : 135;
+      let maxVal = 0;
+      for (const p of pts) {
+        const minX = Math.max(0, Math.floor(p.x - R));
+        const maxX = Math.min(W - 1, Math.ceil(p.x + R));
+        const minY = Math.max(0, Math.floor(p.y - R));
+        const maxY = Math.min(H - 1, Math.ceil(p.y + R));
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            const dist = Math.hypot(x - p.x, y - p.y);
+            if (dist < R) {
+              const k = Math.pow(1 - dist / R, 1.85);
+              const idx = y * W + x;
+              grid[idx] += weight * k;
+              if (grid[idx] > maxVal) maxVal = grid[idx];
+            }
+          }
+        }
+      }
+
+      const overlay = hmCtx.createImageData(W, H);
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] > 1) {
+          const norm = Math.min(1, grid[i] / 200);
+          const [r, g, b, a] = thermalColor(norm);
+          overlay.data[i * 4] = r;
+          overlay.data[i * 4 + 1] = g;
+          overlay.data[i * 4 + 2] = b;
+          overlay.data[i * 4 + 3] = a;
+        }
+      }
+      const off = document.createElement("canvas");
+      off.width = W; off.height = H;
+      off.getContext("2d").putImageData(overlay, 0, 0);
+      hmCtx.drawImage(off, 0, 0);
+
+      // Draw tiny white dots at clicked points
+      hmCtx.fillStyle = "rgba(255,255,255,0.85)";
+      hmPts.forEach((p) => {
+        hmCtx.beginPath();
+        hmCtx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        hmCtx.fill();
+      });
+
+      document.getElementById("hmRawPts").textContent = hmPts.length;
+      document.getElementById("hmInterpPts").textContent = pts.length;
+      document.getElementById("hmPeak").textContent = Math.min(100, Math.round((maxVal / 200) * 100)) + "%";
+    }
+
+    hmCanvas.addEventListener("click", (e) => {
+      const rect = hmCanvas.getBoundingClientRect();
+      hmPts.push({
+        x: ((e.clientX - rect.left) / rect.width) * hmCanvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * hmCanvas.height,
+      });
+      renderHmSim();
+    });
+    hmRSlider.addEventListener("input", renderHmSim);
+    document.getElementById("btnHmTrail").addEventListener("click", (e) => {
+      hmTrailMode = !hmTrailMode;
+      e.target.textContent = hmTrailMode ? "Modo: Com Rastro (30px)" : "Modo: Sem Rastro (Pontos)";
+      renderHmSim();
+    });
+    document.getElementById("btnHmReset").addEventListener("click", () => { hmPts = [...defaultHmPts]; renderHmSim(); });
+    document.getElementById("btnHmClear").addEventListener("click", () => { hmPts = []; renderHmSim(); });
+    renderHmSim();
+
+    // ─── Simulador 6: Modo Fade 3000ms (com Play animado) ─────────────────────
     const fadeAge = document.getElementById("fadeAge");
+    let fadeTimer = null;
     function updateFade() {
       const age = Number(fadeAge.value);
       const phi = Math.max(0, 1 - age / 3000);
@@ -1429,185 +1853,188 @@
       document.getElementById("fadeVis").textContent = phi > 0 ? `Sim (${Math.round(phi * 100)}%)` : "Removido (0%)";
 
       const px = 36 + (Math.min(age, 3500) / 3500) * 290;
-      const py = 112 - phi * 78;
+      const py = 116 - phi * 80;
       const x3000 = 36 + (3000 / 3500) * 290;
 
       document.getElementById("fadeSvg").innerHTML = `
-        <line x1="36" y1="112" x2="334" y2="112" stroke="#94a3b8" stroke-width="1.2" />
-        <line x1="36" y1="112" x2="36" y2="24" stroke="#94a3b8" stroke-width="1.2" />
-        <polygon points="36,34 ${x3000},112 36,112" fill="rgba(0, 190, 213, 0.14)" />
-        <line x1="36" y1="34" x2="${x3000}" y2="112" stroke="#00a8bc" stroke-width="2.5" />
-        <line x1="${x3000}" y1="112" x2="334" y2="112" stroke="#94a3b8" stroke-width="2.5" />
-        <line x1="${px}" y1="112" x2="${px}" y2="${py}" stroke="#ef4444" stroke-dasharray="3 3" stroke-width="1.5" />
-        <circle cx="${px}" cy="${py}" r="7" fill="#ef4444" />
-        <circle cx="305" cy="46" r="18" fill="rgba(239, 68, 68, ${(0.85 * phi).toFixed(2)})" stroke="rgba(239,68,68,${Math.max(0.15, phi).toFixed(2)})" stroke-width="2" />
-        <text x="305" y="50" text-anchor="middle" font-size="10" font-weight="700" fill="${phi > 0.35 ? '#fff' : '#64748b'}">${Math.round(phi * 100)}%</text>
-        <text x="36" y="130" font-size="9.5" fill="#64748b">0 ms</text>
-        <text x="${x3000}" y="130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#00a8bc">3000 ms (Fim)</text>
-        <text x="28" y="38" text-anchor="end" font-size="9.5" fill="#64748b">1.0</text>
-        <text x="28" y="114" text-anchor="end" font-size="9.5" fill="#64748b">0.0</text>
+        <line x1="36" y1="116" x2="334" y2="116" stroke="#94a3b8" stroke-width="1.2" />
+        <line x1="36" y1="116" x2="36" y2="24" stroke="#94a3b8" stroke-width="1.2" />
+        <polygon points="36,36 ${x3000},116 36,116" fill="rgba(0, 190, 213, 0.14)" />
+        <line x1="36" y1="36" x2="${x3000}" y2="116" stroke="#00a8bc" stroke-width="2.5" />
+        <line x1="${x3000}" y1="116" x2="334" y2="116" stroke="#94a3b8" stroke-width="2.5" />
+        <line x1="${px}" y1="116" x2="${px}" y2="${py}" stroke="#ef4444" stroke-dasharray="3 3" stroke-width="1.5" />
+        <circle cx="${px}" cy="${py}" r="6.5" fill="#ef4444" stroke="#ffffff" stroke-width="2" />
+        <!-- Bolinha demonstrando opacidade -->
+        <circle cx="304" cy="48" r="18" fill="#ef4444" opacity="${phi.toFixed(2)}" />
+        <text x="304" y="78" text-anchor="middle" font-size="9" fill="#64748b">Mancha (${Math.round(phi*100)}%)</text>
+        <text x="36" y="132" text-anchor="middle" font-size="9.5" fill="#64748b">0 ms</text>
+        <text x="${x3000}" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#00a8bc">3000 ms</text>
+        <text x="334" y="132" text-anchor="end" font-size="9.5" fill="#64748b">3500 ms</text>
+        <text x="26" y="40" text-anchor="end" font-size="9.5" fill="#64748b">1.0</text>
+        <text x="26" y="118" text-anchor="end" font-size="9.5" fill="#64748b">0.0</text>
       `;
     }
     fadeAge.addEventListener("input", updateFade);
+    document.getElementById("btnFadePlay").addEventListener("click", (e) => {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; e.target.textContent = "▶ Animar 0 → 3.5s"; return; }
+      fadeAge.value = 0;
+      e.target.textContent = "■ Parar";
+      fadeTimer = setInterval(() => {
+        const next = Number(fadeAge.value) + 100;
+        if (next > 3500) { clearInterval(fadeTimer); fadeTimer = null; e.target.textContent = "▶ Animar 0 → 3.5s"; return; }
+        fadeAge.value = next;
+        updateFade();
+      }, 85);
+    });
     updateFade();
 
-    // ─── Simulador 4: I-DT Fixações ───────────────────────────────────────────
-    const sampleGazePoints = [
-      { x: 74, y: 68, timestamp: 0 }, { x: 80, y: 74, timestamp: 35 },
-      { x: 76, y: 64, timestamp: 70 }, { x: 84, y: 71, timestamp: 110 },
-      { x: 78, y: 77, timestamp: 155 }, { x: 82, y: 69, timestamp: 200 },
-      { x: 145, y: 98, timestamp: 220 }, { x: 195, y: 120, timestamp: 240 },
-      { x: 222, y: 142, timestamp: 265 }, { x: 230, y: 150, timestamp: 300 },
-      { x: 225, y: 146, timestamp: 340 }, { x: 235, y: 155, timestamp: 385 },
-      { x: 260, y: 105, timestamp: 405 },
-      { x: 282, y: 66, timestamp: 430 }, { x: 292, y: 72, timestamp: 475 },
-      { x: 286, y: 62, timestamp: 520 }, { x: 295, y: 70, timestamp: 565 },
-      { x: 288, y: 76, timestamp: 615 }, { x: 280, y: 68, timestamp: 660 },
-      { x: 290, y: 65, timestamp: 710 },
-      { x: 118, y: 168, timestamp: 750 }, { x: 124, y: 174, timestamp: 780 },
-      { x: 120, y: 171, timestamp: 810 },
+    // ─── Simulador 7: I-DT (Fixações com hover interativo) ────────────────────
+    const idtRaw = [
+      { x: 64, y: 74, t: 0 }, { x: 70, y: 79, t: 40 }, { x: 67, y: 84, t: 80 }, { x: 74, y: 76, t: 120 }, { x: 69, y: 81, t: 160 },
+      { x: 132, y: 105, t: 195 },
+      { x: 194, y: 148, t: 230 }, { x: 202, y: 152, t: 270 }, { x: 198, y: 144, t: 310 }, { x: 208, y: 155, t: 350 },
+      { x: 201, y: 149, t: 390 }, { x: 196, y: 156, t: 430 }, { x: 205, y: 146, t: 470 }, { x: 200, y: 150, t: 510 },
+      { x: 245, y: 108, t: 540 },
+      { x: 288, y: 68, t: 580 }, { x: 294, y: 74, t: 620 }, { x: 290, y: 65, t: 660 }, { x: 298, y: 71, t: 700 },
+      { x: 292, y: 77, t: 740 }, { x: 286, y: 70, t: 780 },
+      { x: 252, y: 150, t: 830 }, { x: 258, y: 155, t: 870 },
     ];
+    const idtDisp = document.getElementById("idtDisp");
+    const idtDur = document.getElementById("idtDur");
 
-    function computeFixationsLocal(points, spatialThreshold, minDurationMs) {
+    function runIDT(pts, maxDisp, minDur) {
       const fixations = [];
-      let windowStart = 0;
-      while (windowStart < points.length) {
-        let windowEnd = windowStart + 1;
-        while (windowEnd < points.length) {
-          const win = points.slice(windowStart, windowEnd + 1);
-          const xs = win.map((p) => p.x);
-          const ys = win.map((p) => p.y);
-          const disp = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-          if (disp > spatialThreshold) break;
-          windowEnd++;
+      let s = 0;
+      while (s < pts.length) {
+        let e = s + 1;
+        while (e < pts.length) {
+          const w = pts.slice(s, e + 1);
+          const dx = Math.max(...w.map((p) => p.x)) - Math.min(...w.map((p) => p.x));
+          const dy = Math.max(...w.map((p) => p.y)) - Math.min(...w.map((p) => p.y));
+          if (Math.max(dx, dy) > maxDisp) break;
+          e++;
         }
-        const fixPts = points.slice(windowStart, windowEnd);
-        const startTime = fixPts[0].timestamp;
-        const endTime = fixPts[fixPts.length - 1].timestamp;
-        const durationMs = endTime - startTime;
-        if (durationMs >= minDurationMs && fixPts.length >= 2) {
-          const cx = fixPts.reduce((s, p) => s + p.x, 0) / fixPts.length;
-          const cy = fixPts.reduce((s, p) => s + p.y, 0) / fixPts.length;
-          fixations.push({ x: Math.round(cx), y: Math.round(cy), durationMs, pointCount: fixPts.length });
+        const slice = pts.slice(s, e);
+        const dur = slice[slice.length - 1].t - slice[0].t;
+        if (dur >= minDur && slice.length >= 2) {
+          const cx = Math.round(slice.reduce((a, p) => a + p.x, 0) / slice.length);
+          const cy = Math.round(slice.reduce((a, p) => a + p.y, 0) / slice.length);
+          fixations.push({ x: cx, y: cy, dur, count: slice.length, start: slice[0].t, end: slice[slice.length - 1].t });
         }
-        windowStart = windowEnd > windowStart + 1 ? windowEnd : windowStart + 1;
+        s = e > s + 1 ? e : s + 1;
       }
       return fixations;
     }
 
-    const idtDisp = document.getElementById("idtDisp");
-    const idtDur = document.getElementById("idtDur");
     function updateIDT() {
-      const D = Number(idtDisp.value);
-      const T = Number(idtDur.value);
+      const D = Number(idtDisp.value), T = Number(idtDur.value);
       document.getElementById("idtDispVal").textContent = D + " px";
       document.getElementById("idtDurVal").textContent = T + " ms";
+      const fixes = runIDT(idtRaw, D, T);
 
-      const fixes = computeFixationsLocal(sampleGazePoints, D, T);
-      document.getElementById("idtRawCount").textContent = sampleGazePoints.length;
+      document.getElementById("idtRawCount").textContent = idtRaw.length;
       document.getElementById("idtFixCount").textContent = fixes.length;
-      const maxDur = fixes.length ? Math.max(...fixes.map(f => f.durationMs)) : 0;
-      const minDur = fixes.length ? Math.min(...fixes.map(f => f.durationMs)) : 0;
-      document.getElementById("idtMaxDur").textContent = maxDur + " ms";
+      document.getElementById("idtMaxDur").textContent = fixes.length ? Math.max(...fixes.map((f) => f.dur)) + " ms" : "0 ms";
 
-      const getR = (dur) => {
-        if (maxDur <= minDur) return 22;
-        return 14 + ((dur - minDur) / (maxDur - minDur)) * (32 - 14);
-      };
+      const minD = fixes.length ? Math.min(...fixes.map((f) => f.dur)) : 0;
+      const maxD = fixes.length ? Math.max(...fixes.map((f) => f.dur)) : 1;
+      const getR = (dur) => (maxD <= minD ? 20 : 14 + ((dur - minD) / (maxD - minD)) * 16);
 
-      let svg = `<defs><marker id="simArrow" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 7 3.5, 0 7" fill="#0284c7" /></marker></defs>`;
-      sampleGazePoints.forEach((p, idx) => {
-        if (idx > 0) {
-          const prev = sampleGazePoints[idx - 1];
-          svg += `<line x1="${prev.x}" y1="${prev.y}" x2="${p.x}" y2="${p.y}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2" />`;
-        }
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#94a3b8" />`;
-      });
+      let svg = `<defs><marker id="idtArr" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0,6 3,0 6" fill="#0284c7"/></marker></defs>`;
+      svg += `<polyline points="${idtRaw.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3" />`;
+      idtRaw.forEach((p) => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3" fill="#94a3b8" />`; });
+
       for (let i = 1; i < fixes.length; i++) {
-        const a = fixes[i - 1], b = fixes[i];
-        const rA = getR(a.durationMs), rB = getR(b.durationMs);
+        const a = fixes[i - 1], b = fixes[i], rA = getR(a.dur), rB = getR(b.dur);
         const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy);
-        if (dist > rA + rB + 2) {
+        if (dist > rA + rB) {
           const ux = dx / dist, uy = dy / dist;
-          svg += `<line x1="${a.x + ux * rA}" y1="${a.y + uy * rA}" x2="${b.x - ux * rB}" y2="${b.y - uy * rB}" stroke="#0284c7" stroke-width="2" marker-end="url(#simArrow)" />`;
+          svg += `<line x1="${a.x + ux*rA}" y1="${a.y + uy*rA}" x2="${b.x - ux*rB}" y2="${b.y - uy*rB}" stroke="#0284c7" stroke-width="2" marker-end="url(#idtArr)" />`;
         }
       }
-      fixes.forEach((f, idx) => {
-        const r = getR(f.durationMs);
-        svg += `
-          <circle cx="${f.x}" cy="${f.y}" r="${r}" fill="rgba(2, 132, 199, 0.42)" stroke="#0284c7" stroke-width="2" />
-          <text x="${f.x}" y="${f.y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">${idx + 1}</text>
-          <text x="${f.x}" y="${f.y + r + 12}" text-anchor="middle" font-size="9.5" fill="#64748b">${f.durationMs}ms (${f.pointCount} pts)</text>
-        `;
+      fixes.forEach((f, i) => {
+        const r = getR(f.dur);
+        svg += `<g class="idt-fix" data-idx="${i}" style="cursor:pointer">
+          <circle cx="${f.x}" cy="${f.y}" r="${r.toFixed(1)}" fill="rgba(2,132,199,0.52)" stroke="#ffffff" stroke-width="2" />
+          <text x="${f.x}" y="${f.y + 4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">${i + 1}</text>
+        </g>`;
       });
-      document.getElementById("idtSvg").innerHTML = svg;
+
+      const el = document.getElementById("idtSvg");
+      el.innerHTML = svg;
+      el.querySelectorAll(".idt-fix").forEach((g) => {
+        g.addEventListener("mouseenter", () => {
+          const idx = Number(g.dataset.idx), f = fixes[idx];
+          document.getElementById("idtInfo").innerHTML =
+            `<strong>Fixação #${idx + 1}:</strong> centroide <code>(${f.x}, ${f.y})</code> • duração <strong>${f.dur} ms</strong> (${f.start}–${f.end} ms) • <strong>${f.count}</strong> pontos agrupados.`;
+        });
+      });
     }
     idtDisp.addEventListener("input", updateIDT);
     idtDur.addEventListener("input", updateIDT);
     updateIDT();
 
-    // ─── Simulador 5: Ramer-Douglas-Peucker ───────────────────────────────────
-    const rawPath = [
-      { x: 26, y: 170 }, { x: 42, y: 162 }, { x: 58, y: 157 }, { x: 75, y: 148 },
-      { x: 92, y: 143 }, { x: 108, y: 135 }, { x: 112, y: 118 }, { x: 116, y: 95 },
-      { x: 118, y: 74 }, { x: 122, y: 52 }, { x: 138, y: 48 }, { x: 156, y: 50 },
-      { x: 174, y: 47 }, { x: 192, y: 51 }, { x: 210, y: 49 }, { x: 222, y: 64 },
-      { x: 230, y: 84 }, { x: 236, y: 106 }, { x: 242, y: 126 }, { x: 248, y: 148 },
-      { x: 254, y: 166 }, { x: 268, y: 158 }, { x: 282, y: 146 }, { x: 296, y: 132 },
-      { x: 308, y: 116 }, { x: 318, y: 102 }, { x: 326, y: 86 }, { x: 332, y: 68 },
-      { x: 335, y: 54 }, { x: 336, y: 44 }, { x: 332, y: 40 }, { x: 324, y: 38 },
+    // ─── Simulador 8: Ramer-Douglas-Peucker (com pivô d⊥ destacado) ──────────
+    const rdpRaw = [
+      { x: 26, y: 175 }, { x: 42, y: 162 }, { x: 58, y: 150 }, { x: 75, y: 136 }, { x: 92, y: 120 },
+      { x: 108, y: 94 }, { x: 120, y: 66 }, { x: 134, y: 52 }, { x: 148, y: 56 }, { x: 162, y: 74 },
+      { x: 176, y: 96 }, { x: 190, y: 118 }, { x: 204, y: 142 }, { x: 218, y: 154 }, { x: 232, y: 150 },
+      { x: 246, y: 136 }, { x: 260, y: 114 }, { x: 274, y: 92 }, { x: 288, y: 74 }, { x: 302, y: 62 },
+      { x: 318, y: 56 }, { x: 334, y: 52 },
     ];
-
-    function perpDist(pt, start, end) {
-      const dx = end.x - start.x, dy = end.y - start.y;
-      const mag = Math.hypot(dx, dy);
-      if (mag > 0) {
-        return Math.abs((pt.x - start.x) * (dy / mag) - (pt.y - start.y) * (dx / mag));
-      }
-      return Math.hypot(pt.x - start.x, pt.y - start.y);
+    function perpDist(p, a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y, mag = Math.hypot(dx, dy);
+      if (mag === 0) return Math.hypot(p.x - a.x, p.y - a.y);
+      return Math.abs((p.x - a.x) * (dy / mag) - (p.y - a.y) * (dx / mag));
     }
-
-    function rdp(points, eps) {
-      if (points.length < 3 || eps <= 0) return points;
-      let maxD = 0, idx = 0, end = points.length - 1;
-      for (let i = 1; i < end; i++) {
-        const d = perpDist(points[i], points[0], points[end]);
+    function projectPoint(p, a, b) {
+      const dx = b.x - a.x, dy = b.y - a.y, mag2 = dx * dx + dy * dy;
+      const t = mag2 > 0 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / mag2 : 0;
+      return { x: a.x + t * dx, y: a.y + t * dy };
+    }
+    function simplifyRDP(pts, eps) {
+      if (pts.length < 3) return pts;
+      let maxD = 0, idx = 0;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const d = perpDist(pts[i], pts[0], pts[pts.length - 1]);
         if (d > maxD) { maxD = d; idx = i; }
       }
       if (maxD > eps) {
-        const left = rdp(points.slice(0, idx + 1), eps);
-        const right = rdp(points.slice(idx), eps);
-        return left.slice(0, -1).concat(right);
+        return simplifyRDP(pts.slice(0, idx + 1), eps).slice(0, -1).concat(simplifyRDP(pts.slice(idx), eps));
       }
-      return [points[0], points[end]];
+      return [pts[0], pts[pts.length - 1]];
     }
 
     const rdpEps = document.getElementById("rdpEps");
+    window.setRdpPreset = (val) => { rdpEps.value = val; updateRDP(); };
     function updateRDP() {
       const eps = Number(rdpEps.value);
+      const kept = simplifyRDP(rdpRaw, eps);
+      const reduced = Math.round((1 - kept.length / rdpRaw.length) * 100);
       document.getElementById("rdpEpsVal").textContent = eps + " px";
-      const kept = rdp(rawPath, eps);
-      const reducedPct = Math.round(((rawPath.length - kept.length) / rawPath.length) * 100);
-
-      document.getElementById("rdpTotal").textContent = rawPath.length;
+      document.getElementById("rdpTotal").textContent = rdpRaw.length;
       document.getElementById("rdpKept").textContent = kept.length;
-      document.getElementById("rdpReduced").textContent = reducedPct + "%";
+      document.getElementById("rdpReduced").textContent = reduced + "%";
 
-      const rawPoly = rawPath.map(p => `${p.x},${p.y}`).join(" ");
-      const keptPoly = kept.map(p => `${p.x},${p.y}`).join(" ");
-
-      let svg = `<polyline points="${rawPoly}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />`;
-      rawPath.forEach(p => {
-        svg += `<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="#cbd5e1" />`;
-      });
-      svg += `<polyline points="${keptPoly}" fill="none" stroke="#ec4899" stroke-width="2.4" />`;
-      for (let i = kept.length - 1; i >= 0; i--) {
-        const p = kept[i];
-        svg += `
-          <circle cx="${p.x}" cy="${p.y}" r="10.5" fill="rgba(236, 72, 153, 0.72)" stroke="#ffffff" stroke-width="1.8" />
-          <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${i + 1}</text>
-        `;
+      // Compute top-level pivot for visual teaching
+      const A = rdpRaw[0], B = rdpRaw[rdpRaw.length - 1];
+      let maxD = 0, piv = rdpRaw[0];
+      for (let i = 1; i < rdpRaw.length - 1; i++) {
+        const d = perpDist(rdpRaw[i], A, B);
+        if (d > maxD) { maxD = d; piv = rdpRaw[i]; }
       }
+      const foot = projectPoint(piv, A, B);
+
+      let svg = `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.2" />`;
+      svg += `<line x1="${piv.x}" y1="${piv.y}" x2="${foot.x.toFixed(1)}" y2="${foot.y.toFixed(1)}" stroke="#dc2626" stroke-dasharray="3 2" stroke-width="1.8" />`;
+      svg += `<text x="${((piv.x + foot.x)/2 + 6).toFixed(1)}" y="${((piv.y + foot.y)/2).toFixed(1)}" font-size="9.5" font-weight="800" fill="#dc2626">d⊥=${maxD.toFixed(0)}px</text>`;
+      svg += `<polyline points="${rdpRaw.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#cbd5e1" stroke-width="1.5" />`;
+      rdpRaw.forEach((p) => { svg += `<circle cx="${p.x}" cy="${p.y}" r="2.6" fill="#94a3b8" />`; });
+      svg += `<polyline points="${kept.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="#db2777" stroke-width="2.4" />`;
+      kept.forEach((p, i) => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="9.5" fill="rgba(219,39,119,0.78)" stroke="#ffffff" stroke-width="1.8" />
+                <text x="${p.x}" y="${p.y + 3.4}" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">${i + 1}</text>`;
+      });
       document.getElementById("rdpSvg").innerHTML = svg;
     }
     rdpEps.addEventListener("input", updateRDP);

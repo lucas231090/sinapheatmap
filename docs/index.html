@@ -42,7 +42,7 @@
       flex-direction: column;
     }
     .wrap {
-      max-width: 1080px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 40px 24px 64px;
       width: 100%;
@@ -67,23 +67,22 @@
       text-transform: uppercase;
       margin-bottom: 14px;
     }
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.9rem, 3.4vw, 2.8rem);
-      font-weight: 900;
-      line-height: 1.12;
-    }
-    .hero p {
-      margin: 0;
-      max-width: 720px;
-      font-size: 1.04rem;
-      opacity: 0.94;
-      line-height: 1.6;
+    .hero h1 { margin: 0 0 12px; font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 900; line-height: 1.12; }
+    .hero p { margin: 0; max-width: 760px; font-size: 1.04rem; opacity: 0.94; line-height: 1.6; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
     }
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
       gap: 24px;
+      margin-bottom: 32px;
     }
     .card {
       background: var(--surface);
@@ -97,29 +96,11 @@
       transition: transform 0.2s, border-color 0.2s;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .kicker {
-      font-size: 0.74rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--accent);
-    }
+    .kicker { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
     .card h2 { margin: 0; font-size: 1.45rem; font-weight: 800; }
     .card p { margin: 0; color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
-    .features {
-      margin: 4px 0 8px;
-      padding-left: 18px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.65;
-    }
-    .actions {
-      margin-top: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 8px;
-    }
+    .features { margin: 4px 0 8px; padding-left: 18px; color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
+    .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
     .btn-primary {
       display: inline-block;
       text-decoration: none;
@@ -144,12 +125,35 @@
       border-radius: 999px;
     }
     .btn-pill:hover { border-color: var(--accent); color: var(--accent-strong); }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-top: 40px;
+
+    /* Faixa de preview com screenshots reais */
+    .preview-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
     }
+    .preview-strip h3 { margin: 0 0 14px; font-size: 1.05rem; font-weight: 800; }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .preview-tile {
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .preview-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .preview-tile img { width: 100%; height: 132px; object-fit: cover; display: block; }
+    .preview-tile span { display: block; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; }
+
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 36px; }
   </style>
 </head>
 <body>
@@ -159,43 +163,49 @@
       <h1>SinapHeatmap (SINAPEYE)</h1>
       <p>
         Portal interativo de documentação do sistema de eye-tracking via webcam, mapas de calor,
-        gráficos de fixação e caminhos de sacada. Explore os guias abaixo diretamente pelo navegador
-        ou salve em PDF para apresentar em reuniões e artigos.
+        gráficos de fixação e caminhos de sacada. Explore os guias diretamente pelo navegador
+        com capturas reais de todas as telas e simuladores matemáticos ao vivo.
       </p>
+      <div class="hero-pills">
+        <span class="hero-pill">20 Screenshots Reais do Sistema</span>
+        <span class="hero-pill">8 Simuladores Matemáticos ao Vivo</span>
+        <span class="hero-pill">Playground de Heatmap / Bolhas / Fixações</span>
+        <span class="hero-pill">Pronto para PDF &amp; GitHub Pages</span>
+      </div>
     </header>
 
     <section class="cards">
       <article class="card">
-        <span class="kicker">Guia Prático Interativo</span>
+        <span class="kicker">Guia Prático + Capturas Reais</span>
         <h2>Manual de Uso do Sistema</h2>
         <p>
-          Passo a passo interativo dividido por perfil de usuário, com simulações clicáveis das telas
-          do sistema para aprender sem precisar ler manuais longos.
+          Passo a passo interativo dividido por perfil de usuário, ilustrando cada rota real do SinapHeatmap
+          com prints ampliáveis em alta resolução e simulações clicáveis.
         </p>
         <ul class="features">
-          <li>Filtro direto por perfil: Participante, Pesquisador ou Administrador</li>
-          <li>Playground ao vivo do painel de resultados (Heatmap, Bolhas, Fixações e Modo Vídeo)</li>
-          <li>Tour clicável das 6 etapas do teste e modelos de CSV prontos para copiar</li>
+          <li>Filtro rápido por perfil: Participante, Pesquisador ou Administrador</li>
+          <li>Todas as 20 telas reais capturadas e integradas com zoom (Lightbox)</li>
+          <li>Playground ao vivo de Heatmap, Bolhas, Fixações, Modo Vídeo e CSV copiável</li>
         </ul>
         <div class="actions">
           <a class="btn-primary" href="./MANUAL_DE_USO.html">Abrir Manual Interativo →</a>
           <a class="btn-pill" href="./MANUAL_DE_USO.html#participante">Participante</a>
-          <a class="btn-pill" href="./MANUAL_DE_USO.html#pesquisador">Pesquisador</a>
+          <a class="btn-pill" href="./MANUAL_DE_USO.html#pesquisador-home">Pesquisador</a>
           <a class="btn-pill" href="./MANUAL_DE_USO.html#administrador">Admin</a>
         </div>
       </article>
 
       <article class="card">
-        <span class="kicker">Ciência &amp; Algoritmos</span>
+        <span class="kicker">Ciência, Equações &amp; Algoritmos</span>
         <h2>Fundamentos Matemáticos</h2>
         <p>
-          Explicação didática, sem jargão e com referências visuais de cada tecnologia e fórmula
-          usada no eye-tracking e nos três tipos de visualização.
+          Explicação didática, sem jargão e 100% fiel ao código-fonte de todas as equações usadas no
+          rastreamento ocular e nos três modos de visualização.
         </p>
         <ul class="features">
-          <li>Glossário visual: MediaPipe (478 pontos), Yaw/Pitch/Roll e Fixação vs. Sacada</li>
-          <li>5 simuladores interativos: EAR/Piscada, EMA Adaptativa, Fade 3s, I-DT e RDP</li>
-          <li>Equações renderizadas em LaTeX (KaTeX) e tabela de todas as constantes do código</li>
+          <li>Guia de símbolos matemáticos + glossário visual (MediaPipe 478 pts, Yaw/Pitch/Roll)</li>
+          <li>8 simuladores interativos: Alinhamento/Íris, Piscada EAR, RANSAC clicável, EMA, Heatmap, Fade, I-DT e RDP</li>
+          <li>Gauss-Jordan com pivoteamento, Fisher-Yates, interpolação sub-frame 60 fps e tabela de constantes</li>
         </ul>
         <div class="actions">
           <a class="btn-primary" href="./FORMULAS_MATEMATICAS.html">Abrir Guia Matemático →</a>
@@ -203,8 +213,30 @@
       </article>
     </section>
 
+    <section class="preview-strip">
+      <h3>Prévia das Telas Reais Documentadas</h3>
+      <div class="preview-grid">
+        <a class="preview-tile" href="./MANUAL_DE_USO.html#pesquisador-home">
+          <img src="./assets/images/05-pesquisador-home.png" alt="Painel do Pesquisador" />
+          <span>Painel de Experimentos (/home)</span>
+        </a>
+        <a class="preview-tile" href="./MANUAL_DE_USO.html#pesquisador-resultados">
+          <img src="./assets/images/13-modos-estaticos-comparativo.png" alt="Comparativo 3 modos estáticos" />
+          <span>Heatmap, Bolhas e Fixações</span>
+        </a>
+        <a class="preview-tile" href="./MANUAL_DE_USO.html#pesquisador-resultados">
+          <img src="./assets/images/14-modo-video-player.png" alt="Modo Vídeo 60 fps" />
+          <span>Modo Vídeo (Remotion 60 fps)</span>
+        </a>
+        <a class="preview-tile" href="./MANUAL_DE_USO.html#participante">
+          <img src="./assets/images/17-participante-alinhamento.png" alt="Alinhamento Facial" />
+          <span>Jornada do Participante (/test)</span>
+        </a>
+      </div>
+    </section>
+
     <footer>
-      SinapHeatmap (SINAPEYE) • Documentação interativa pronta para GitHub Pages e uso offline.
+      SinapHeatmap (SINAPEYE) • Documentação interativa pronta para GitHub Pages, apresentações e uso offline.
     </footer>
   </div>
 </body>

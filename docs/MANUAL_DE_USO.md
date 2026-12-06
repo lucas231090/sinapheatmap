@@ -1,9 +1,9 @@
 # Manual de Uso — SinapHeatmap (SINAPEYE)
 
 > **Sistema de Eye-Tracking, Mapas de Calor, Gráficos de Fixação e Caminhos de Sacada**  
-> Guia completo em português para **Administradores**, **Pesquisadores** e **Participantes de Testes**.
+> Guia completo em português para **Administradores**, **Pesquisadores** e **Participantes de Testes**, ilustrado com **capturas reais de todas as telas do sistema**.
 >
-> 💡 **Versão Interativa no Navegador (pronta para GitHub Pages):** abra [`MANUAL_DE_USO.html`](./MANUAL_DE_USO.html) ou o portal [`index.html`](./index.html) para explorar o manual com filtro por perfil, tour clicável das telas e playground ao vivo de Heatmap, Bolhas, Fixações e Modo Vídeo.
+> 💡 **Versão Interativa no Navegador (pronta para GitHub Pages):** abra [`MANUAL_DE_USO.html`](./MANUAL_DE_USO.html) ou o portal [`index.html`](./index.html) para explorar o manual com filtro por perfil, galeria ampliável de screenshots reais, tour clicável das 6 etapas e playground ao vivo de Heatmap, Bolhas, Fixações e Modo Vídeo.
 
 ---
 
@@ -21,7 +21,7 @@
    - [5.5 Analisar Resultados (Heatmap, Bolhas e Fixações)](#55-analisar-resultados-heatmap-bolhas-e-fixações)
 6. [Guia do Participante (Quem Realiza o Teste)](#6-guia-do-participante-quem-realiza-o-teste)
 7. [Perguntas Frequentes e Solução de Problemas](#7-perguntas-frequentes-e-solução-de-problemas)
-8. [Checklist de Mídias (Imagens e Vídeos para Inserir)](#8-checklist-de-mídias-imagens-e-vídeos-para-inserir)
+8. [Checklist de Mídias (Screenshots Integrados e Vídeos Opcionais)](#8-checklist-de-mídias-screenshots-integrados-e-vídeos-opcionais)
 
 ---
 
@@ -31,20 +31,17 @@ O **SinapHeatmap (SINAPEYE)** é uma plataforma web para criação, aplicação 
 
 Com o sistema, é possível:
 
-- Criar experimentos organizados em **Amostras** e **Peças** (imagens ou vídeos), com tempo de exposição e randomização configuráveis.
-- Compartilhar um **link público** para que participantes realizem o teste diretamente pelo navegador.
-- Visualizar resultados em três formatos clássicos de análise de UX e marketing:
+- Criar experimentos organizados em **Amostras** e **Peças** (imagens ou vídeos), com tempo de exposição e randomização imparcial (Fisher-Yates) configuráveis.
+- Compartilhar um **link público** (`/test/<id>`) para que participantes realizem o teste diretamente pelo navegador, sem cadastro e sem enviar o vídeo do rosto ao servidor.
+- Visualizar resultados em três formatos clássicos de análise de UX, neuromarketing e pesquisa científica:
   1. **Mapa de Calor (*Heatmap*)** — mostra onde a atenção visual se concentrou com maior intensidade.
   2. **Caminhos de Sacada (*Bubble Maps*)** — exibe a sequência numerada e simplificada do percurso do olhar.
-  3. **Gráficos de Fixação (*Gaze Plots*)** — destaca os pontos onde o olho realmente parou (*fixações*), com círculos proporcionais ao tempo de permanência e setas direcionais.
-- Alternar entre visualização **Estática** (com zoom e download em PNG) e visualização em **Vídeo** (animação quadro a quadro em tempo real, modo rastro/fade de 3 segundos e download em MP4).
+  3. **Gráficos de Fixação (*Gaze Plots*)** — destaca os pontos onde o olho realmente parou (*fixações*), com círculos proporcionais ao tempo de permanência, setas direcionais e análise de revisitas por região.
+- Alternar entre visualização **Estática** (com zoom/pan, destaque inteligente no *hover* e download em PNG) e visualização em **Vídeo** (animação quadro a quadro em 60 fps via Remotion, modo rastro/fade de 3 segundos e exportação em MP4).
 
-> **🎬 ESPAÇO PARA VÍDEO — Apresentação Geral da Plataforma**  
+> **🎬 ESPAÇO OPCIONAL PARA VÍDEO — Apresentação Geral da Plataforma**  
 > **Arquivo sugerido:** `docs/assets/videos/00-visao-geral-sistema.mp4` *(duração sugerida: 45–60s)*  
-> **O que gravar:** Tour rápido passando pela tela de login, painel de experimentos, link de um participante fazendo a calibração e a tela final com Heatmap, Bolhas e Fixações em ação.  
-> <!-- Substitua o bloco abaixo quando o vídeo estiver pronto:
-> <video src="./assets/videos/00-visao-geral-sistema.mp4" controls width="100%"></video>
-> -->
+> **O que gravar:** Tour rápido passando pela tela de login, painel de experimentos, link de um participante fazendo a calibração e a tela final com Heatmap, Bolhas e Fixações em ação.
 
 ---
 
@@ -75,10 +72,7 @@ O SinapHeatmap trabalha com três papéis distintos:
 3. Clique em **FAZER LOGIN**.
 4. Caso queira alternar entre o **Modo Claro** e o **Modo Escuro**, clique no botão circular com ícone de Sol/Lua localizado acima do formulário.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Tela de Login**  
-> **Arquivo sugerido:** `docs/assets/images/01-tela-login.png`  
-> **O que capturar:** Tela de login completa exibindo o logotipo SINAPEYE, campos de e-mail/senha e o botão de alternância de tema claro/escuro.  
-> <!-- ![Tela de Login](./assets/images/01-tela-login.png) -->
+![Tela de Login do SinapHeatmap (SINAPEYE)](./assets/images/01-tela-login.png)
 
 ### 3.2 Barra Superior de Navegação
 
@@ -86,34 +80,28 @@ Após autenticar-se, o cabeçalho permanece visível em todas as telas internas:
 
 - **Logotipo Sinapsense (à esquerda):** retorna rapidamente para a Página Inicial (`/home`).
 - **Botão Sol / Lua:** alterna entre tema claro e tema escuro.
-- **Botão de Administração (ícone de escudo/engrenagem — visível apenas para `admin`):** abre o Painel de Gerenciamento de Usuários (`/admin`).
+- **Botão de Administração (ícone de escudo — visível apenas para `admin`):** abre o Painel de Gerenciamento de Usuários (`/admin`).
 - **Botão Sair (ícone de saída):** encerra sua sessão com segurança e redireciona para `/login`.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Barra de Navegação Superior**  
-> **Arquivo sugerido:** `docs/assets/images/02-barra-navegacao.png`  
-> **O que capturar:** Cabeçalho logado como Administrador, destacando os ícones de tema, painel admin e logout.  
-> <!-- ![Barra de Navegação](./assets/images/02-barra-navegacao.png) -->
+![Barra de Navegação Superior logado como Administrador](./assets/images/02-barra-navegacao.png)
 
 ---
 
 ## 4. Guia do Administrador
 
-O **Administrador** é responsável por gerenciar quem pode acessar a plataforma para criar e analisar pesquisas. Além disso, o administrador possui acesso completo a todas as funcionalidades de pesquisador descritas na [Seção 5](#5-guia-do-pesquisador).
+O **Administrador** gerencia quem pode acessar a plataforma para criar e analisar pesquisas. Além disso, possui acesso completo a todas as funcionalidades de pesquisador descritas na [Seção 5](#5-guia-do-pesquisador).
 
 ### 4.1 Acessando o Painel de Usuários (`/admin`)
 
 1. Faça login com uma conta de perfil `admin`.
-   - *Nota para implantação inicial:* o sistema cria automaticamente o primeiro administrador utilizando as variáveis de ambiente `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` (ou credenciais padrão definidas no ambiente de desenvolvimento).
-2. Clique no **ícone de Administração** na barra superior direita para acessar `/admin`.
+   - *Nota para implantação inicial:* o sistema cria automaticamente o primeiro administrador utilizando as variáveis de ambiente `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD`.
+2. Clique no **ícone de Administração** (escudo ciano) na barra superior direita para acessar `/admin`.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Painel do Administrador (Listagem de Usuários)**  
-> **Arquivo sugerido:** `docs/assets/images/03-admin-painel-usuarios.png`  
-> **O que capturar:** Tela `/admin` mostrando a barra de busca, o botão "Nova Conta" e a tabela com colunas Nome, Email, Papel (`admin` / `researcher`) e Ações (`Editar` / `Excluir`).  
-> <!-- ![Painel do Administrador](./assets/images/03-admin-painel-usuarios.png) -->
+![Painel do Administrador — Listagem de Usuários](./assets/images/03-admin-painel-usuarios.png)
 
 ### 4.2 Buscar Usuários
 
-- Utilize o campo **"Buscar usuário por nome ou email..."** acima da tabela. A filtragem ocorre em tempo real conforme você digita.
+- Utilize o campo **"Buscar usuário por nome ou email..."** acima da tabela. A filtragem ocorre instantaneamente conforme você digita.
 
 ### 4.3 Criar uma Nova Conta
 
@@ -125,20 +113,12 @@ O **Administrador** é responsável por gerenciar quem pode acessar a plataforma
    - **Papel do Usuário:** selecione **Pesquisador** (`researcher`) ou **Administrador** (`admin`).
 3. Clique em **Criar Conta**. Uma notificação de sucesso confirmará o cadastro e o usuário aparecerá imediatamente na tabela.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Modal de Criação/Edição de Conta**  
-> **Arquivo sugerido:** `docs/assets/images/04-admin-modal-usuario.png`  
-> **O que capturar:** Modal aberto com os campos Nome, Email, Senha e seletor de Papel do Usuário.  
-> <!-- ![Modal de Criação de Conta](./assets/images/04-admin-modal-usuario.png) -->
+![Modal de Criação de Conta no Painel Administrativo](./assets/images/04-admin-modal-usuario.png)
 
 ### 4.4 Editar ou Excluir uma Conta
 
 - **Editar:** clique em **Editar** na linha do usuário desejado. Você pode atualizar nome, e-mail e papel. Para manter a senha atual inalterada, **deixe o campo de senha em branco**; preencha-o apenas se quiser redefinir a senha (mínimo 8 caracteres). Clique em **Salvar**.
 - **Excluir:** clique em **Excluir** e confirme na caixa de diálogo. **Atenção:** a exclusão é imediata e irreversível.
-
-> **🎬 ESPAÇO PARA VÍDEO — Fluxo Completo do Administrador**  
-> **Arquivo sugerido:** `docs/assets/videos/01-fluxo-administrador.mp4` *(duração sugerida: 30–45s)*  
-> **O que gravar:** Login como admin → abrir `/admin` → criar uma conta de pesquisador → buscar na lista → editar o papel → excluir uma conta de teste.  
-> <!-- <video src="./assets/videos/01-fluxo-administrador.mp4" controls width="100%"></video> -->
 
 ---
 
@@ -157,10 +137,7 @@ Ao fazer login, você chega ao **Painel do Pesquisador** (`/home`), dividido em 
    - **Importar teste** — abre a tela de importação de planilhas CSV com mídia de apoio (`/import`).
 2. **Tabela de Experimentos:** lista todos os testes cadastrados com até **10 itens por página**.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Página Inicial do Pesquisador**  
-> **Arquivo sugerido:** `docs/assets/images/05-pesquisador-home.png`  
-> **O que capturar:** Tela `/home` exibindo os botões "Criar experimento" e "Importar teste", a barra de busca/filtro e a tabela de experimentos preenchida.  
-> <!-- ![Página Inicial do Pesquisador](./assets/images/05-pesquisador-home.png) -->
+![Página Inicial do Pesquisador com Tabela de Experimentos](./assets/images/05-pesquisador-home.png)
 
 #### Filtros, Busca e Ordenação
 
@@ -179,10 +156,7 @@ Ao fazer login, você chega ao **Painel do Pesquisador** (`/home`), dividido em 
 | **Editar** (ícone de lápis) | Abre a edição do experimento (`/edit/<id>`). | Criados e Importados |
 | **Deletar** (ícone de lixeira) | Exclui permanentemente o experimento após confirmação. | Criados e Importados |
 
-> **🖼️ ESPAÇO PARA IMAGEM — Ações da Tabela de Experimentos**  
-> **Arquivo sugerido:** `docs/assets/images/06-tabela-acoes.png`  
-> **O que capturar:** Detalhe (zoom) de duas linhas da tabela: uma de experimento criado (com os 5 botões de ação) e uma de experimento importado (com os 3 botões de ação e selo "Importado").  
-> <!-- ![Ações da Tabela](./assets/images/06-tabela-acoes.png) -->
+![Detalhe das Ações na Tabela: Experimento Criado vs. Experimento Importado](./assets/images/06-tabela-acoes.png)
 
 ---
 
@@ -194,7 +168,7 @@ Clique em **Criar experimento** na página inicial para abrir o assistente em `/
 
 Configure as informações gerais do estudo:
 
-- **Nome \*** *(obrigatório)*: título do experimento (ex.: *"Teste de Embalagem — Linha Café"*).
+- **Nome \*** *(obrigatório)*: título do experimento (ex.: *"Avaliação Landing Page — Café Serra"*).
 - **Data de começo** e **Data de fim**: período previsto para coleta.
 - **Descrição**: objetivo, contexto ou instruções do estudo.
 - **Opções de comportamento (caixas de seleção):**
@@ -206,16 +180,13 @@ Configure as informações gerais do estudo:
 
 Clique em **Próximo** para avançar.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Criação de Experimento (Etapa 1: Dados Básicos)**  
-> **Arquivo sugerido:** `docs/assets/images/07-criar-etapa1-basico.png`  
-> **O que capturar:** Formulário da Etapa 1 preenchido com nome, datas, descrição e checkboxes marcados.  
-> <!-- ![Etapa 1: Dados Básicos](./assets/images/07-criar-etapa1-basico.png) -->
+![Assistente de Criação — Etapa 1: Dados Básicos](./assets/images/07-criar-etapa1-basico.png)
 
 #### Etapa 2 — Amostras e Peças
 
 O SinapHeatmap organiza estímulos visuais em dois níveis hierárquicos:
 
-- **Amostra:** um grupo ou bloco de estímulos (por exemplo: *"Campanha A"* e *"Campanha B"*). Entre uma amostra e outra, o participante recebe uma tela de **pausa para descanso ocular**.
+- **Amostra:** um grupo ou bloco de estímulos (por exemplo: *"Amostra A — Landing Page"* e *"Amostra B — Embalagem"*). Entre uma amostra e outra, o participante recebe uma tela de **pausa para descanso ocular**.
 - **Peça:** cada imagem ou vídeo individual pertencente a uma amostra, com seu próprio tempo de exibição.
 
 **Como cadastrar Amostras (painel esquerdo):**
@@ -224,7 +195,7 @@ O SinapHeatmap organiza estímulos visuais em dois níveis hierárquicos:
 3. Na lista abaixo, você pode clicar em qualquer amostra para editá-la, reordená-la com as setas ou excluí-la.
 
 **Como cadastrar Peças (painel direito):**
-1. Primeiro, certifique-se de ter criado ao menos uma amostra.
+1. Certifique-se de ter criado ao menos uma amostra.
 2. Escolha a origem da mídia:
    - Clique em **Insira imagem/vídeo** para enviar um arquivo do computador, **OU**
    - Cole um link direto no campo **OU URL da imagem/vídeo**.
@@ -232,15 +203,12 @@ O SinapHeatmap organiza estímulos visuais em dois níveis hierárquicos:
 4. Selecione a **Amostra** à qual essa peça pertence.
 5. Escolha o modo de **Exibição da Imagem**:
    - **Tamanho Original:** redimensiona a mídia mantendo a proporção sem cortes (recomendado na maioria dos estudos).
-   - **Preencher Tela:** expande a área de exibição (pode ajustar margens/bordas conforme a tela).
+   - **Preencher Tela:** expande a área de exibição conforme a tela.
 6. Clique em **Salvar peça** (ou **Nova peça** para adicionar mais mídias).
 
 Clique em **Próximo** quando todas as amostras e peças estiverem cadastradas.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Criação de Experimento (Etapa 2: Amostras e Peças)**  
-> **Arquivo sugerido:** `docs/assets/images/08-criar-etapa2-amostras-pecas.png`  
-> **O que capturar:** Tela dividida mostrando o painel de Amostras (esquerda) e o painel de Peças (direita) com arquivos carregados e listados.  
-> <!-- ![Etapa 2: Amostras e Peças](./assets/images/08-criar-etapa2-amostras-pecas.png) -->
+![Assistente de Criação — Etapa 2: Amostras e Peças](./assets/images/08-criar-etapa2-amostras-pecas.png)
 
 #### Etapa 3 — Organização Final
 
@@ -255,15 +223,7 @@ Defina em qual ordem os estímulos serão apresentados aos participantes:
 
 Clique em **Criar** para finalizar e salvar o experimento. Em seguida, basta voltar à Página Inicial, copiar o link do teste e enviar aos participantes!
 
-> **🖼️ ESPAÇO PARA IMAGEM — Criação de Experimento (Etapa 3: Organização Final)**  
-> **Arquivo sugerido:** `docs/assets/images/09-criar-etapa3-organizacao.png`  
-> **O que capturar:** Tela da Etapa 3 exibindo os cards horizontais de ordenação e os toggles de randomização.  
-> <!-- ![Etapa 3: Organização Final](./assets/images/09-criar-etapa3-organizacao.png) -->
-
-> **🎬 ESPAÇO PARA VÍDEO — Criando um Experimento do Zero**  
-> **Arquivo sugerido:** `docs/assets/videos/02-criar-experimento.mp4` *(duração sugerida: 1–2 min)*  
-> **O que gravar:** Passo a passo completo desde o clique em "Criar experimento", passando pelas 3 etapas, salvando e copiando o link na tabela inicial.  
-> <!-- <video src="./assets/videos/02-criar-experimento.mp4" controls width="100%"></video> -->
+![Assistente de Criação — Etapa 3: Organização Final](./assets/images/09-criar-etapa3-organizacao.png)
 
 ---
 
@@ -272,38 +232,42 @@ Clique em **Criar** para finalizar e salvar o experimento. Em seguida, basta vol
 - **Experimentos Criados:** abre o mesmo assistente em 3 etapas preenchido com os dados atuais. Ao concluir na Etapa 3, clique em **Salvar alterações**.
 - **Experimentos Importados:** abre uma tela simplificada permitindo alterar o **Nome**, a **Descrição** e substituir a **imagem ou vídeo de apoio** (mantendo os dados de rastreamento já importados).
 
-> **🖼️ ESPAÇO PARA IMAGEM — Tela de Edição de Experimento Importado**  
-> **Arquivo sugerido:** `docs/assets/images/10-editar-importado.png`  
-> **O que capturar:** Formulário de edição de um teste importado exibindo a pré-visualização da mídia atual e a opção de substituição.  
-> <!-- ![Editar Experimento Importado](./assets/images/10-editar-importado.png) -->
+![Tela de Edição de Experimento Importado](./assets/images/10-editar-importado.png)
 
 ---
 
 ### 5.4 Importar Experimento Externo via CSV (`/import`)
 
-Caso você já tenha coletado coordenadas de *eye-tracking* em outra ferramenta ou hardware, pode importá-las no SinapHeatmap:
+Caso você já tenha coletado coordenadas de *eye-tracking* em outra ferramenta ou hardware (como Tobii ou Gazepoint), pode importá-las no SinapHeatmap:
 
 1. Na Página Inicial, clique em **Importar teste**.
 2. Informe o **Nome do experimento** e uma **Descrição** (opcional).
 3. Selecione o **Arquivo CSV** contendo as coordenadas.
-4. Selecione a **Imagem ou vídeo de apoio** que servirá de fundo para o mapa de calor (uma pré-visualização aparecerá na tela).
+4. Selecione a **Imagem ou vídeo de apoio** que servirá de fundo para o mapa de calor (uma pré-visualização aparecerá imediatamente na tela).
 5. Clique em **Importar experimento**. Após o envio, você será redirecionado automaticamente para a visualização de resultados (`/heatmap/<id>`).
 
-#### Formato Aceito para o Arquivo CSV
+![Tela de Importação de Experimento via CSV com Pré-visualização de Mídia](./assets/images/11-importar-csv.png)
 
-O sistema suporta dois padrões de planilha CSV:
+#### Formatos Aceitos para o Arquivo CSV
+
+O sistema suporta dois padrões de planilha CSV (tanto em pixels quanto normalizados entre `0` e `1`):
 
 1. **Formato tabular por ponto** (delimitadores `;`, `,`, `TAB` ou `|` detectados automaticamente):
+   ```csv
+   sessao_id;x;y;timestamp;largura_tela;altura_tela
+   participante_01;310;245;120;1280;720
+   participante_01;318;248;153;1280;720
+   participante_02;940;260;110;1280;720
+   ```
    - Colunas obrigatórias: `x` (ou `posicao x`, `coordx`, `left`) e `y` (ou `posicao y`, `coordy`, `top`).
    - Colunas opcionais: `sessao_id` / `participante` / `nome`, `timestamp` / `tempo` / `ms`, `frame`, `largura tela` (`width`), `altura tela` (`height`).
-2. **Formato legado por sessão** (uma linha por participante, separado por vírgula, com séries separadas por `;`):
-   - Colunas: `Eixo X`, `Eixo Y`, `Largura Tela`, `Altura Tela` e metadados adicionais (como `Nome`).
-   - Aceita tanto coordenadas em pixels quanto coordenadas normalizadas entre `0` e `1`.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Tela de Importação de CSV**  
-> **Arquivo sugerido:** `docs/assets/images/11-importar-csv.png`  
-> **O que capturar:** Página `/import` com um arquivo CSV e uma imagem selecionados, exibindo a pré-visualização da mídia antes de clicar em "Importar experimento".  
-> <!-- ![Importar CSV](./assets/images/11-importar-csv.png) -->
+2. **Formato legado por sessão** (uma linha por participante, colunas separadas por vírgula e coordenadas separadas por `;`):
+   ```csv
+   Nome,Eixo X,Eixo Y,Largura Tela,Altura Tela
+   Sessao 1,310;318;940;270,245;248;260;390,1280,720
+   Sessao 2,920;935;320;280,255;262;240;388,1280,720
+   ```
 
 ---
 
@@ -320,12 +284,9 @@ Antes de explorar as visualizações, selecione o recorte desejado no painel sup
 3. **Selecione o Participante (Sessão):**
    - **Todos os Participantes Agrupados:** combina todas as sessões simultaneamente (cada participante recebe uma cor exclusiva nas camadas de Bolhas e Fixações, exibida em uma legenda no canto superior direito).
    - **Sessão individual** (ex.: *Sessão 1 (24 anos, Feminino)*): isola apenas o olhar daquele participante.
-4. **Botão "Mudar para vídeo" / "Mudar para estático":** quando a peça é uma **imagem**, você pode alternar livremente entre a visão estática consolidada e a reprodução animada em vídeo para ver a ordem temporal em que o participante explorou a imagem. *(Quando a peça já é um vídeo, o modo vídeo é ativado automaticamente.)*
+4. **Botão "Mudar para vídeo" / "Mudar para estático":** quando a peça é uma **imagem**, você pode alternar livremente entre a visão estática consolidada e a reprodução animada em vídeo para observar a ordem temporal de leitura. *(Quando a peça já é um vídeo, o modo vídeo é ativado automaticamente.)*
 
-> **🖼️ ESPAÇO PARA IMAGEM — Filtros Superiores da Tela de Resultados**  
-> **Arquivo sugerido:** `docs/assets/images/12-resultados-filtros.png`  
-> **O que capturar:** Cabeçalho da tela `/heatmap/:id` mostrando os seletores de Amostra, Peça, Participante e o botão "Mudar para vídeo".  
-> <!-- ![Filtros de Resultados](./assets/images/12-resultados-filtros.png) -->
+![Filtros Superiores da Tela de Resultados](./assets/images/12-resultados-filtros.png)
 
 ---
 
@@ -336,8 +297,8 @@ Na barra lateral esquerda (ou superior em telas menores), você controla as cama
 | Botão / Ícone | Camada / Ação | Como usar |
 |---|---|---|
 | **Olho** | **Mapa de Calor (*Heatmap*)** | Mostra manchas térmicas (azul → verde → amarelo → vermelho) indicando onde houve maior concentração do olhar. |
-| **Círculo vazado** | **Caminhos de Sacada (*Bolhas*)** | Exibe círculos numerados conectados por linhas, simplificados matematicamente para remover ruído e revelar a trajetória do olhar. |
-| **Alvo** | **Gráfico de Fixações (*Gaze Plot*)** | Exibe círculos cujo **tamanho é proporcional ao tempo de fixação**, numerados em ordem cronológica e ligados por **setas direcionais**. |
+| **Círculo vazado** | **Caminhos de Sacada (*Bolhas*)** | Exibe círculos numerados conectados por linhas, simplificados via RDP ($\varepsilon = 6\text{ px}$) para remover ruído e revelar a trajetória do olhar. |
+| **Alvo** | **Gráfico de Fixações (*Gaze Plot*)** | Exibe círculos detectados via I-DT cujo **tamanho é proporcional ao tempo de fixação**, numerados em ordem cronológica e ligados por **setas direcionais**. |
 | **Grãos** | **Heatmap apenas nos pontos (sem rastro)** | Remove a interpolação linear entre pontos distantes e concentra o calor apenas nos vértices reais simplificados. |
 | **Lupa `+` / `-` / Reset** | **Controle de Zoom e Pan** | Amplie, reduza, arraste a imagem com o mouse ou restaure o enquadramento. Círculos e textos ajustam-se automaticamente ao nível de zoom para nunca perder legibilidade. |
 | **Download** | **Baixar Imagem (PNG)** | Exporta a composição atual em formato `.png` diretamente para o seu computador. |
@@ -345,15 +306,12 @@ Na barra lateral esquerda (ou superior em telas menores), você controla as cama
 ##### Recursos Interativos de Inspeção (*Hover*)
 
 - **Prioridade visual:** os primeiros pontos/fixações são desenhados por cima dos últimos, garantindo que o início do percurso ocular nunca fique escondido.
-- **Destaque inteligente ao passar o mouse (*hover*):** ao posicionar o cursor sobre qualquer **Bolha** ou **Fixação**, todas as demais reduzem a opacidade para `12%`, deixando em total evidência apenas o **elemento atual, o anterior e o próximo** do mesmo participante.
+- **Destaque inteligente ao passar o mouse (*hover*):** ao posicionar o cursor sobre qualquer **Bolha** ou **Fixação**, todas as demais reduzem a opacidade para `12%`, deixando em evidência apenas o **elemento atual, o anterior e o próximo** do mesmo participante.
 - **Cartão de informações (*Tooltip*):**
   - Em **Bolhas:** exibe número do item, tempo exato (`mm:ss.mmm`), coordenadas `(x, y)` e participante.
-  - Em **Fixações:** exibe número da fixação, duração em milissegundos, intervalo de tempo, **quantidade de pontos capturados**, participante e **análise da região** (tempo total somado e quantas vezes o participante revisitou aquela mesma área num raio de 50 px, listando todos os intervalos de passagem).
+  - Em **Fixações:** exibe número da fixação, duração em milissegundos, intervalo de tempo, **quantidade de pontos capturados**, participante e **análise da região** (tempo total somado e quantas vezes o participante revisitou aquela mesma área num raio de 50 px, listando até 6 intervalos de passagem).
 
-> **🖼️ ESPAÇO PARA IMAGEM — Comparativo dos 3 Modos Estáticos**  
-> **Arquivo sugerido:** `docs/assets/images/13-modos-estaticos-comparativo.png`  
-> **O que capturar:** Montagem lado a lado (ou 3 prints separados) mostrando a mesma peça em: (a) Mapa de Calor, (b) Caminhos de Sacada com hover ativo e legenda multi-participante, (c) Gráfico de Fixações com tooltip de região aberto.  
-> <!-- ![Modos Estáticos](./assets/images/13-modos-estaticos-comparativo.png) -->
+![Comparativo Real dos 3 Modos Estáticos — Heatmap, Bolhas com Hover e Fixações com Tooltip de Região](./assets/images/13-modos-estaticos-comparativo.png)
 
 ---
 
@@ -362,25 +320,17 @@ Na barra lateral esquerda (ou superior em telas menores), você controla as cama
 No modo vídeo, o player interativo (baseado em **Remotion** a 60 fps) reproduz o comportamento ocular segundo a segundo:
 
 - **Camadas combináveis no topo:**
-  1. **Heatmap (Olho):** vai acumulando o calor ao longo do tempo e desenha uma bolinha brilhante indicando exatamente para onde cada participante está olhando naquele instante (com interpolação suave entre amostras).
+  1. **Heatmap (Olho):** vai acumulando o calor ao longo do tempo e desenha uma bolinha brilhante indicando exatamente para onde cada participante está olhando naquele instante (com interpolação sub-frame suave a 60 fps).
   2. **Bolhas (Círculo):** aparecem progressivamente conforme o olhar se desloca; a bolha mais recente ganha um anel de pulso destacado.
   3. **Fixações (Alvo):** os círculos de fixação **crescem progressivamente** enquanto o olhar permanece parado naquele ponto, parando de crescer quando o olho salta para a próxima fixação.
   4. **Apenas nos pontos (Grãos):** remove o rastro interpolado do heatmap.
-  5. **Modo Fade — Rastro de 3s (Relógio/Histórico):** exibe apenas os últimos **3 segundos** de atividade ocular, fazendo pontos antigos esmaecerem suavemente até desaparecer. Ideal para vídeos longos ou dinâmicos onde o acúmulo total poluiria a tela.
+  5. **Modo Fade — Rastro de 3s (Relógio/Histórico):** exibe apenas os últimos **3 segundos** de atividade ocular, fazendo pontos antigos esmaecerem suavemente até desaparecer. Ideal para vídeos longos ou dinâmicos.
 - **Velocidade de Reprodução:** alterne entre `0.5x`, `1x (Normal)`, `1.5x`, `2x` e `4x`.
-- **Indicador de Coleta:** informa o FPS estimado da coleta original dos participantes.
+- **Indicador de Coleta:** informa o FPS estimado (mediana) da coleta original dos participantes.
 - **Múltiplos Participantes Simultâneos:** quando *"Todos os Participantes Agrupados"* está selecionado, todos os participantes são animados simultaneamente a partir do segundo `0.0s`, cada um com sua própria cor e legenda atualizada em tempo real.
 - **Baixar Vídeo (MP4):** clique no botão **Baixar** para gerar e baixar o arquivo `.mp4` (codec H.264, 60 fps) contendo exatamente as camadas e filtros selecionados. Um banner *"Renderizando vídeo no servidor..."* aparecerá durante o processamento e o download iniciará automaticamente ao concluir.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Player do Modo Vídeo e Controles**  
-> **Arquivo sugerido:** `docs/assets/images/14-modo-video-player.png`  
-> **O que capturar:** Tela do modo vídeo pausada no meio da reprodução com Heatmap + Fixações + Modo Fade ativos, mostrando os controles no topo, a legenda de participantes e o contador inferior (`Tempo | Frame | Pontos`).  
-> <!-- ![Modo Vídeo](./assets/images/14-modo-video-player.png) -->
-
-> **🎬 ESPAÇO PARA VÍDEO — Analisando e Exportando Resultados (Estático e Vídeo)**  
-> **Arquivo sugerido:** `docs/assets/videos/03-analise-e-exportacao-resultados.mp4` *(duração sugerida: 1–2 min)*  
-> **O que gravar:** Abrir um experimento com 2+ participantes → alternar Heatmap, Bolhas e Fixações → demonstrar hover e zoom → alternar para Modo Vídeo → ativar Fade de 3s → demonstrar velocidade e clique em Baixar.  
-> <!-- <video src="./assets/videos/03-analise-e-exportacao-resultados.mp4" controls width="100%"></video> -->
+![Player do Modo Vídeo em 60 fps com Heatmap, Fixações e Modo Fade (3s) Ativos](./assets/images/14-modo-video-player.png)
 
 ---
 
@@ -392,7 +342,7 @@ Esta seção pode ser compartilhada diretamente com os voluntários que vão res
 
 Para garantir uma coleta precisa e confortável, siga estas recomendações:
 
-- **Dispositivo:** utilize um computador ou notebook com **webcam frontal** (preferencialmente navegadores Chrome, Edge ou Firefox atualizados).
+- **Dispositivo:** utilize um computador ou notebook com **webcam frontal** (preferencialmente Chrome, Edge ou Firefox atualizados).
 - **Iluminação:** fique em um ambiente bem iluminado, com a luz vindo **de frente** para o seu rosto. Evite janelas ou lâmpadas fortes diretamente atrás de você (contra-luz).
 - **Postura:** sente-se de forma confortável a cerca de **45 a 65 cm da tela**, mantendo a cabeça estável durante a calibração e a exibição das mídias.
 - **Óculos:** se possível, evite reflexos fortes nas lentes (diminuir ligeiramente o brilho da tela ajuda).
@@ -407,19 +357,13 @@ Para garantir uma coleta precisa e confortável, siga estas recomendações:
 2. Caso o pesquisador tenha solicitado, informe sua **idade** e/ou **gênero**. Caso contrário, o sistema informará que o teste é totalmente anônimo.
 3. Clique em **Iniciar Experimento**.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 1: Tela de Boas-vindas do Participante**  
-> **Arquivo sugerido:** `docs/assets/images/15-participante-boas-vindas.png`  
-> **O que capturar:** Tela inicial do `/test/:id` mostrando título, descrição, formulário opcional de idade/gênero e botão "Iniciar Experimento".  
-> <!-- ![Boas-vindas do Participante](./assets/images/15-participante-boas-vindas.png) -->
+![Etapa 1 — Tela de Boas-vindas e Dados Demográficos Opcionais](./assets/images/15-participante-boas-vindas.png)
 
 #### Etapa 2 — Vídeo Tutorial
 1. Assista ao vídeo curto que demonstra como posicionar o rosto e acompanhar os pontos de calibração.
 2. Quando estiver pronto, clique em **Entendi, habilitar a câmera**.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 2: Vídeo Tutorial**  
-> **Arquivo sugerido:** `docs/assets/images/16-participante-tutorial.png`  
-> **O que capturar:** Tela "Como funcionará o teste?" com o player do vídeo tutorial e o botão de avançar.  
-> <!-- ![Tutorial do Participante](./assets/images/16-participante-tutorial.png) -->
+![Etapa 2 — Tela do Vídeo Tutorial](./assets/images/16-participante-tutorial.png)
 
 #### Etapa 3 — Alinhamento da Câmera
 1. Aguarde o botão mudar de *"Carregando Modelos..."* para **Ativar Câmera** e clique nele.
@@ -429,10 +373,7 @@ Para garantir uma coleta precisa e confortável, siga estas recomendações:
    - **Borda Verde:** rosto corretamente centralizado e na distância ideal!
 4. Mantenha a borda verde por **3 segundos** até o botão **Posição Perfeita! Continuar** aparecer, e clique nele.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 3: Alinhamento Facial (Vermelho vs Verde)**  
-> **Arquivo sugerido:** `docs/assets/images/17-participante-alinhamento.png`  
-> **O que capturar:** Tela de alinhamento com o rosto centralizado na elipse verde e o botão "Posição Perfeita! Continuar" visível.  
-> <!-- ![Alinhamento Facial](./assets/images/17-participante-alinhamento.png) -->
+![Etapa 3 — Alinhamento Facial com Elipse Verde e Botão de Avanço](./assets/images/17-participante-alinhamento.png)
 
 #### Etapa 4 — Calibração (13 Pontos)
 Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
@@ -444,10 +385,7 @@ Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
    - **"Coletado!"** *(o círculo brilha em verde)* — ponto capturado! Aguarde o próximo ponto.
 3. Caso o aviso vermelho **"Câmera perdeu seu rosto!"** apareça, apenas centralize-se novamente para que a calibração retome automaticamente.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 4: Calibração de 13 Pontos**  
-> **Arquivo sugerido:** `docs/assets/images/18-participante-calibracao.png`  
-> **O que capturar:** Tela escura da calibração com a barra de progresso no topo ("Segure o olhar... (4/13)") e o círculo azul com o anel giratório ativo.  
-> <!-- ![Calibração](./assets/images/18-participante-calibracao.png) -->
+![Etapa 4 — Calibração de 13 Pontos em Andamento](./assets/images/18-participante-calibracao.png)
 
 #### Etapa 5 — Exibição das Mídias (Experimento)
 1. Antes de cada imagem ou vídeo, uma contagem regressiva aparecerá no centro da tela (**3 → 2 → 1 → !**). Olhe para o centro enquanto aguarda.
@@ -455,10 +393,7 @@ Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
 3. Se o alerta **"Atenção: Seu rosto saiu da área de rastreio!"** aparecer no topo, reajuste sua postura para voltar ao enquadramento.
 4. Ao terminar um bloco (Amostra), se houver outras amostras no experimento, aparecerá a tela **Etapa Concluída** — aproveite para piscar e descansar os olhos, e clique em **Ir para próxima amostra** quando estiver pronto.
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 5: Contagem Regressiva e Exibição**  
-> **Arquivo sugerido:** `docs/assets/images/19-participante-execucao.png`  
-> **O que capturar:** Duas capturas: (a) tela de contagem regressiva "3" e (b) tela de pausa "Etapa Concluída" entre amostras.  
-> <!-- ![Execução do Experimento](./assets/images/19-participante-execucao.png) -->
+![Etapa 5 — Contagem Regressiva e Pausa para Descanso entre Amostras](./assets/images/19-participante-execucao.png)
 
 #### Etapa 6 — Finalização e Salvamento
 1. Ao término da última mídia, sua câmera será **desligada automaticamente**.
@@ -466,15 +401,7 @@ Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
 3. Quando aparecer **"MUITO OBRIGADO POR PARTICIPAR!"**, seus dados foram registrados com sucesso e você já pode fechar a aba.
 4. *(Caso ocorra alguma queda de internet durante o envio, clique no botão **Tentar novamente** sem fechar a janela.)*
 
-> **🖼️ ESPAÇO PARA IMAGEM — Etapa 6: Tela de Agradecimento**  
-> **Arquivo sugerido:** `docs/assets/images/20-participante-conclusao.png`  
-> **O que capturar:** Tela final "MUITO OBRIGADO POR PARTICIPAR!".  
-> <!-- ![Conclusão do Participante](./assets/images/20-participante-conclusao.png) -->
-
-> **🎬 ESPAÇO PARA VÍDEO — Experiência Completa do Participante**  
-> **Arquivo sugerido:** `docs/assets/videos/04-jornada-participante.mp4` *(duração sugerida: 1 min)*  
-> **O que gravar:** Participante abrindo o link `/test/:id`, preenchendo dados, alinhando rosto até ficar verde, passando por alguns pontos da calibração, visualizando uma imagem e chegando à tela de agradecimento.  
-> <!-- <video src="./assets/videos/04-jornada-participante.mp4" controls width="100%"></video> -->
+![Etapa 6 — Tela de Agradecimento Final](./assets/images/20-participante-conclusao.png)
 
 ---
 
@@ -491,33 +418,31 @@ Esta etapa ensina o sistema a reconhecer para onde seus olhos apontam na tela.
 
 ---
 
-## 8. Checklist de Mídias (Imagens e Vídeos para Inserir)
+## 8. Checklist de Mídias (Screenshots Integrados e Vídeos Opcionais)
 
-Use esta tabela para organizar a captura das telas e gravações e ir substituindo os espaços reservados acima:
+### Screenshots Reais Capturados e Integrados (`docs/assets/images/` — 20/20 Concluídos)
+- [x] `01-tela-login.png` — Tela de Login (`/login`)
+- [x] `02-barra-navegacao.png` — Cabeçalho superior com ícones de tema, admin e sair
+- [x] `03-admin-painel-usuarios.png` — Painel `/admin` com lista de usuários
+- [x] `04-admin-modal-usuario.png` — Modal de criação/edição de usuário
+- [x] `05-pesquisador-home.png` — Página inicial `/home` com tabela de experimentos
+- [x] `06-tabela-acoes.png` — Detalhe dos botões de ação (criado vs importado)
+- [x] `07-criar-etapa1-basico.png` — Assistente Etapa 1 (Dados básicos)
+- [x] `08-criar-etapa2-amostras-pecas.png` — Assistente Etapa 2 (Amostras e Peças)
+- [x] `09-criar-etapa3-organizacao.png` — Assistente Etapa 3 (Organização final e randomização)
+- [x] `10-editar-importado.png` — Edição de experimento importado
+- [x] `11-importar-csv.png` — Página de importação `/import` com prévia de mídia
+- [x] `12-resultados-filtros.png` — Filtros superiores de `/heatmap/:id`
+- [x] `13-modos-estaticos-comparativo.png` — Heatmap, Bolhas (com hover) e Fixações (com tooltip) *(+ individuais `13a`, `13b`, `13c`)*
+- [x] `14-modo-video-player.png` — Player de vídeo Remotion com controles e Modo Fade
+- [x] `15-participante-boas-vindas.png` — Tela de boas-vindas do teste (`/test/:id`)
+- [x] `16-participante-tutorial.png` — Tela do vídeo tutorial
+- [x] `17-participante-alinhamento.png` — Alinhamento facial com elipse verde
+- [x] `18-participante-calibracao.png` — Calibração de 13 pontos em andamento
+- [x] `19-participante-execucao.png` — Contagem regressiva e pausa entre amostras
+- [x] `20-participante-conclusao.png` — Tela de agradecimento final
 
-### Imagens (`docs/assets/images/`)
-- [ ] `01-tela-login.png` — Tela de Login (`/login`)
-- [ ] `02-barra-navegacao.png` — Cabeçalho superior com ícones de tema, admin e sair
-- [ ] `03-admin-painel-usuarios.png` — Painel `/admin` com lista de usuários
-- [ ] `04-admin-modal-usuario.png` — Modal de criação/edição de usuário
-- [ ] `05-pesquisador-home.png` — Página inicial `/home` com tabela de experimentos
-- [ ] `06-tabela-acoes.png` — Detalhe dos botões de ação (criado vs importado)
-- [ ] `07-criar-etapa1-basico.png` — Assistente Etapa 1 (Dados básicos)
-- [ ] `08-criar-etapa2-amostras-pecas.png` — Assistente Etapa 2 (Amostras e Peças)
-- [ ] `09-criar-etapa3-organizacao.png` — Assistente Etapa 3 (Organização final e randomização)
-- [ ] `10-editar-importado.png` — Edição de experimento importado
-- [ ] `11-importar-csv.png` — Página de importação `/import` com prévia de mídia
-- [ ] `12-resultados-filtros.png` — Filtros superiores de `/heatmap/:id`
-- [ ] `13-modos-estaticos-comparativo.png` — Heatmap, Bolhas (com hover) e Fixações (com tooltip)
-- [ ] `14-modo-video-player.png` — Player de vídeo Remotion com controles e Modo Fade
-- [ ] `15-participante-boas-vindas.png` — Tela de boas-vindas do teste (`/test/:id`)
-- [ ] `16-participante-tutorial.png` — Tela do vídeo tutorial
-- [ ] `17-participante-alinhamento.png` — Alinhamento facial com elipse verde
-- [ ] `18-participante-calibracao.png` — Calibração de 13 pontos em andamento
-- [ ] `19-participante-execucao.png` — Contagem regressiva e pausa entre amostras
-- [ ] `20-participante-conclusao.png` — Tela de agradecimento final
-
-### Vídeos (`docs/assets/videos/`)
+### Vídeos Demonstrativos Opcionais (`docs/assets/videos/`)
 - [ ] `00-visao-geral-sistema.mp4` — Apresentação geral da plataforma (45–60s)
 - [ ] `01-fluxo-administrador.mp4` — Gestão de usuários no `/admin` (30–45s)
 - [ ] `02-criar-experimento.mp4` — Criação completa de experimento em 3 etapas (1–2 min)

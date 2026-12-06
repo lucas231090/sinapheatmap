@@ -1,22 +1,37 @@
 # Fundamentos Matemáticos — SinapHeatmap (SINAPEYE)
 
-> **Guia didático e visual das tecnologias, fórmulas e algoritmos** utilizados pelo SinapHeatmap para **Eye-Tracking via Webcam**, **Mapas de Calor (Heatmaps)**, **Gráficos de Fixação (Gaze Plots)** e **Caminhos de Sacada (Bubble Maps)**.
+> **Guia didático, visual e completo das tecnologias, equações e algoritmos** utilizados pelo SinapHeatmap para **Eye-Tracking via Webcam**, **Mapas de Calor (Heatmaps)**, **Gráficos de Fixação (Gaze Plots)** e **Caminhos de Sacada (Bubble Maps)**.
 >
-> 💡 **Versão Interativa no Navegador:** Para interagir com **5 simuladores ao vivo** (abrir/fechar o olho no EAR, testar a suavização EMA, ajustar o I-DT, mover a tolerância do RDP e ver o Fade de 3 segundos), abra o arquivo [`FORMULAS_MATEMATICAS.html`](./FORMULAS_MATEMATICAS.html) em qualquer navegador (pronto também para salvar como PDF).
+> 💡 **Versão Interativa no Navegador:** Para experimentar **8 simuladores ao vivo** (Alinhamento & Íris, Piscada/EAR animada, RANSAC clicável contra distrações, EMA Adaptativa em sinal real, Heatmap interativo com/sem rastro, Fade de 3 segundos animado, I-DT com tooltip e RDP com destaque do pivô $d_\perp$), abra o arquivo [`FORMULAS_MATEMATICAS.html`](./FORMULAS_MATEMATICAS.html) em qualquer navegador (pronto também para exportar em PDF).
 
 ---
 
-## 0. Antes das Fórmulas — As Tecnologias Explicadas Sem Jargão
+## 0. Antes das Fórmulas — Tecnologias e Símbolos Sem Jargão
 
-Não é preciso conhecer programação ou visão computacional para entender este documento. Veja o que faz cada peça usada nos bastidores:
+Não é preciso conhecer programação, álgebra linear ou visão computacional para acompanhar este documento. Veja o papel de cada tecnologia nos bastidores:
 
 | Tecnologia / Conceito | Explicação em Português Simples |
 |---|---|
-| **MediaPipe FaceLandmarker (Google)** | Inteligência artificial gratuita do Google que roda **direto no navegador** (o vídeo do seu rosto nunca é enviado ao servidor). Ela analisa cada quadro da webcam e posiciona uma "malha invisível" com **478 pontos anatômicos 3D** (*landmarks*) no rosto, pálpebras e centro das íris. |
-| **Coordenadas Normalizadas (`0` a `1`)** | Em vez de medir em pixels (que mudam de um notebook para uma TV 4K), o sistema converte tudo para uma escala de **0% a 100%** escrita entre `0,0` e `1,0`. Assim, `0,5` é **sempre o centro exato da tela**, em qualquer monitor. |
-| **Fixação vs. Sacada** | O olho humano **não desliza como uma câmera**. Ele dá saltos ultrarrápidos chamados **sacadas** e faz pequenas paradas de foco chamadas **fixações** (80 ms a 500 ms). É somente nas fixações que o cérebro realmente lê e absorve o conteúdo. |
-| **`heatmap.js`** | Biblioteca que pinta o mapa de calor como um "spray transparente": cada ponto olhado adiciona uma camada suave; onde vários olhares se sobrepõem, a cor esquenta de **azul → verde → amarelo → vermelho**. |
-| **Remotion (60 fps)** | Motor de vídeo programático que desenha **60 quadros por segundo** sincronizando o estímulo (imagem ou vídeo) com a movimentação do olhar — tanto no player da tela quanto no download em MP4. |
+| **MediaPipe FaceLandmarker (Google)** | Inteligência artificial gratuita do Google que roda **diretamente no navegador** (o vídeo do rosto nunca sai do computador do participante). Em cada quadro da webcam, ela posiciona uma malha 3D com **478 pontos anatômicos** (*landmarks*) no rosto, pálpebras e centro das íris. |
+| **Coordenadas Normalizadas (`0` a `1`)** | Em vez de medir em pixels (que variam entre notebooks e monitores 4K), tudo é convertido para uma escala universal de **0% a 100%** escrita entre `0,0` e `1,0`. Assim, `(0,5; 0,5)` é **sempre o centro exato da tela**, em qualquer monitor. |
+| **Fixação vs. Sacada** | O olho humano **não desliza como uma câmera**. Ele dá saltos balísticos ultrarrápidos (**sacadas**, 20–50 ms) e faz pequenas paradas de foco (**fixações**, 80–500 ms). É somente nas fixações que o cérebro realmente lê e absorve o conteúdo. |
+| **`heatmap.js`** | Biblioteca que desenha o mapa de calor como um "spray transparente": cada ponto olhado borrifa uma camada circular suave (**kernel radial**); onde vários olhares se acumulam, a cor esquenta de **azul → verde → amarelo → vermelho**. |
+| **Remotion (60 fps)** | Motor de vídeo programático que renderiza **60 quadros por segundo** sincronizando o estímulo (imagem ou vídeo) com a movimentação do olhar — tanto no player da tela quanto na exportação em MP4 (H.264). |
+
+### Guia Rápido — Como Ler os Símbolos Matemáticos deste Documento
+
+| Símbolo | Como ler em voz alta | Exemplo prático |
+|---|---|---|
+| $\sum_{k=1}^{m} x_k$ | "Soma de todos os valores de $k = 1$ até $m$" | Somar todas as coordenadas $x$ de uma fixação para calcular a média. |
+| $\sqrt{a^2 + b^2}$ | "Distância em linha reta" (Teorema de Pitágoras) | Distância entre o canto interno e externo do olho (largura $W$). |
+| $\| \mathbf{v} \|$ | "Comprimento (módulo) de um vetor" | Comprimento da seta entre duas fixações $A$ e $B$. |
+| $|x|$ | "Valor absoluto" (ignora o sinal negativo) | $|0{,}30 - 0{,}65| = 0{,}35$. |
+| $\operatorname{clamp}(v, a, b)$ | "Limitar $v$ entre o mínimo $a$ e o máximo $b$" | Se a previsão der `1,05`, `clamp` trava na borda da tela (`1,0`). |
+| $\lfloor x \rfloor$ | "Arredondar para baixo" (parte inteira) | $\lfloor 95 / 30 \rfloor = 3$ pontos intermediários. |
+| $\mathbf{w} \cdot \mathbf{f}$ | "Produto escalar" (multiplicar cada pista pelo seu peso e somar tudo) | $w_0 f_0 + w_1 f_1 + \dots + w_{20} f_{20}$. |
+| $\operatorname{atan2}(dy, dx)$ | "Ângulo de inclinação de uma reta" (em radianos) | Inclinação lateral (*roll*) da linha que une os dois olhos. |
+| $X^T$ e $M^{-1}$ | "Matriz transposta" (linhas viram colunas) e "matriz inversa" | Usadas nas equações normais da Regressão Ridge. |
+| $\iff$ e $\land$ | "Se e somente se" e "E lógico" (todas as condições ao mesmo tempo) | Condição para a elipse facial ficar verde. |
 
 ### Referência Visual 1 — Como o MediaPipe "enxerga" o rosto e a íris
 
@@ -38,13 +53,13 @@ Não é preciso conhecer programação ou visão computacional para entender est
 
 ```mermaid
 flowchart LR
-    A["1. Webcam + MediaPipe\n(478 pontos no rosto)"] --> B["2. Pistas Oculares\n(21 Features + EAR + Pose)"]
-    B --> C["3. Calibração 13 Pontos\n(RANSAC + Ridge Regression)"]
-    C --> D["4. Predição em Tempo Real\n(Freio de Piscada + EMA)"]
-    D --> E["Coordenadas Normalizadas\n(x, y, timestamp)"]
-    E --> F["Heatmap\n(Interpolação + Kernel Radial)"]
-    E --> G["Gaze Plot / Fixações\n(Algoritmo I-DT + Raio)"]
-    E --> H["Bubble Map / Sacadas\n(Ramer-Douglas-Peucker)"]
+    A["1. Webcam + MediaPipe\n(478 landmarks 3D)"] --> B["2. Extração de Pistas\n(21 Features + EAR + Pose)"]
+    B --> C["3. Calibração 13 Pontos\n(RANSAC + Ridge + Gauss-Jordan)"]
+    C --> D["4. Predição em Tempo Real\n(Freio de Piscada + EMA Adaptativa)"]
+    D --> E["Coordenadas Normalizadas\n(x, y, timestamp, FPS)"]
+    E --> F["Heatmap\n(Interpolação 30px + Kernel Radial)"]
+    E --> G["Gaze Plot / Fixações\n(I-DT 50px/80ms + Setas)"]
+    E --> H["Bubble Map / Sacadas\n(RDP ε=6px + Hit-Test)"]
 ```
 
 ---
@@ -63,41 +78,44 @@ O MediaPipe fornece coordenadas normalizadas $(x, y) \in [0, 1]^2$ e profundidad
 | **Olho Esquerdo** | Canto externo `263`, interno `362`, íris `473`, pálpebra sup. `386`, inf. `374` | Posição relativa da íris esquerda e abertura (EAR) |
 | **Referência Facial** | Ponta do nariz `1`, entre os olhos `168`, lateral esq. `234`, lateral dir. `454` | Centralização, distância da câmera e postura da cabeça |
 
-Antes de calibrar ou coletar dados, o sistema valida se o rosto está centralizado e na distância certa:
+Antes de calibrar ou coletar dados, o sistema valida se o rosto está centralizado e na distância adequada:
 
 $$W_{\text{rosto,x}} = |x_{234} - x_{454}|$$
 
 $$\text{Rosto Válido} \iff \big(0{,}35 < x_{1} < 0{,}65\big) \;\land\; \big(0{,}35 < y_{1} < 0{,}75\big) \;\land\; \big(0{,}20 < W_{\text{rosto,x}} < 0{,}60\big)$$
 
-> **Em português simples:** o nariz precisa estar no miolo da câmera (35%–65% horizontal, 35%–75% vertical) e a largura do rosto deve ocupar entre **20% e 60% da imagem** — nem longe demais (olhos pequenos demais para medir), nem colado na webcam.
+> **Em português simples:** a ponta do nariz precisa estar no miolo da imagem (35%–65% na horizontal, 35%–75% na vertical) e o rosto deve ocupar entre **20% e 60% da largura da câmera** — nem longe demais (olhos pequenos demais para medir com precisão), nem colado na webcam. Na tela de alinhamento (`NTestStepAlignment.jsx`), essa condição precisa permanecer verdadeira por **3 segundos consecutivos** (`timeValid > 2`) para liberar o botão verde de avanço.
 
 ---
 
 ### 1.2 Geometria Ocular e Posição Relativa da Íris
 
-Medir onde a íris está em pixels absolutos da câmera falha assim que a pessoa se ajeita na cadeira. Por isso, o sistema mede **onde a íris está dentro da própria "moldura" do olho**, usando o clássico **Teorema de Pitágoras** (distância euclidiana) para largura $W$ e altura $H$:
+Medir onde a íris está em pixels absolutos da câmera falha assim que a pessoa se ajeita na cadeira. Por isso, o sistema mede **onde a íris está dentro da própria "moldura" do olho**, usando o **Teorema de Pitágoras** (distância euclidiana) para largura $W$ e altura $H$:
 
 1. **Centro do olho:**
    $$C_x = \frac{x_{\text{ext}} + x_{\text{int}}}{2}, \qquad C_y = \frac{y_{\text{ext}} + y_{\text{int}}}{2}$$
 
-2. **Largura ($W$) e Altura ($H$) do olho** (com piso mínimo $10^{-6}$ para nunca dividir por zero):
+2. **Largura ($W$) e Altura ($H$) do olho** (com piso mínimo $10^{-6}$ para proteger contra divisão por zero):
    $$W = \max\!\left(10^{-6},\; \sqrt{(x_{\text{ext}} - x_{\text{int}})^2 + (y_{\text{ext}} - y_{\text{int}})^2}\right)$$
    $$H = \max\!\left(10^{-6},\; \sqrt{(x_{\text{sup}} - x_{\text{inf}})^2 + (y_{\text{sup}} - y_{\text{inf}})^2}\right)$$
 
-3. **Posição relativa da íris** (sempre por volta de $-0{,}5$ a $+0{,}5$, independente da distância da webcam):
+3. **Posição relativa da íris** (sempre por volta de $-0{,}5$ a $+0{,}5$, invariante à distância da webcam):
    $$r_X = \frac{x_{468} - C_{x,D}}{W_D}, \qquad r_Y = \frac{y_{468} - C_{y,D}}{H_D}$$
    $$l_X = \frac{x_{473} - C_{x,E}}{W_E}, \qquad l_Y = \frac{y_{473} - C_{y,E}}{H_E}$$
 
-4. **Média binocular** (combinar os dois olhos reduz o ruído individual pela metade):
+4. **Média binocular** (combinar os dois olhos reduz o ruído aleatório de cada detector individual):
    $$\bar{X} = \frac{r_X + l_X}{2}, \qquad \bar{Y} = \frac{r_Y + l_Y}{2}$$
 
-> **Exemplo numérico:** se o centro do olho direito está em $0{,}40$, a largura do olho é $0{,}05$ e a íris está em $0{,}41$, então $r_X = \frac{0{,}41 - 0{,}40}{0{,}05} = +0{,}20$ (20% deslocada para a direita dentro do olho).
+> **Exemplo numérico passo a passo:** suponha que o olho direito tenha canto externo em $(0{,}375;\, 0{,}420)$, canto interno em $(0{,}425;\, 0{,}420)$ e íris em $(0{,}410;\, 0{,}417)$.
+> - Centro: $C_{x,D} = \frac{0{,}375 + 0{,}425}{2} = 0{,}400$.
+> - Largura: $W_D = |0{,}425 - 0{,}375| = 0{,}050$.
+> - Posição relativa: $r_X = \frac{0{,}410 - 0{,}400}{0{,}050} = +0{,}20$ (+20% deslocada para a direita dentro do olho). Mesmo que o participante se afaste e $W_D$ caia para $0{,}040$, o deslocamento proporcional continuará sendo $+0{,}20$!
 
 ---
 
-### 1.3 Detecção de Piscada — EAR (*Eye Aspect Ratio*)
+### 1.3 Detecção de Piscada — EAR (*Eye Aspect Ratio*) e Histerese
 
-Ao piscar, a pálpebra desce sobre a íris e enganaria um rastreador simples, fazendo o olhar "cair" para baixo. Para evitar isso, mede-se a razão **altura ÷ largura** do olho (**EAR**) e a velocidade com que a pálpebra fecha entre um quadro e outro:
+Ao piscar, a pálpebra desce sobre a íris e enganaria um rastreador simples, fazendo o olhar "despencar" artificialmente para a parte inferior da tela. Para evitar esse artefato, mede-se a razão **altura ÷ largura** do olho (**EAR**) e a sua **velocidade instantânea de queda** ($v_{\text{EAR}}$, armazenada em um histórico deslizante dos últimos **10 quadros**):
 
 $$\text{EAR}_D = \frac{H_D}{W_D}, \qquad \text{EAR}_E = \frac{H_E}{W_E}, \qquad \overline{\text{EAR}} = \frac{\text{EAR}_D + \text{EAR}_E}{2}$$
 
@@ -107,11 +125,16 @@ $$v_{\text{EAR}}(t) = \overline{\text{EAR}}(t) - \overline{\text{EAR}}(t - 1)$$
 stateDiagram-v2
     [*] --> OPEN
     OPEN --> BLINKING: EAR < 0,22 OU v_EAR < -0,018\n(Congela último olhar estável)
-    BLINKING --> RECOVERING: EAR >= 0,26\n(Aguarda 5 frames de estabilização)
+    BLINKING --> RECOVERING: EAR >= 0,26\n(Inicia contador = 5 frames)
     RECOVERING --> OPEN: 5 frames concluídos\n(Retoma rastreamento normal)
+    BLINKING --> OPEN: Rosto perdido na câmera\n(Reseta estado e histórico)
 ```
 
-> **Analogia do "Freio de Piscada":** assim que a pálpebra começa a fechar ($\overline{\text{EAR}} < 0{,}22$ ou queda mais rápida que $-0{,}018$ por frame), o sistema **congela** a posição do olhar onde a pessoa estava olhando antes de piscar. Ao reabrir ($\overline{\text{EAR}} \ge 0{,}26$), espera mais **5 frames** antes de retomar. Além disso, a calibração **só aceita quadros com olho claramente aberto** ($\overline{\text{EAR}} \ge 0{,}26$).
+> **Por que existem dois limiares diferentes (`0,22` para entrar e `0,26` para sair)?**
+> Essa faixa intermediária se chama **histerese**: se um único limiar fosse usado (ex.: `0,24`), pequenas oscilações de ruído da webcam (`0,239 → 0,241 → 0,238`) fariam o sistema ficar ligando e desligando o freio de piscada dezenas de vezes por segundo. Além disso:
+> - **Detecção antecipada por velocidade ($v_{\text{EAR}} < -0{,}018/\text{frame}$):** trava o olhar *antes* mesmo de a pálpebra cobrir a íris.
+> - **Estabilização pós-piscada (`5 frames` ≈ 167 ms a 30 fps):** aguarda o globo ocular retornar do movimento reflexo de Bell antes de descongelar o ponto.
+> - **Calibração rigorosa:** apenas quadros com $\overline{\text{EAR}} \ge 0{,}26$ entram no buffer circular de calibração (capacidade máxima de **50 frames**), garantindo que dados pré-piscada nunca contaminem o modelo.
 
 ---
 
@@ -121,77 +144,109 @@ Como ninguém fica 100% imóvel durante um teste, o sistema também mede os **3 
 
 ![Eixos de rotação da cabeça: Yaw, Pitch e Roll](./assets/math/head-pose-yaw-pitch-roll.jpg)
 
-- **Yaw (Guinada — seta azul):** gesto de **dizer "NÃO"** (virar para a esquerda/direita).
+- **Yaw (Guinada — seta azul):** gesto de **dizer "NÃO"** (virar para a esquerda/direita):
   $$\text{yaw} = (z_{263} - z_{33}) \times 10$$
-- **Pitch (Arfagem — seta amarela):** gesto de **dizer "SIM"** (inclinar para cima/baixo).
+- **Pitch (Arfagem — seta amarela):** gesto de **dizer "SIM"** (inclinar para cima/baixo):
   $$W_{\text{face}} = \sqrt{(x_{234} - x_{454})^2 + (y_{234} - y_{454})^2}, \qquad \text{pitch} = \frac{y_{1} - y_{168}}{\max(W_{\text{face}}, 10^{-6})}$$
-- **Roll (Rolagem — seta coral):** gesto de **encostar a orelha no ombro** (tombar lateralmente). A função $\operatorname{atan2}$ apenas calcula o ângulo de inclinação da linha que une os dois olhos:
+- **Roll (Rolagem — seta coral):** gesto de **encostar a orelha no ombro** (tombar lateralmente):
   $$\text{roll} = \operatorname{atan2}\!\big(C_{y,E} - C_{y,D},\; C_{x,E} - C_{x,D}\big)$$
 
-#### A "Ficha de 21 Pistas" (Vetor de Features)
+> **Detalhe de engenharia matemática — Por que `headYaw` é multiplicado por `10`?**
+> A profundidade $z$ retornada pelo MediaPipe tem magnitude muito menor (da ordem de $0{,}01$) do que as coordenadas relativas de íris (ordem de $0{,}1$ a $0{,}5$). Na Regressão Ridge, a penalidade $\lambda w_j^2$ pune pesos grandes — se uma variável fosse 100× menor que as outras, ela precisaria de um peso 100× maior para ter efeito, e a regularização a esmagaria perto de zero! Multiplicar por `10` coloca `yaw` na mesma escala das demais variáveis para que o modelo realmente compense giros laterais de cabeça.
 
-Como o globo ocular é uma **esfera** (e não uma tela plana), uma equação simples em linha reta erra bastante nos cantos. Por isso, a cada frame o sistema monta uma ficha com **21 pistas**:
+#### A "Ficha de 21 Pistas" (Vetor de Features $\mathbf{f} \in \mathbb{R}^{21}$)
+
+Como o globo ocular é uma **esfera** (e não uma tela plana), uma regressão puramente linear distorce bastante os 4 cantos da tela. Por isso, cada quadro gera um vetor polinomial com **21 variáveis**:
 
 $$\mathbf{f} = \begin{bmatrix} 1 & l_X & l_Y & r_X & r_Y & \bar{X} & \bar{Y} & l_X^2 & l_Y^2 & r_X^2 & r_Y^2 & \bar{X}^2 & \bar{Y}^2 & l_X r_X & l_Y r_Y & \text{yaw} & \text{pitch} & \text{roll} & \bar{X}\cdot\text{yaw} & \bar{Y}\cdot\text{pitch} & \overline{\text{EAR}} \end{bmatrix}^T$$
 
 | Grupo | Pistas | Explicação simples |
 |---|---|---|
-| **Base / Bias** (1) | $1$ | Ponto de partida fixo da equação. |
-| **Íris lineares** (4) | $l_X, l_Y, r_X, r_Y$ | Posição básica de cada pupila. |
-| **Média binocular** (2) | $\bar{X}, \bar{Y}$ | Sinal combinado dos dois olhos (mais limpo). |
-| **Termos quadráticos** (6) | $l_X^2, l_Y^2, r_X^2, r_Y^2, \bar{X}^2, \bar{Y}^2$ | Corrigem a curvatura do globo ocular nos cantos extremos. |
-| **Concordância binocular** (2) | $l_X r_X,\; l_Y r_Y$ | Reforçam quando ambos os olhos apontam juntos. |
-| **Postura da cabeça** (3) | $\text{yaw}, \text{pitch}, \text{roll}$ | Compensam leves movimentos do pescoço. |
-| **Interações íris × pose** (2) | $\bar{X}\cdot\text{yaw},\; \bar{Y}\cdot\text{pitch}$ | Combinam olhar + leve giro de cabeça (chave nos cantos). |
-| **Abertura ocular** (1) | $\overline{\text{EAR}}$ | Compensa a pálpebra baixar naturalmente quando olhamos para baixo. |
+| **Base / Bias** (1) | $1$ | Ponto de partida fixo (intercepto) da equação — não penalizado no Ridge. |
+| **Íris lineares** (4) | $l_X, l_Y, r_X, r_Y$ | Posição básica de cada pupila dentro do respectivo olho. |
+| **Média binocular** (2) | $\bar{X}, \bar{Y}$ | Sinal combinado dos dois olhos (metade do ruído individual). |
+| **Termos quadráticos** (6) | $l_X^2, l_Y^2, r_X^2, r_Y^2, \bar{X}^2, \bar{Y}^2$ | Corrigem a não-linearidade geométrica da esfera ocular nos cantos. |
+| **Concordância binocular** (2) | $l_X r_X,\; l_Y r_Y$ | Reforçam o sinal quando ambos os olhos apontam juntos na mesma direção. |
+| **Postura da cabeça** (3) | $\text{yaw}, \text{pitch}, \text{roll}$ | Compensam leves movimentos do pescoço durante o experimento. |
+| **Interações íris × pose** (2) | $\bar{X}\cdot\text{yaw},\; \bar{Y}\cdot\text{pitch}$ | Capturam olhar extremo + leve giro de cabeça (chave para precisão nos cantos). |
+| **Abertura ocular** (1) | $\overline{\text{EAR}}$ | Compensa a pálpebra baixar naturalmente quando olhamos para a base da tela. |
 
 ---
 
-### 1.5 Calibração em 13 Pontos: Regressão Ridge + RANSAC
+### 1.5 Calibração em 13 Pontos: Protocolo Temporal, Ridge + Gauss-Jordan e RANSAC
 
-Como cada pessoa tem um formato de rosto e monitor diferentes, a calibração exibe **13 pontos** (começando pelos cantos em 5% e 95% da tela, depois bordas, quadrantes internos e centro). Em cada ponto, dá **1000 ms** para localizar, limpa o buffer, coleta **800 ms** de frames limpos e mostra confirmação verde por **400 ms**.
+#### A) Grade de 13 Pontos e Isolamento Temporal
+Os 13 alvos são posicionados em `5%` e `95%` (e não `10%` e `90%`) justamente para que os dados de treino cubram as bordas reais do monitor — evitando **extrapolação polinomial**, onde termos quadráticos divergem rapidamente fora da área treinada:
+- **Pontos 1–4 (Cantos extremos):** `(0,05; 0,05)`, `(0,95; 0,05)`, `(0,95; 0,95)`, `(0,05; 0,95)`
+- **Pontos 5–8 (Meio das bordas):** `(0,50; 0,05)`, `(0,95; 0,50)`, `(0,50; 0,95)`, `(0,05; 0,50)`
+- **Pontos 9–12 (Quadrantes internos):** `(0,25; 0,25)`, `(0,75; 0,25)`, `(0,75; 0,75)`, `(0,25; 0,75)`
+- **Ponto 13 (Centro):** `(0,50; 0,50)`
 
-O objetivo é descobrir uma **receita de 21 pesos** ($\mathbf{w}_X$ para horizontal e $\mathbf{w}_Y$ para vertical) que transforme as 21 pistas do olho na posição exata da tela:
+Em cada ponto, a máquina de estados executa 3 fases (pausando automaticamente se o rosto sair da câmera):
+1. **`FINDING` (1000 ms):** tempo para o olho executar a sacada até o novo ponto azul → ao final, chama `clearFrameBuffer()` para **descartar qualquer frame do ponto anterior**.
+2. **`ACCUMULATING` (800 ms):** acumula apenas frames de olho limpo ($\overline{\text{EAR}} \ge 0{,}26$, até 50 frames) e grava as amostras `(features, targetX, targetY)`.
+3. **`READY` (400 ms):** feedback visual verde de confirmação antes de avançar.
 
-#### A) Regressão Ridge (A Receita Estabilizada)
+#### B) Regressão Ridge + Eliminação de Gauss-Jordan com Pivoteamento Parcial
+Para descobrir os dois vetores de 21 pesos ($\mathbf{w}_X$ para horizontal e $\mathbf{w}_Y$ para vertical), minimiza-se o erro quadrático com regularização $L_2$ ($\lambda = 0{,}005$, preservando o termo base $w_0$ sem penalidade):
 
-$$\min_{\mathbf{w}} \; \sum_{i=1}^{N} \big(\mathbf{f}_i \cdot \mathbf{w} - y_i\big)^2 + \lambda \sum_{j=1}^{20} w_j^2 \quad \Longrightarrow \quad \mathbf{w} = \big(X^T X + \lambda I'\big)^{-1} X^T \mathbf{y}$$
+$$\min_{\mathbf{w}} \; \sum_{i=1}^{N} \big(\mathbf{f}_i \cdot \mathbf{w} - y_i\big)^2 + \lambda \sum_{j=1}^{20} w_j^2 \quad \Longrightarrow \quad \big(X^T X + \lambda I'\big)\mathbf{w} = X^T \mathbf{y}$$
 
-> **Em português simples:** a primeira parte pede que o erro nos 13 pontos seja o menor possível. A segunda parte ($\lambda = 0{,}005$, sem penalizar a base $w_0$) funciona como um **"amortecedor"** que evita o *overfitting* (quando o modelo decora ruídos da câmera e cria pesos exagerados). O sistema de 21 equações é resolvido pelo método clássico de **Eliminação de Gauss-Jordan**.
+onde $I' = \operatorname{diag}(0, 1, 1, \dots, 1) \in \mathbb{R}^{21 \times 21}$.
 
-#### B) RANSAC Linear (Ignorando Distrações)
+O sistema linear $A\mathbf{w} = \mathbf{b}$ (dimensão $21 \times 21$) é resolvido pela **Eliminação de Gauss-Jordan com Pivoteamento Parcial** (`solveLinearSystem`):
+- Em cada coluna $i$, escolhe-se como pivô a linha $k \ge i$ com maior valor absoluto $|A_{k,i}|$ e permutam-se as linhas — isso maximiza a estabilidade numérica em ponto flutuante.
+- Se $|\text{pivô}| < 10^{-10}$, a matriz é considerada singular e o candidato é descartado com segurança (`return null`).
 
-E se a pessoa olhou para o lado durante meio segundo da calibração? Uma regressão comum seria distorcida por esses erros (*outliers*). O **RANSAC** (*Random Sample Consensus*) resolve isso automaticamente:
-1. Repete **200 sorteios** de 21 amostras e gera uma receita candidata com Ridge.
-2. Conta quantas medições totais concordam com essa receita dentro de uma tolerância de **4% da tela** (*inliers*):
-   $$\big|\,\mathbf{w}_{\text{cand}} \cdot \mathbf{f}_i - y_i\,\big| \le 0{,}04$$
-3. Escolhe o maior grupo de medições coerentes e **recalcula o modelo final apenas com os dados limpos**, ignorando distrações!
+#### C) RANSAC Linear (Imunidade a Distrações)
+Se o participante desviou o olhar por meio segundo durante a calibração, uma regressão comum seria puxada por esses *outliers*. O **RANSAC** (*Random Sample Consensus*) resolve isso em 3 passos (com *fallback* automático para Ridge puro se $N < 21$):
+1. Executa **200 iterações**: em cada uma, sorteia **21 amostras distintas sem reposição** e ajusta um modelo candidato $\mathbf{w}_{\text{cand}}$ via Ridge.
+2. Conta quantas medições totais concordam com esse candidato dentro da faixa de tolerância de **4% da tela** (*inliers*):
+   $$\mathcal{I} = \Big\{\, i \in \{1,\dots,N\} \;\Big|\; \big|\,\mathbf{w}_{\text{cand}} \cdot \mathbf{f}_i - y_i\,\big| \le 0{,}04 \,\Big\}$$
+3. Sempre que encontra um conjunto de *inliers* maior que o melhor anterior, **recalcula a Regressão Ridge usando todos os *inliers* limpos**, descartando as distrações!
 
 ---
 
 ### 1.6 Predição em Tempo Real e Suavização EMA Adaptativa
 
-Durante o teste, cada quadro aberto gera a previsão bruta limitada à tela $[0, 1]$:
+Durante a exibição das mídias (com rosto válido e olho em estado `OPEN`), cada quadro gera a previsão bruta limitada aos limites da tela $[0, 1]$:
 
 $$\hat{x}_t = \operatorname{clamp}\!\big(\mathbf{w}_X \cdot \mathbf{f}_t,\; 0,\; 1\big), \qquad \hat{y}_t = \operatorname{clamp}\!\big(\mathbf{w}_Y \cdot \mathbf{f}_t,\; 0,\; 1\big)$$
 
-Em seguida, aplica-se a **EMA Adaptativa (Média Móvel Exponencial Adaptativa)** — um filtro que mistura a posição anterior com a nova, mas muda o peso $\alpha$ dependendo do tamanho do salto $d$:
+Em seguida, aplica-se a **EMA Adaptativa (Média Móvel Exponencial Adaptativa)**, que varia o peso $\alpha(d)$ conforme o tamanho do deslocamento $d$:
 
 $$d = \sqrt{(\hat{x}_t - x_{t-1})^2 + (\hat{y}_t - y_{t-1})^2}$$
 $$\alpha(d) = \operatorname{clamp}\!\left(0{,}10 + \frac{d}{0{,}15}\cdot(0{,}90 - 0{,}10),\; 0{,}10,\; 0{,}90\right)$$
 $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \alpha(d)\cdot(\hat{y}_t - y_{t-1})$$
 
-> **Por que isso é inteligente?**
-> - **Olho parado (tremor pequeno, ex. $d = 0{,}01$):** $\alpha \approx 0{,}15$ → absorve **85% da tremedeira** da webcam.
-> - **Sacada rápida (salto $\ge 15\%$ da tela):** $\alpha = 0{,}90$ → acompanha **90% do salto imediatamente**, quase sem atraso!
+> **Exemplo numérico comparando tremor vs. sacada:**
+> - **Olho fixo com micro-tremor ($d = 0{,}015$, 1,5% da tela):** $\alpha = 0{,}10 + \frac{0{,}015}{0{,}15}\cdot 0{,}80 = 0{,}18$ → o filtro absorve **82% da tremedeira** da webcam!
+> - **Sacada rápida ($d = 0{,}25$, 25% da tela):** $\alpha = \operatorname{clamp}(1{,}43;\, 0{,}10;\, 0{,}90) = 0{,}90$ → acompanha **90% do salto no mesmo quadro**, praticamente eliminando atraso (*lag*)!
 
 ---
 
-### 1.7 Adaptação entre Telas Diferentes e Estimativa de FPS
+### 1.7 Randomização Imparcial, Remapeamento Multirresolução e FPS
 
-- **Remapeamento universal:** coordenadas normalizadas são projetadas para a resolução de referência ($W_{\text{ref}} \times H_{\text{ref}}$, padrão `1280×720`) e depois ajustadas à janela do pesquisador pela escala responsiva $s = \operatorname{clamp}\!\left(\min\!\left(\frac{W_{\text{janela}}}{W_{\text{ref}}}, \frac{H_{\text{janela}}}{H_{\text{ref}}}, 1\right), 0{,}1, 2\right)$.
-- **FPS estimado da coleta:** usa a **mediana** (imune a travamentos pontuais) dos intervalos $\Delta t_i = t_i - t_{i-1}$:
-  $$\text{FPS}_{\text{est}} = \operatorname{round}\!\left(\frac{1000}{\operatorname{mediana}(\Delta t_i)}\right)$$
+1. **Randomização Imparcial de Amostras e Peças — Algoritmo de Fisher-Yates (`shuffleArray`):**
+   Quando o pesquisador ativa a randomização na Etapa 3, o sistema embaralha a lista de trás para frente sorteando um índice $j \in \{0, \dots, i\}$ e trocando `a[i]` com `a[j]`. Diferente de truques ingênuos como `sort(() => Math.random() - 0.5)`, o Fisher-Yates garante matematicamente que cada uma das $n!$ permutações possíveis tenha exatamente a mesma probabilidade $\frac{1}{n!}$, eliminando viés de ordem ou fadiga.
+
+2. **Normalização Multirresolução em 3 Níveis de Prioridade (`useHeatmapData.js`):**
+   Para exibir corretamente coletas feitas em monitores diferentes (notebook HD, desktop Full HD ou importações CSV legadas), cada ponto é projetado na resolução de referência $W_{\text{ref}} \times H_{\text{ref}}$ (padrão `1280×720`) seguindo estritamente esta prioridade:
+   - **Prioridade 1 (coleta nativa atual):** usa `normalized_x, normalized_y` $\in [0, 1]$ $\implies x = \text{norm}_x \cdot W_{\text{ref}}$.
+   - **Prioridade 2 (CSV normalizado):** se $x, y \in [0, 1]$, multiplica diretamente por $W_{\text{ref}}, H_{\text{ref}}$.
+   - **Prioridade 3 (CSV em pixels com dimensão da tela):** aplica regra de três $x = \frac{x_{\text{orig}}}{W_{\text{orig}}} \cdot W_{\text{ref}}$.
+
+   Em seguida, ajusta-se à janela do pesquisador pela escala responsiva:
+   $$s = \operatorname{clamp}\!\left(\min\!\left(\frac{W_{\text{janela}}}{W_{\text{ref}}},\; \frac{H_{\text{janela}}}{H_{\text{ref}}},\; 1\right),\; 0{,}1,\; 2\right)$$
+
+3. **Projeção Proporcional sem Distorção — *Letterbox* (`calculateContainLayout`):**
+   Ao exportar PNG ou exibir mídias com proporção diferente do canvas, o enquadramento *contain* centraliza a imagem sem esticar nem cortar:
+   $$s_c = \min\!\left(\frac{W_{\text{canvas}}}{W_{\text{mídia}}},\; \frac{H_{\text{canvas}}}{H_{\text{mídia}}}\right), \qquad W' = W_{\text{mídia}} \cdot s_c, \qquad H' = H_{\text{mídia}} \cdot s_c, \qquad \text{left} = \frac{W_{\text{canvas}} - W'}{2}, \qquad \text{top} = \frac{H_{\text{canvas}} - H'}{2}$$
+
+4. **Sincronização Temporal e FPS Estimado Robusto:**
+   - Para imagens, o *timestamp* usa `performance.now() - startTime`; para vídeos, sincroniza diretamente com o relógio interno do player (`video.currentTime * 1000`), mantendo o olhar travado no quadro exato mesmo se houver *buffering*.
+   - A taxa de amostragem exibida usa a **mediana** dos intervalos positivos $\Delta t_i = t_i - t_{i-1}$ (imune a eventuais engasgos do navegador):
+     $$\text{FPS}_{\text{est}} = \operatorname{round}\!\left(\frac{1000}{\operatorname{mediana}(\Delta t_i)}\right)$$
 
 ---
 
@@ -205,20 +260,22 @@ Quando o olho dá um salto maior que $d_{\max} = 30\text{ px}$, o modo padrão c
 
 $$x_j = \operatorname{round}\!\big(x_{i-1} + f_j(x_i - x_{i-1})\big), \qquad y_j = \operatorname{round}\!\big(y_{i-1} + f_j(y_i - y_{i-1})\big), \qquad t_j = t_{i-1} + f_j(t_i - t_{i-1})$$
 
-- **Modo padrão (com rastro):** peso base $v = 50$ por ponto.
-- **Modo "Apenas nos pontos / sem rastro":** desativa a interpolação, aplica RDP ($\varepsilon = 6\text{ px}$) e aumenta o peso para $v = 200$.
+- **Modo padrão (com rastro):** peso base $v = 50$ por ponto (originais e interpolados).
+- **Modo "Apenas nos pontos / sem rastro":** desativa a interpolação, aplica RDP ($\varepsilon = 6\text{ px}$) e eleva o peso para $v = 200$ para destacar exclusivamente os vértices reais do olhar.
 
 ### 2.2 Soma de Calor (Kernel Radial do `heatmap.js`)
 
-Cada ponto $(x_k, y_k)$ desenha um "morrinho circular de calor" (**kernel radial**) de raio $R = \max(10,\; 50 \cdot s)$ com núcleo forte e borda suave (`blur = 0.9`). Quando vários pontos caem próximos, suas intensidades se somam e são convertidas para a paleta térmica (**azul → verde → amarelo → vermelho**, opacidade de `0.50` a `0.75`):
+Cada ponto $(x_k, y_k)$ desenha um "morrinho circular de calor" (**kernel radial**) de raio $R = \max(10,\; 50 \cdot s)$ com núcleo forte e borda suave (`blur = 0.9`). Quando vários pontos caem próximos, suas intensidades se somam e são normalizadas pelo teto (`max = 200`, pois $\max(200, \min(50, 3M)) = 200$) para a paleta térmica (**azul → verde → amarelo → vermelho**, opacidade entre `0.50` e `0.75`):
 
 $$I(x, y) = \sum_{k=1}^{M} v_k \cdot K\!\left(\frac{\sqrt{(x - x_k)^2 + (y - y_k)^2}}{R}\right), \qquad I_{\text{norm}}(x, y) = \operatorname{clamp}\!\left(\frac{I(x, y)}{200},\; 0,\; 1\right)$$
 
-### 2.3 Modo Vídeo (60 fps) e Modo Fade (Rastro de 3 Segundos)
+### 2.3 Modo Vídeo (60 fps), Interpolação Sub-Frame e Modo Fade (3s)
 
-No player Remotion ($\text{FPS} = 60$), cada frame equivale ao instante $t_{\text{ms}} = \frac{\text{frame}}{60}\times 1000$, e o indicador do olhar desliza suavemente entre duas amostras usando interpolação temporal.
+No player **Remotion** ($\text{FPS} = 60$), cada frame corresponde ao instante $t_{\text{ms}} = \frac{\text{frame}}{60}\times 1000$. Como uma webcam típica coleta a ~30 fps, o indicador brilhante do olhar calcula uma **interpolação temporal sub-frame** entre a amostra anterior $P_{\text{prev}}$ e a seguinte $P_{\text{next}}$, entregando movimento fluido a 60 fps:
 
-Quando o **Modo Fade (3s)** está ativado, a "tinta térmica" evapora linearmente após 3000 ms:
+$$\text{frac} = \operatorname{clamp}\!\left(\frac{t_{\text{ms}} - t_{\text{prev}}}{t_{\text{next}} - t_{\text{prev}}},\; 0,\; 1\right), \qquad x(t) = x_{\text{prev}} + \text{frac}\cdot(x_{\text{next}} - x_{\text{prev}}), \qquad y(t) = y_{\text{prev}} + \text{frac}\cdot(y_{\text{next}} - y_{\text{prev}})$$
+
+Quando o **Modo Fade (3s)** está ativado, pontos com idade superior a `3000 ms` são descartados e os recentes decaem linearmente até evaporar:
 
 $$\phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right), \qquad v'_k = v_k \cdot \phi_k(t)$$
 
@@ -226,25 +283,26 @@ $$\phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right), \qqu
 
 ## Parte 3 — Matemática dos Gráficos de Fixação (Gaze Plots)
 
-*Arquivos de referência: `heatmapUtils.js`, `GazePlot.jsx`, `AnimatedGazePlotOverlay.jsx` e `AnimatedGazePlotSaccades.jsx`.*
+*Arquivos de referência: `heatmapUtils.js`, `GazePlot.jsx`, `AnimatedGazePlotOverlay.jsx`, `AnimatedGazePlotFixations.jsx` e `AnimatedGazePlotSaccades.jsx`.*
 
 ### 3.1 Algoritmo I-DT (*Identification by Dispersion Threshold*)
 
-> **Analogia da "Caixinha de 50 pixels":** o sistema coloca um quadrado invisível ao redor dos pontos consecutivos. Enquanto novos pontos couberem numa caixa de até **50 × 50 px**, entende-se que o olho continua fixado naquela região. Se a parada durar **pelo menos 80 ms** (com 2+ pontos), eles viram 1 fixação posicionada no **centroide** (média das coordenadas).
+> **Analogia da "Caixinha de 50 pixels":** o algoritmo posiciona um quadrado invisível ao redor de pontos consecutivos (usando *timestamps* reais, ou fallback $i \cdot \frac{1000}{60}\text{ ms}$ se ausentes). Enquanto novos pontos couberem em uma caixa de no máximo **50 × 50 px** (norma $L_\infty$), entende-se que o olho continua fixado ali. Se a parada durar **ao menos 80 ms** com $m \ge 2$ pontos, o bloco inteiro vira **1 fixação** no seu **centroide**:
 
 $$D(a, b) = \max\!\Big(\max_{a \le k \le b} x_k - \min_{a \le k \le b} x_k,\;\; \max_{a \le k \le b} y_k - \min_{a \le k \le b} y_k\Big) \le 50\text{ px}$$
 
-$$\text{Fixação Válida} \iff \big(t_{b-1} - t_a \ge 80\text{ ms}\big) \;\land\; \big(m \ge 2\big), \qquad (\bar{x}, \bar{y}) = \left(\operatorname{round}\!\frac{\sum x_k}{m},\;\; \operatorname{round}\!\frac{\sum y_k}{m}\right)$$
+$$\text{Fixação Válida} \iff \big(t_{b-1} - t_a \ge 80\text{ ms}\big) \;\land\; \big(m \ge 2\big), \qquad (\bar{x}, \bar{y}) = \left(\operatorname{round}\!\frac{\sum_{k=a}^{b-1} x_k}{m},\;\; \operatorname{round}\!\frac{\sum_{k=a}^{b-1} y_k}{m}\right)$$
 
-### 3.2 Raio Proporcional, Crescimento no Vídeo e Setas Borda a Borda
+### 3.2 Raio Proporcional, Compensação de Zoom, Setas e Revisitas
 
-- **Tamanho do círculo proporcional à duração $\Delta t$** (com compensação do zoom $z$ no modo estático):
+- **Raio proporcional à duração $\Delta t$** (com compensação sub-linear $\frac{1}{\sqrt{z}}$ ao zoom $z$ para os círculos nunca ficarem desproporcionais; quando todas as fixações têm a mesma duração, usa a média $\frac{R_{\min} + R_{\max}}{2}$):
   $$R_{\min} = \max\!\left(10,\; \frac{18}{\sqrt{z}}\right), \qquad R_{\max} = \max\!\left(25,\; \frac{45}{\sqrt{z}}\right) \qquad (\text{no vídeo: } 14\text{ a }38\text{ px})$$
   $$R(\Delta t) = R_{\min} + \frac{\Delta t - \Delta t_{\min}}{\Delta t_{\max} - \Delta t_{\min}}\cdot(R_{\max} - R_{\min})$$
-- **Crescimento animado no vídeo:** enquanto a fixação acontece, $R_{\text{atual}}(t) = R(\Delta t) \cdot \min\!\left(1,\; \frac{t_{\text{ms}} - t_{\text{início}}}{\Delta t}\right)$.
-- **Setas borda a borda:** usando o vetor unitário $\mathbf{u} = \frac{B - A}{\|B - A\|}$ (uma flecha de tamanho 1 apenas para indicar a direção), a seta sai exatamente da borda de $A$ e chega na borda de $B$, sem riscar por cima dos números:
+- **Tipografia e traços inversamente proporcionais ao zoom ($1/z$):** `fontSize = max(10, 14/z)`, `strokeWidth = max(1, 2/z)`, `lineWidth = max(0.8, 1.5/z)`, `arrowSize = max(4, 6/z)`.
+- **Crescimento animado no vídeo:** enquanto a fixação ocorre, $R_{\text{atual}}(t) = R(\Delta t) \cdot \min\!\left(1,\; \frac{t_{\text{ms}} - t_{\text{início}}}{\Delta t}\right)$.
+- **Setas borda a borda:** usando o vetor unitário $\mathbf{u} = \frac{B - A}{\|B - A\|}$, a seta sai exatamente da borda de $A$ e chega na borda de $B$, preservando a legibilidade dos números:
   $$(x_1, y_1) = (x_A + u_x R_A,\; y_A + u_y R_A), \qquad (x_2, y_2) = (x_B - u_x R_B,\; y_B - u_y R_B)$$
-- **Revisitas na mesma região (Tooltip):** soma todas as fixações do mesmo participante dentro de um raio de $50\text{ px}$ ($\sqrt{(x_c - x_f)^2 + (y_c - y_f)^2} \le 50$).
+- **Análise de revisitas na região (Tooltip):** soma todas as fixações do mesmo participante dentro de um raio euclidiano de $50\text{ px}$ ($\sqrt{(x_c - x_f)^2 + (y_c - y_f)^2} \le 50$), exibindo tempo total acumulado, número de passagens e os primeiros 6 intervalos `mm:ss.mmm`.
 
 ---
 
@@ -254,49 +312,59 @@ $$\text{Fixação Válida} \iff \big(t_{b-1} - t_a \ge 80\text{ ms}\big) \;\land
 
 ### 4.1 Simplificação de Trajetória — Ramer-Douglas-Peucker (RDP)
 
-> **Analogia do GPS:** uma coleta de 10s gera ~600 pontos. O algoritmo **RDP** — o mesmo usado em mapas de GPS para desenhar estradas com menos pontos — traça uma linha reta do início $A$ ao fim $B$ e mede a **distância perpendicular ($d_\perp$, em ângulo reto de 90°)** de cada ponto intermediário até essa reta. Se algum ponto se afasta mais de **$\varepsilon = 6\text{ px}$**, ele marca uma curva real e é preservado; pontos quase alinhados dentro da faixa de 6 px são simplificados!
+> **Analogia do GPS:** uma coleta de 10 s gera ~600 pontos. O algoritmo **RDP** — o mesmo usado em mapas de GPS para simplificar estradas — liga o primeiro ponto $A$ ao último $B$ e mede a **distância perpendicular ($d_\perp$, em ângulo reto de 90°)** de cada ponto intermediário $P$ até o segmento $\overline{AB}$. Se $A = B$ ($\|\mathbf{v}\| = 0$), usa a distância euclidiana direta $\|P - A\|$.
 
 $$\hat{\mathbf{v}} = \left(\frac{x_B - x_A}{\|\mathbf{v}\|},\; \frac{y_B - y_A}{\|\mathbf{v}\|}\right), \qquad d_{\perp}(P, \overline{AB}) = \left|\,(x_P - x_A)\,\hat{v}_y - (y_P - y_A)\,\hat{v}_x\,\right|$$
 
-- **Se $d_{\max} > 6\text{ px}$:** mantém o ponto mais distante $P_m$ e repete o processo recursivamente nas metades $[A, \dots, P_m]$ e $[P_m, \dots, B]$.
+- **Se $d_{\max} > 6\text{ px}$:** preserva o ponto pivô $P_m$ (curva real do olhar) e aplica o algoritmo recursivamente nas metades $[A, \dots, P_m]$ e $[P_m, \dots, B]$.
 - **Se $d_{\max} \le 6\text{ px}$:** descarta os pontos intermediários e mantém apenas $[A, B]$.
 
-Isso remove cerca de **~70% do excesso de bolhas**, deixando o caminho limpo e fiel às mudanças de direção do olhar.
+Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e fiel às mudanças de direção do olhar.
 
-### 4.2 Zoom Responsivo e Detecção do Mouse (*Hit-Testing*)
+### 4.2 Zoom Responsivo e *Hit-Testing* Geométrico em 2 Passagens
 
-- **Raio compensado ao zoom $z$:** $R_{\text{bolha}} = \max\!\left(8,\; \frac{15}{\sqrt{z}}\right)$ *(no vídeo: $12\text{ px}$, pulsando em $15{,}6\text{ px}$ no ponto mais recente)*.
-- **Conversão do mouse para o canvas** (mesmo com zoom e arraste):
-  $$x_{\text{canvas}} = (c_x - \text{rect.left})\cdot\frac{W_{\text{canvas}}}{\text{rect.width}}, \qquad y_{\text{canvas}} = (c_y - \text{rect.top})\cdot\frac{H_{\text{canvas}}}{\text{rect.height}}$$
-  Um círculo $i$ é destacado se $(x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2 \le R_i^2$ (com margem extra de $6\text{ px}$ de tela para facilitar o apontamento).
+- **Raio compensado ao zoom $z$:** $R_{\text{bolha}} = \max\!\left(8,\; \frac{15}{\sqrt{z}}\right)$ *(no vídeo: $12\text{ px}$, com pulso de $15{,}6\text{ px}$ no ponto mais recente)*.
+- **Conversão do mouse para o canvas** (funciona sob qualquer zoom ou pan via `getBoundingClientRect()`):
+  $$s_x = \frac{W_{\text{canvas}}}{\text{rect.width}}, \qquad x_{\text{canvas}} = (c_x - \text{rect.left})\cdot s_x, \qquad y_{\text{canvas}} = (c_y - \text{rect.top})\cdot\frac{H_{\text{canvas}}}{\text{rect.height}}$$
+- **Detecção em 2 Passagens e Prioridade de Camadas (`hoverStore.js`):**
+  1. As camadas registradas competem por prioridade: **Fixações (`priority: 2`)** têm precedência sobre **Bolhas (`priority: 1`)** quando ambas estão ativas.
+  2. **Passagem 1 (acerto exato):** percorre os círculos na ordem visual de cima para baixo (lembrando que os *primeiros* pontos são desenhados por cima dos últimos!) e retorna o primeiro que satisfaz $(x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2 \le R_i^2$.
+  3. **Passagem 2 (tolerância invariante à tela):** se o cursor passou rente sem entrar em nenhum círculo, busca o mais próximo dentro de uma margem de $\tau = 6 \cdot s_x$ unidades de canvas (sempre **6 pixels reais da tela**, independente do zoom), minimizando $\text{gap}_i = \sqrt{(x_i - x_{\text{canvas}})^2 + (y_i - y_{\text{canvas}})^2} - R_i \le \tau$.
 
 ---
 
-## Resumo das Constantes do Sistema
+## Resumo Completo das Constantes do Sistema
 
 | Parâmetro | Valor | Onde atua |
 |---|---:|---|
-| Pontos de calibração | `13` pontos | Calibração (`eyeTrackingMath.js`) |
+| Pontos de calibração | `13` pontos (`5%` / `95%`) | Calibração (`eyeTrackingMath.js`) |
+| Fases por ponto de calibração | `1000 / 800 / 400 ms` | `FINDING` → `clearFrameBuffer` → `ACCUMULATING` → `READY` |
+| Buffer circular de calibração | `50` frames (`EAR ≥ 0,26`) | `useEyeTracking.js` |
 | Pistas faciais (*features*) | `21` variáveis | Regressão do olhar (`useEyeTracking.js`) |
-| Limiares EAR (`OPEN` / `PRE_BLINK` / `CLOSED`) | `0.26` / `0.22` / `0.16` | Detecção de piscada |
+| Escala de `headYaw` | `× 10` | Equilibra magnitude frente à penalidade Ridge |
+| Limiares EAR (`OPEN` / `PRE_BLINK` / `CLOSED`) | `0,26` / `0,22` / `0,16` | Detecção de piscada com histerese |
+| Velocidade de queda EAR / Histórico | `-0,018` / `10` frames | Travamento antecipado da piscada |
 | Recuperação pós-piscada | `5` frames | Congelamento temporário após reabrir o olho |
-| Regularização Ridge ($\lambda$) | `0.005` | Evita *overfitting* sem penalizar a base |
-| RANSAC | `200` iterações / `4%` | Ignora distrações na calibração |
-| EMA Adaptativa ($\alpha_{\min}, \alpha_{\max}, d_{\text{limiar}}$) | `0.1`, `0.9`, `0.15` | Remove tremor sem atrasar sacadas |
-| Interpolação Heatmap | `30 px` | Preenchimento do rastro térmico |
-| Raio / Blur / Opacidade (Heatmap) | `max(10, 50·s)` / `0.9` / `0.5–0.75` | Renderização `heatmap.js` |
-| Modo Fade / FPS (Vídeo) | `3000 ms` / `60 fps` | Animação temporal Remotion |
-| I-DT (Dispersão / Duração mínima) | `50 px` / `80 ms` | Detecção de fixações (Gaze Plot) |
-| Raio de revisitas na região | `50 px` | Tooltip de região no Gaze Plot |
-| Tolerância RDP ($\varepsilon$) | `6 px` | Simplificação de Bubble Maps |
+| Regularização Ridge ($\lambda$) / Pivô mínimo | `0,005` / `10⁻¹⁰` | Evita *overfitting* e singularidade no Gauss-Jordan |
+| RANSAC | `200` iterações / `4%` | Ignora distrações na calibração (fallback se $N < 21$) |
+| EMA Adaptativa ($\alpha_{\min}, \alpha_{\max}, d_{\text{limiar}}$) | `0,10` / `0,90` / `0,15` | Remove tremor sem atrasar sacadas |
+| Embaralhamento de estímulos | Fisher-Yates ($1/n!$) | Ordem imparcial de amostras e peças (`NTestStepRunner.jsx`) |
+| Interpolação Heatmap | `30 px` | Preenchimento do rastro térmico (`heatmapUtils.js`) |
+| Raio / Blur / Opacidade / Teto (Heatmap) | `max(10, 50·s)` / `0,9` / `0,5–0,75` / `200` | Renderização `heatmap.js` |
+| Modo Fade / FPS (Vídeo) | `3000 ms` / `60 fps` | Animação temporal Remotion + interpolação sub-frame |
+| I-DT (Dispersão / Duração mínima / Pontos) | `50 px` / `80 ms` / `≥ 2` | Detecção de fixações (Gaze Plot) |
+| Raio de revisitas na região | `50 px` | Tooltip de região no Gaze Plot (até 6 intervalos listados) |
+| Tolerância RDP ($\varepsilon$) | `6 px` | Simplificação de Bubble Maps (~70% menos ruído) |
+| Hit-Test (Prioridade / Tolerância) | Gaze `2` > Bolha `1` / `6 px` tela | Detecção precisa de hover sob zoom/pan (`hoverStore.js`) |
 
 ---
 
 ## Referências Externas e Leituras Recomendadas
 
 - **Google MediaPipe — Face Landmarker:** [ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) *(documentação oficial com demonstração da malha de 478 pontos)*
+- **Soukupová & Čech (2016) — Real-Time Eye Blink Detection using Facial Landmarks (EAR):** artigo que popularizou o índice *Eye Aspect Ratio*.
 - **Ramer-Douglas-Peucker (com GIF animado):** [en.wikipedia.org/wiki/Ramer–Douglas–Peucker_algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm)
-- **RANSAC (explicação visual de inliers e outliers):** [en.wikipedia.org/wiki/Random_sample_consensus](https://en.wikipedia.org/wiki/Random_sample_consensus)
+- **RANSAC — Fischler & Bolles (1981):** [en.wikipedia.org/wiki/Random_sample_consensus](https://en.wikipedia.org/wiki/Random_sample_consensus)
 - **Algoritmo I-DT — Salvucci & Goldberg (2000):** [dl.acm.org/doi/10.1145/355017.355028](https://dl.acm.org/doi/10.1145/355017.355028)
 - **heatmap.js (exemplos interativos):** [patrick-wied.at/static/heatmapjs/](https://www.patrick-wied.at/static/heatmapjs/)
 - **Remotion (documentação oficial):** [remotion.dev/docs/](https://www.remotion.dev/docs/)
