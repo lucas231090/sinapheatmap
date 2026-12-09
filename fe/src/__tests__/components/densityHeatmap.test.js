@@ -2,6 +2,7 @@ import {
   assignDwellWeights,
   computeDensityGrid,
   getHeatmapRadius,
+  resolveHeatScale,
 } from "@/components/heatmap/densityHeatmap";
 
 const peakCell = ({ grid, gw, cell }) => {
@@ -61,5 +62,20 @@ describe("getHeatmapRadius", () => {
   it("keeps the previous heatmap.js radius semantics", () => {
     expect(getHeatmapRadius(1)).toBe(50);
     expect(getHeatmapRadius(0.1)).toBe(10);
+  });
+});
+
+describe("resolveHeatScale", () => {
+  it("uses 60% of the peak for short recordings", () => {
+    expect(resolveHeatScale(500, 1)).toBeCloseTo(300);
+  });
+
+  it("caps the scale at 1s of dwell per participant so long videos stay visible", () => {
+    expect(resolveHeatScale(20000, 1)).toBe(1000);
+    expect(resolveHeatScale(20000, 3)).toBe(3000);
+  });
+
+  it("returns 0 without any density", () => {
+    expect(resolveHeatScale(0, 2)).toBe(0);
   });
 });

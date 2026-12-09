@@ -22,11 +22,41 @@ const DEFAULT_GRADIENT = [
   [1.0, [255, 0, 0]],
 ];
 
-// Densidade relativa abaixo da qual a célula fica transparente.
-const VISIBILITY_THRESHOLD = 0.01;
-// Faixa de densidade em que a opacidade sobe suavemente de 0 até minOpacity,
-// evitando bordas duras (serrilhadas) nas manchas.
-const EDGE_FADE = 0.15;
+// Intensidade (após a curva) abaixo da qual a célula fica transparente.
+const VISIBILITY_THRESHOLD = 0.02;
+// Faixa estreita em que a opacidade sobe de 0 até minOpacity, só para evitar
+// bordas serrilhadas. Acima dela, toda área olhada tem pelo menos minOpacity.
+const EDGE_FADE = 0.08;
+
+/**
+ * Fração do pico de densidade que já aparece em vermelho. Com 0,6, toda área
+ * que recebeu pelo menos 60% da atenção máxima fica vermelha, e não só o ponto
+ * mais olhado.
+ */
+export const HEAT_SATURATION = 0.6;
+
+/**
+ * Expoente da curva de intensidade (raiz quadrada). Realça a atenção baixa e
+ * média, que numa escala linear ficaria quase invisível perto do pico.
+ */
+const INTENSITY_GAMMA = 0.5;
+
+/**
+ * Tempo de permanência (ms, por participante) que já basta para o vermelho.
+ * Limita a escala em vídeos e sessões longas: sem isso, o pico final é tão alto
+ * que tudo fica azul, sobretudo no começo do vídeo.
+ */
+export const DWELL_FOR_RED_MS = 1000;
+
+/**
+ * Escala de cor (densidade que vira vermelho): 60% do pico, limitada a
+ * DWELL_FOR_RED_MS por participante.
+ */
+export const resolveHeatScale = (peak, sessionCount = 1) => {
+  const relative = Number(peak) * HEAT_SATURATION;
+  if (!(relative > 0)) return 0;
+  return Math.min(relative, DWELL_FOR_RED_MS * Math.max(1, sessionCount));
+};
 
 const buildPalette = (stops) => {
   const palette = new Uint8ClampedArray(256 * 3);
@@ -165,6 +195,7 @@ export const renderDensityHeatmap = (
     minOpacity = 0.5,
     maxOpacity = 0.75,
     normalizeMax,
+    sessionCount = 1,
   } = {},
 ) => {
   if (!canvas) return null;
@@ -173,7 +204,12 @@ export const renderDensityHeatmap = (
 
   const density = computeDensityGrid(points, { width, height, radius });
   const { grid, gw, gh, max } = density;
-  const peak = Number(normalizeMax) > 0 ? Number(normalizeMax) : max;
+  // normalizeMax fixo (ex.: escala do vídeo inteiro) mantém a cor estável no
+  // tempo: o calor de uma área só cresce. Sem ele, usa o pico atual.
+  const peak =
+    Number(normalizeMax) > 0
+      ? Number(normalizeMax)
+      : resolveHeatScale(max, sessionCount);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   if (peak <= 0) return density;
@@ -181,7 +217,7 @@ export const renderDensityHeatmap = (
   const image = ctx.createImageData(gw, gh);
   const pixels = image.data;
   for (let i = 0; i < grid.length; i += 1) {
-    const n = Math.min(1, grid[i] / peak);
+    const n = Math.pow(Math.min(1, grid[i] / peak), INTENSITY_GAMMA);
     if (n < VISIBILITY_THRESHOLD) continue;
     const idx = Math.round(n * 255) * 3;
     const o = i * 4;

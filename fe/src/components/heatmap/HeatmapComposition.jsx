@@ -11,7 +11,12 @@ import AnimatedGazePlotOverlay from "./AnimatedGazePlotOverlay";
 import { BackgroundMedia } from "./BackgroundMedia";
 import { useHeatmapSessionData } from "./useHeatmapSessionData";
 import { createHoverStore, getSurfaceHandlers } from "./hover/hoverStore";
-import { getHeatmapRadius, renderDensityHeatmap } from "./densityHeatmap";
+import {
+  computeDensityGrid,
+  getHeatmapRadius,
+  renderDensityHeatmap,
+  resolveHeatScale,
+} from "./densityHeatmap";
 
 export const HeatmapComposition = ({
   heatmapData,
@@ -72,6 +77,7 @@ export const HeatmapComposition = ({
   const currentTimeMs = (frame / fps) * 1000;
 
   const {
+    sessionData,
     totalPointsAllSessions,
     expectedDurationMs,
     sessionCurrentCoords,
@@ -88,6 +94,32 @@ export const HeatmapComposition = ({
     expectedDurationMs > 0 && currentTimeMs > expectedDurationMs + 1000;
 
   const heatmapVisibleNow = activeModes.heatmap && !isComplete;
+  const heatmapRadius = getHeatmapRadius(heatmapData.radiusScale);
+
+  // Escala fixa durante todo o vídeo, calculada sobre a densidade final (todas
+  // as amostras). Assim o calor de uma área só cresce com o tempo e nunca
+  // "esfria" porque outra área ficou mais quente. No modo Fade, a escala
+  // acompanha a janela de 3 s (é o próprio objetivo desse modo).
+  const timelineScale = useMemo(() => {
+    if (!activeModes.heatmap || activeModes.fadeModeVisible) return 0;
+    const allPoints = [];
+    sessionData.forEach((group) => {
+      for (const pt of group.heatPoints) allPoints.push(pt);
+    });
+    const { max } = computeDensityGrid(allPoints, {
+      width: canvasWidth,
+      height: canvasHeight,
+      radius: heatmapRadius,
+    });
+    return resolveHeatScale(max, sessionData.length);
+  }, [
+    sessionData,
+    activeModes.heatmap,
+    activeModes.fadeModeVisible,
+    canvasWidth,
+    canvasHeight,
+    heatmapRadius,
+  ]);
 
   // Desenha a densidade de atenção acumulada até o frame atual. useLayoutEffect
   // garante que o canvas esteja pronto antes da captura do frame na exportação.
@@ -103,14 +135,17 @@ export const HeatmapComposition = ({
     renderDensityHeatmap(canvas, points, {
       width: canvasWidth,
       height: canvasHeight,
-      radius: getHeatmapRadius(heatmapData.radiusScale),
+      radius: heatmapRadius,
+      normalizeMax: timelineScale > 0 ? timelineScale : undefined,
+      sessionCount: sessionCurrentCoords.length,
     });
   }, [
     sessionCurrentCoords,
     heatmapVisibleNow,
     canvasWidth,
     canvasHeight,
-    heatmapData.radiusScale,
+    heatmapRadius,
+    timelineScale,
   ]);
 
   // Desenha o indicador do olhar atual sincronizado com o tempo do vídeo

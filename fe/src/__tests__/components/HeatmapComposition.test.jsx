@@ -99,6 +99,53 @@ describe("HeatmapComposition", () => {
     expect(secondCall.every((p) => p.weight > 0 && p.weight <= 100)).toBe(true);
   });
 
+  it("keeps a fixed heat scale over time so earlier areas never cool down", () => {
+    useVideoConfig.mockReturnValue({ durationInFrames: 300, fps: 60 });
+    const heatmapData = {
+      coords: [
+        { x: 40, y: 40, timestamp: 0 },
+        { x: 40, y: 40, timestamp: 50 },
+        { x: 160, y: 60, timestamp: 1000 },
+        { x: 160, y: 60, timestamp: 1050 },
+        { x: 160, y: 60, timestamp: 1100 },
+      ],
+      canvasSize: { width: 200, height: 100 },
+      radiusScale: 1,
+      durationMs: 3000,
+    };
+
+    useCurrentFrame.mockReturnValue(10);
+    const { rerender } = render(
+      <HeatmapComposition heatmapData={heatmapData} img="" type={0} />,
+    );
+    const early = mockRender.mock.calls.at(-1)[1].normalizeMax;
+
+    useCurrentFrame.mockReturnValue(120);
+    rerender(<HeatmapComposition heatmapData={heatmapData} img="" type={0} />);
+    const late = mockRender.mock.calls.at(-1)[1].normalizeMax;
+
+    expect(early).toBeGreaterThan(0);
+    expect(late).toBe(early);
+  });
+
+  it("follows the 3s window scale only in fade mode", () => {
+    useVideoConfig.mockReturnValue({ durationInFrames: 300, fps: 60 });
+    useCurrentFrame.mockReturnValue(30);
+    render(
+      <HeatmapComposition
+        heatmapData={{
+          coords: [{ x: 40, y: 40, timestamp: 0 }],
+          canvasSize: { width: 200, height: 100 },
+          durationMs: 3000,
+        }}
+        img=""
+        type={0}
+        modes={{ heatmap: true, fadeModeVisible: true }}
+      />,
+    );
+    expect(mockRender.mock.calls.at(-1)[1].normalizeMax).toBeUndefined();
+  });
+
   it("uses OffthreadVideo only when exporting", () => {
     useCurrentFrame.mockReturnValue(0);
     useVideoConfig.mockReturnValue({ durationInFrames: 300, fps: 30 });

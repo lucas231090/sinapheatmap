@@ -72,6 +72,11 @@ const HeatmapRenderer = ({
   const width = Math.round(Number(canvasSize?.width) || 0);
   const height = Math.round(Number(canvasSize?.height) || 0);
 
+  const sessionCount =
+    selectedSessionId === "all" && Array.isArray(coordsBySession) && coordsBySession.length > 0
+      ? coordsBySession.length
+      : 1;
+
   const heatPoints = useMemo(
     () =>
       buildStaticHeatPoints(
@@ -90,8 +95,9 @@ const HeatmapRenderer = ({
       width,
       height,
       radius: getHeatmapRadius(radiusScale),
+      sessionCount,
     });
-  }, [heatPoints, width, height, radiusScale]);
+  }, [heatPoints, width, height, radiusScale, sessionCount]);
 
   return (
     <div

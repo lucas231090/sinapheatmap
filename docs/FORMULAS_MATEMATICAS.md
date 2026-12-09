@@ -281,13 +281,16 @@ O mapa é uma **estimativa de densidade por kernel gaussiano** (KDE), calculada 
 1. **Acúmulo:** cada amostra soma seu peso na célula onde caiu: $G[i, j] \mathrel{+}= w_k$. Pontos fora do canvas são ignorados.
 2. **Suavização:** a grade passa por um borrão gaussiano separável (horizontal e depois vertical) com $\sigma = \frac{R}{3c}$ células, de modo que o kernel cai a ~1% no raio $R$:
    $$I(x, y) = \sum_{k} w_k \cdot \exp\!\left(-\frac{(x - x_k)^2 + (y - y_k)^2}{2\,(R/3)^2}\right)$$
-3. **Normalização pelo pico real:** $I_{\text{norm}}(x, y) = \dfrac{I(x, y)}{\max I}$. A região mais olhada no instante é sempre vermelha, e o restante é proporcional a ela.
-4. **Cor e opacidade:** a paleta térmica (**azul → verde → amarelo → vermelho**, paradas em `0,25 / 0,55 / 0,85 / 1,0`) é indexada por $I_{\text{norm}}$. A opacidade vai de `0,50` a `0,75` conforme a densidade, com uma rampa suave nas bordas ($I_{\text{norm}} < 0{,}15$) e transparência abaixo de $1\%$:
-   $$\alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}15}\right) \cdot \big(0{,}50 + 0{,}25 \cdot I_{\text{norm}}\big)$$
+3. **Escala de cor:** a densidade que vira vermelho é $S = \min\big(0{,}6 \cdot \max I,\; 1000\text{ ms} \cdot N_{\text{participantes}}\big)$. Toda área com pelo menos 60% da atenção máxima fica vermelha, e **1 segundo de permanência por participante** já basta para o vermelho, o que mantém visíveis as fixações de vídeos e sessões longas.
+4. **Curva de intensidade:** $I_{\text{norm}} = \big(\min(1,\; I / S)\big)^{0{,}5}$. A raiz quadrada realça a atenção baixa e média, que numa escala linear ficaria quase invisível perto do pico.
+5. **Cor e opacidade:** a paleta térmica (**azul → verde → amarelo → vermelho**, paradas em `0,25 / 0,55 / 0,85 / 1,0`) é indexada por $I_{\text{norm}}$. Toda área olhada tem opacidade entre `0,50` e `0,75`, com uma rampa estreita só para suavizar a borda ($I_{\text{norm}} < 0{,}08$):
+   $$\alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}08}\right) \cdot \big(0{,}50 + 0{,}25 \cdot I_{\text{norm}}\big)$$
 
 > **Por que não `heatmap.js`?** A biblioteca anterior acumulava cada ponto por composição alfa e usava um teto fixo (`max = 200`, peso `50` por ponto): bastavam ~4 pontos sobrepostos para saturar em vermelho, e com milhares de amostras a tela inteira ficava vermelha. Além disso, redesenhar milhares de pontos em resolução cheia a cada quadro tornava a exportação de vídeos longos inviável.
 
 ### 2.3 Modo Vídeo, Interpolação Sub-Frame e Modo Fade (3s)
+
+**Escala fixa no vídeo:** a escala $S$ é calculada uma única vez sobre a densidade final (todas as amostras) e mantida em todos os quadros. Assim o calor de uma área **só cresce** ao longo do vídeo e nunca "esfria" porque outra região ficou mais quente. Apenas no Modo Fade a escala acompanha a janela de 3 s.
 
 No player **Remotion** ($\text{FPS} = 60$; na exportação MP4, $\text{FPS} = 30$), cada frame corresponde ao instante $t_{\text{ms}} = \frac{\text{frame}}{\text{FPS}}\times 1000$. Como uma webcam típica coleta a ~30 fps, o indicador brilhante do olhar calcula uma **interpolação temporal sub-frame** entre a amostra anterior $P_{\text{prev}}$ e a seguinte $P_{\text{next}}$, entregando movimento fluido a 60 fps:
 
@@ -369,7 +372,8 @@ Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e 
 | Embaralhamento de estímulos | Fisher-Yates ($1/n!$) | Ordem imparcial de amostras e peças (`NTestStepRunner.jsx`) |
 | Peso por amostra (Heatmap) | tempo até a próxima, máx. `100 ms` | Densidade proporcional ao tempo de atenção (`densityHeatmap.js`) |
 | Raio / Célula / $\sigma$ (Heatmap) | `max(10, 50·s)` / `R/8` / `R/3` | KDE em grade (`densityHeatmap.js`) |
-| Normalização / Opacidade (Heatmap) | pico real / `0,5–0,75` (rampa até `0,15`) | Cor proporcional à densidade |
+| Escala de cor (Heatmap) | `min(60% do pico, 1000 ms × participantes)`, fixa no vídeo | Vermelho = atenção alta; nada esfria com o tempo |
+| Curva / Opacidade (Heatmap) | raiz quadrada / `0,5–0,75` (rampa até `0,08`) | Realça atenção baixa e média |
 | Tolerância fora da mídia | `3%` | Olhares além disso são descartados (`useHeatmapData.js`) |
 | Modo Fade / FPS (player / exportação) | `3000 ms` / `60 fps` / `30 fps` | Animação temporal Remotion + interpolação sub-frame |
 | I-DT (Dispersão / Duração mínima / Pontos) | `50 px` / `80 ms` / `≥ 2` | Detecção de fixações (Gaze Plot) |
