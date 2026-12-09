@@ -1,5 +1,70 @@
 import { useMemo } from "react";
-import { interpolateCoordinates, simplifyPath } from "@/utils/heatmapUtils";
+import { computeFixations } from "@/utils/heatmapUtils";
+import { assignDwellWeights } from "./densityHeatmap";
+
+const FADE_WINDOW_MS = 3000;
+
+const prepareOrderedCoords = (rawCoords = []) => {
+  if (!Array.isArray(rawCoords) || rawCoords.length === 0) return [];
+  const ordered = rawCoords
+    .map((c, idx) => ({
+      ...c,
+      timestamp: Number.isFinite(Number(c?.timestamp))
+        ? Number(c.timestamp)
+        : idx * (1000 / 60),
+    }))
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  // Mantém pesos já calculados (ex.: payload da exportação); senão, calcula.
+  return ordered.every((c) => Number.isFinite(Number(c.weight)))
+    ? ordered
+    : assignDwellWeights(ordered);
+};
+
+/**
+ * Pontos que alimentam o heatmap.
+ *
+ * - Modo padrão: amostras reais ponderadas pelo tempo de permanência. Não
+ *   interpolamos as sacadas: durante uma sacada o olho não fixa nada
+ *   (supressão sacádica), e preencher o caminho com pontos sintéticos criava
+ *   "rastros" de calor onde o participante não olhou.
+ * - Modo "apenas fixações": centróides das fixações (I-DT), cada um pesando a
+ *   duração da fixação, revelada progressivamente durante a fixação.
+ */
+const buildHeatPoints = (ordered, onlyFixations) => {
+  if (!onlyFixations) return ordered;
+  return computeFixations(ordered).map((f) => ({
+    x: f.x,
+    y: f.y,
+    timestamp: f.startTime,
+    durationMs: Math.max(1, f.durationMs),
+    weight: Math.max(1, f.durationMs),
+  }));
+};
+
+// Primeiro índice com timestamp > t (lista ordenada por timestamp).
+export const upperBoundByTime = (list, t) => {
+  let lo = 0;
+  let hi = list.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((list[mid].timestamp ?? 0) <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
+
+// Primeiro índice com timestamp >= t.
+const lowerBoundByTime = (list, t) => {
+  let lo = 0;
+  let hi = list.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((list[mid].timestamp ?? 0) < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
 
 export function useHeatmapSessionData({
   heatmapData,
@@ -13,84 +78,96 @@ export function useHeatmapSessionData({
     coordsBySession &&
     coordsBySession.length > 1;
 
+  const onlyFixations = Boolean(activeModes.heatmapOnlyBubbles);
+
   const sessionData = useMemo(() => {
     if (isMultiSession) {
       return coordsBySession.map((group) => {
-        let coords = group.coords || [];
-        if (activeModes.heatmapOnlyBubbles) {
-          coords = simplifyPath(coords, 6).map((c) => ({ ...c, value: 200 }));
-        } else {
-          coords = interpolateCoordinates(coords);
-        }
-        return { ...group, interpolated: coords };
+        const ordered = prepareOrderedCoords(group.coords || []);
+        return {
+          ...group,
+          ordered,
+          heatPoints: buildHeatPoints(ordered, onlyFixations),
+        };
       });
     }
 
-    // Única sessão
-    let coords = heatmapData.coords || [];
-    if (activeModes.heatmapOnlyBubbles) {
-      coords = simplifyPath(coords, 6).map((c) => ({ ...c, value: 200 }));
-    } else {
-      coords = interpolateCoordinates(coords);
-    }
-    return [{ sessionId: "single", interpolated: coords, color: null }];
-  }, [
-    heatmapData.coords,
-    coordsBySession,
-    isMultiSession,
-    activeModes.heatmapOnlyBubbles,
-  ]);
+    // Única sessão: preserva metadados (cor / nome) se disponíveis
+    const singleGroup = coordsBySession?.[0];
+    const ordered = prepareOrderedCoords(heatmapData.coords || []);
+    return [
+      {
+        sessionId: singleGroup?.sessionId || "single",
+        participantName: singleGroup?.participantName || "",
+        color: singleGroup?.color || null,
+        ordered,
+        heatPoints: buildHeatPoints(ordered, onlyFixations),
+      },
+    ];
+  }, [heatmapData.coords, coordsBySession, isMultiSession, onlyFixations]);
 
   const totalPointsAllSessions = useMemo(
-    () =>
-      sessionData.reduce((acc, group) => acc + group.interpolated.length, 0),
-    [sessionData]
+    () => sessionData.reduce((acc, group) => acc + group.ordered.length, 0),
+    [sessionData],
   );
 
   const expectedDurationMs = useMemo(() => {
-    return Number(heatmapData.durationMs) > 0
-      ? Number(heatmapData.durationMs)
-      : Number(heatmapData.exposureSeconds) > 0
-      ? Number(heatmapData.exposureSeconds) * 1000
-      : totalPointsAllSessions > 0
-      ? sessionData[0].interpolated[sessionData[0].interpolated.length - 1]
-          ?.timestamp || 0
-      : 0;
-  }, [
-    heatmapData.durationMs,
-    heatmapData.exposureSeconds,
-    totalPointsAllSessions,
-    sessionData,
-  ]);
+    if (Number(heatmapData.durationMs) > 0) return Number(heatmapData.durationMs);
+    if (Number(heatmapData.exposureSeconds) > 0) {
+      return Number(heatmapData.exposureSeconds) * 1000;
+    }
+    return sessionData.reduce(
+      (acc, group) => Math.max(acc, group.ordered.at(-1)?.timestamp || 0),
+      0,
+    );
+  }, [heatmapData.durationMs, heatmapData.exposureSeconds, sessionData]);
 
   const sessionCurrentCoords = useMemo(() => {
     return sessionData.map((group) => {
-      const coords = group.interpolated;
-      const total = coords.length;
-      let latestIdx = coords.findIndex((c) => c.timestamp > currentTimeMs) - 1;
-      if (latestIdx === -2) latestIdx = total - 1;
-      if (latestIdx < 0) latestIdx = 0;
+      const { ordered, heatPoints } = group;
 
-      let current = coords.slice(0, latestIdx + 1);
+      // Mesma condição de tempo (timestamp <= currentTimeMs) das bolhas.
+      const latestIdx = upperBoundByTime(ordered, currentTimeMs) - 1;
+
+      const endIdx = upperBoundByTime(heatPoints, currentTimeMs);
+      const startIdx = activeModes.fadeModeVisible
+        ? lowerBoundByTime(heatPoints, currentTimeMs - FADE_WINDOW_MS)
+        : 0;
+
+      let current = heatPoints.slice(startIdx, endIdx);
+
+      // Fixação em andamento: pesa apenas o tempo já decorrido dela.
+      if (onlyFixations) {
+        current = current.map((c) => ({
+          ...c,
+          weight: Math.max(
+            1,
+            Math.min(c.durationMs, currentTimeMs - c.timestamp),
+          ),
+        }));
+      }
 
       if (activeModes.fadeModeVisible) {
-        const windowStart = currentTimeMs - 3000;
-        current = current.filter((c) => (c.timestamp ?? 0) >= windowStart);
         current = current.map((c) => {
           const age = currentTimeMs - (c.timestamp ?? 0);
-          const factor = Math.max(0, 1 - age / 3000);
-          const baseValue = c.value || 50;
-          return { ...c, value: baseValue * factor };
+          const factor = Math.max(0, 1 - age / FADE_WINDOW_MS);
+          const baseWeight = Number.isFinite(Number(c.weight))
+            ? Number(c.weight)
+            : 1;
+          return { ...c, weight: baseWeight * factor };
         });
       }
+
       return {
         ...group,
+        // Mantido por compatibilidade com o indicador do olhar atual
+        interpolated: ordered,
         currentCoords: current,
         latestIdx,
-        totalPoints: total,
+        totalPoints: ordered.length,
       };
     });
-  }, [sessionData, currentTimeMs, activeModes.fadeModeVisible]);
+  }, [sessionData, currentTimeMs, activeModes.fadeModeVisible, onlyFixations]);
 
   return {
     sessionData,

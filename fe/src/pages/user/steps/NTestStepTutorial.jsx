@@ -12,7 +12,7 @@ export default function NTestStepTutorial({ onNext }) {
 
         {/* Container do Vídeo Tutorial */}
         <div className="w-full aspect-video bg-slate-950 rounded-xl overflow-hidden shadow-2xl mb-8 border border-slate-700">
-          <video src={Tutorial} controls className="w-full h-full object-cover">
+          <video src={Tutorial} controls playsInline className="w-full h-full object-contain">
             <track kind="captions" />
             Seu navegador não suporta o elemento de vídeo.
           </video>

@@ -51,6 +51,7 @@ const createExperimentSchema = z.object({
         .object({
           randomizeSamples: z.boolean().default(false),
           randomizePieces: z.boolean().default(false),
+          randomizePiecesBySample: z.record(z.boolean()).optional().default({}),
           sampleOrder: z.array(z.string()).default([]),
           pieceOrderBySample: z.record(z.array(z.string())).default({}),
         })
@@ -77,6 +78,9 @@ const eyeTrackingSessionSchema = z.object({
           z.object({
             peca_id: z.string().trim().min(1),
             ordem_apresentacao: z.coerce.number().int().positive(),
+            exposure_seconds: z.coerce.number().optional().nullable(),
+            capture_fps: z.coerce.number().optional().nullable(),
+            sample_count: z.coerce.number().optional().nullable(),
             dados_eyetracking: z
               .array(
                 z.object({
@@ -84,10 +88,14 @@ const eyeTrackingSessionSchema = z.object({
                   x: z.coerce.number(),
                   y: z.coerce.number(),
                   frame: z.coerce.number(),
-                  normalized_x: z.coerce.number().optional(),
-                  normalized_y: z.coerce.number().optional(),
-                  screen_width: z.coerce.number().optional(),
-                  screen_height: z.coerce.number().optional(),
+                  normalized_x: z.coerce.number().optional().nullable(),
+                  normalized_y: z.coerce.number().optional().nullable(),
+                  screen_width: z.coerce.number().optional().nullable(),
+                  screen_height: z.coerce.number().optional().nullable(),
+                  media_x: z.coerce.number().optional().nullable(),
+                  media_y: z.coerce.number().optional().nullable(),
+                  media_width: z.coerce.number().optional().nullable(),
+                  media_height: z.coerce.number().optional().nullable(),
                 }),
               )
               .default([]),

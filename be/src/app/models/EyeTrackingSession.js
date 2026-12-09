@@ -34,6 +34,22 @@ const trackingPointSchema = new mongoose.Schema(
       type: Number,
       default: null,
     },
+    media_x: {
+      type: Number,
+      default: null,
+    },
+    media_y: {
+      type: Number,
+      default: null,
+    },
+    media_width: {
+      type: Number,
+      default: null,
+    },
+    media_height: {
+      type: Number,
+      default: null,
+    },
   },
   { _id: false },
 );
@@ -47,6 +63,18 @@ const pieceSessionSchema = new mongoose.Schema(
     ordem_apresentacao: {
       type: Number,
       required: true,
+    },
+    exposure_seconds: {
+      type: Number,
+      default: null,
+    },
+    capture_fps: {
+      type: Number,
+      default: null,
+    },
+    sample_count: {
+      type: Number,
+      default: null,
     },
     dados_eyetracking: {
       type: [trackingPointSchema],

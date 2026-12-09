@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, useReducer } from "react";
 import { useParams } from "react-router-dom";
 import { getPublicExperimentById } from "@/services/eyetrackingService";
 import { useEyeTracking } from "@/hooks/useEyeTracking";
+import { useAuthStore } from "@/store/useAuthStore";
 
 // Importação das Etapas
 import NTestStepWelcome from "./steps/NTestStepWelcome";
@@ -57,9 +58,33 @@ export default function NTestPage() {
     stopCamera,
     addCalibrationPoint,
     finalizeCalibration,
+    resetCalibration,
     getCurrentGaze,
     clearFrameBuffer,
   } = useEyeTracking(videoRef);
+
+  const allowMultipleSessions = Boolean(
+    experiment?.experiment?.basic?.allowMultipleSessions,
+  );
+  // Pesquisador autenticado testando o próprio link não deve ficar bloqueado
+  // pela trava de participação única (gravada no localStorage do navegador).
+  const isResearcher = useAuthStore((state) => state.isAuthenticated);
+  const completedStorageKey = `sinapheatmap_completed_${id}`;
+  const hasAlreadyCompleted =
+    Boolean(experiment) &&
+    !allowMultipleSessions &&
+    !isResearcher &&
+    currentStep === "WELCOME" &&
+    typeof window !== "undefined" &&
+    Boolean(window.localStorage?.getItem(completedStorageKey));
+
+  const handleRestartTest = useCallback(() => {
+    stopCamera();
+    resetCalibration?.();
+    setSessionData([]);
+    setParticipantData({ idade: null, genero: null });
+    setCurrentStep("WELCOME");
+  }, [stopCamera, resetCalibration]);
 
   // Busca os dados do experimento
   useEffect(() => {
@@ -136,7 +161,21 @@ export default function NTestPage() {
 
       <div className="relative flex-1 overflow-hidden">
         {/* Roteador de Etapas */}
-        {currentStep === "WELCOME" && (
+        {currentStep === "WELCOME" && hasAlreadyCompleted && (
+          <div className="flex h-screen w-full items-center justify-center p-8 text-center text-white">
+            <div className="flex w-full max-w-xl flex-col items-center gap-4 rounded-[2rem] border border-white/15 bg-slate-950/45 p-8 shadow-[0_24px_80px_rgba(0,0,0,0.32)] backdrop-blur-md">
+              <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+                Participação já registrada
+              </h1>
+              <p className="text-base text-slate-200">
+                Você já concluiu este experimento anteriormente. Este teste
+                permite apenas uma participação por sessão.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {currentStep === "WELCOME" && !hasAlreadyCompleted && (
           <NTestStepWelcome
             experiment={experiment.experiment}
             onNext={(info) => {
@@ -186,6 +225,8 @@ export default function NTestPage() {
             experimentId={experiment.id}
             sessionData={sessionData}
             participantData={participantData}
+            allowMultipleSessions={allowMultipleSessions || isResearcher}
+            onRestartTest={handleRestartTest}
           />
         )}
       </div>

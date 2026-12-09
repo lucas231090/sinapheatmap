@@ -58,6 +58,71 @@ const playerReducer = (state, action) => {
   }
 };
 
+/**
+ * Ordena itens segundo uma lista explícita de IDs, preservando itens extras no final.
+ */
+const sortByExplicitOrder = (items, orderIds) => {
+  if (!Array.isArray(orderIds) || orderIds.length === 0) {
+    return [...items];
+  }
+  const indexMap = new Map(orderIds.map((id, idx) => [String(id), idx]));
+  return [...items].sort((a, b) => {
+    const idxA = indexMap.has(String(a.id))
+      ? indexMap.get(String(a.id))
+      : Number.MAX_SAFE_INTEGER;
+    const idxB = indexMap.has(String(b.id))
+      ? indexMap.get(String(b.id))
+      : Number.MAX_SAFE_INTEGER;
+    return idxA - idxB;
+  });
+};
+
+/**
+ * Calcula o retângulo real (em coordenadas de viewport) onde o conteúdo da mídia
+ * (imagem ou vídeo) está efetivamente renderizado na tela, descontando bordas
+ * pretas (object-contain) ou considerando o corte (object-cover).
+ */
+const getRenderedMediaRect = (mediaElement, displayMode) => {
+  if (!mediaElement || typeof mediaElement.getBoundingClientRect !== "function") {
+    return null;
+  }
+
+  const elemRect = mediaElement.getBoundingClientRect();
+  if (!elemRect || elemRect.width <= 0 || elemRect.height <= 0) {
+    return null;
+  }
+
+  const naturalWidth = mediaElement.naturalWidth || mediaElement.videoWidth || 0;
+  const naturalHeight =
+    mediaElement.naturalHeight || mediaElement.videoHeight || 0;
+
+  // Mídia ainda carregando: o elemento tem o tamanho da tela (modo preencher)
+  // ou o 300×150 padrão do <video>, e não o da mídia. Sem media_x/media_y, o
+  // heatmap reconstrói a posição a partir das coordenadas de tela.
+  if (naturalWidth <= 0 || naturalHeight <= 0) {
+    return null;
+  }
+
+  const scale =
+    displayMode === "cover"
+      ? Math.max(elemRect.width / naturalWidth, elemRect.height / naturalHeight)
+      : Math.min(elemRect.width / naturalWidth, elemRect.height / naturalHeight);
+
+  const renderedWidth = naturalWidth * scale;
+  const renderedHeight = naturalHeight * scale;
+  const renderedLeft = elemRect.left + (elemRect.width - renderedWidth) / 2;
+  const renderedTop = elemRect.top + (elemRect.height - renderedHeight) / 2;
+
+  return {
+    left: renderedLeft,
+    top: renderedTop,
+    width: renderedWidth,
+    height: renderedHeight,
+    naturalWidth,
+    naturalHeight,
+  };
+};
+
 export default function NTestStepRunner({
   experiment,
   getCurrentGaze,
@@ -65,17 +130,29 @@ export default function NTestStepRunner({
   onFinish,
 }) {
   const [samplesList] = useState(() => {
-    let sList = [...experiment.samples];
-    if (experiment.organization?.randomizeSamples) sList = shuffleArray(sList);
+    const org = experiment.organization || {};
+    let sList = sortByExplicitOrder(experiment.samples || [], org.sampleOrder);
+    if (org.randomizeSamples) sList = shuffleArray(sList);
 
     const result = [];
     for (const sample of sList) {
-      let pList = [];
-      for (const piece of experiment.pieces) {
-        if (piece.sampleId === sample.id) pList.push(piece);
-      }
+      let pList = (experiment.pieces || []).filter(
+        (piece) => piece.sampleId === sample.id,
+      );
       if (pList.length > 0) {
-        if (experiment.organization?.randomizePieces) {
+        const pieceOrder = org.pieceOrderBySample?.[sample.id];
+        pList = sortByExplicitOrder(pList, pieceOrder);
+
+        const shouldRandomizePieces =
+          org.randomizePiecesBySample &&
+          Object.prototype.hasOwnProperty.call(
+            org.randomizePiecesBySample,
+            sample.id,
+          )
+            ? Boolean(org.randomizePiecesBySample[sample.id])
+            : Boolean(org.randomizePieces);
+
+        if (shouldRandomizePieces) {
           pList = shuffleArray(pList);
         }
         result.push({ ...sample, pieces: pList });
@@ -124,34 +201,85 @@ export default function NTestStepRunner({
     if (phase === "EXPOSURE") {
       const startTime = performance.now();
       let frame = 0;
+      let lastVideoTimestamp = 0;
+      let lastFrameSeq = null;
+      // Relógio do vídeo: currentTime só avança a cada frame do vídeo (ex.: 25 fps),
+      // então interpolamos com performance.now() entre as mudanças.
+      let videoClockMs = -1;
+      let videoClockPerf = 0;
+      const activePiece =
+        samplesList[currentSampleIdx]?.pieces?.[currentPieceIdx] || null;
+      const isVideoPiece = activePiece?.previewKind === "video";
+      const displayMode = activePiece?.imageDisplayMode || "original";
 
       const loop = () => {
         if (faceValidRef.current) {
           const gaze = getCurrentGaze();
-          if (gaze) {
-            if (showDebugGaze) {
-              setDebugGaze({
-                x: gaze.x * window.innerWidth,
-                y: gaze.y * window.innerHeight,
-              });
-            }
+          // Uma amostra por frame da webcam, descartando piscadas (olhar congelado).
+          const isNewSample =
+            gaze &&
+            !gaze.blinking &&
+            (gaze.frameSeq === undefined || gaze.frameSeq !== lastFrameSeq);
+          if (gaze && showDebugGaze) {
+            setDebugGaze({
+              x: gaze.x * window.innerWidth,
+              y: gaze.y * window.innerHeight,
+            });
+          }
+          if (isNewSample) {
+            lastFrameSeq = gaze.frameSeq;
+            const screenX = gaze.x * window.innerWidth;
+            const screenY = gaze.y * window.innerHeight;
 
             const now = performance.now();
             let preciseTimestamp = now - startTime;
 
-            // Se for vídeo, sincroniza perfeitamente com o tempo real do vídeo
-            if (mediaRef.current && typeof mediaRef.current.currentTime !== "undefined") {
-              preciseTimestamp = mediaRef.current.currentTime * 1000;
+            // Se for vídeo, sincroniza monotonicamente com o tempo real do vídeo
+            if (isVideoPiece) {
+              const video = mediaRef.current;
+              const videoCurrentMs =
+                video &&
+                typeof video.currentTime === "number" &&
+                Number.isFinite(video.currentTime)
+                  ? video.currentTime * 1000
+                  : null;
+              if (videoCurrentMs !== null && videoCurrentMs !== videoClockMs) {
+                videoClockMs = videoCurrentMs;
+                videoClockPerf = now;
+              }
+              const isPlaying = video && !video.paused && !video.ended;
+              const estimatedMs =
+                videoClockMs < 0
+                  ? lastVideoTimestamp
+                  : videoClockMs +
+                    (isPlaying ? Math.min(100, now - videoClockPerf) : 0);
+              preciseTimestamp = Math.max(lastVideoTimestamp, estimatedMs);
+              lastVideoTimestamp = preciseTimestamp;
             }
+
+            // Calcula a posição exata do olhar relativa ao retângulo visível da mídia
+            const mediaRect = getRenderedMediaRect(
+              mediaRef.current,
+              displayMode,
+            );
+            const mediaPoint = mediaRect
+              ? {
+                  media_x: (screenX - mediaRect.left) / mediaRect.width,
+                  media_y: (screenY - mediaRect.top) / mediaRect.height,
+                  media_width: mediaRect.naturalWidth,
+                  media_height: mediaRect.naturalHeight,
+                }
+              : {};
 
             currentEyeData.current.push({
               timestamp: preciseTimestamp,
-              x: gaze.x * window.innerWidth,
-              y: gaze.y * window.innerHeight,
+              x: screenX,
+              y: screenY,
               normalized_x: gaze.x,
               normalized_y: gaze.y,
               screen_width: window.innerWidth,
               screen_height: window.innerHeight,
+              ...mediaPoint,
               frame: frame++,
             });
           }
@@ -166,7 +294,14 @@ export default function NTestStepRunner({
     return () => {
       if (frameId) cancelAnimationFrame(frameId);
     };
-  }, [phase, getCurrentGaze, showDebugGaze]);
+  }, [
+    phase,
+    getCurrentGaze,
+    showDebugGaze,
+    samplesList,
+    currentSampleIdx,
+    currentPieceIdx,
+  ]);
 
   useEffect(() => {
     const activeSample = samplesList[currentSampleIdx];
@@ -344,9 +479,33 @@ function PausePhase({ onNext }) {
   );
 }
 
-function ExposurePhase({ activePiece, faceValid, mediaUrl, showDebugGaze, displayDebugGaze, mediaRef }) {
+function ExposurePhase({
+  activePiece,
+  faceValid,
+  mediaUrl,
+  showDebugGaze,
+  displayDebugGaze,
+  mediaRef,
+}) {
   const isVideo = activePiece?.previewKind === "video";
   const shouldCover = activePiece?.imageDisplayMode === "cover";
+
+  // Garante reprodução do vídeo com áudio ativado (com fallback apenas se o navegador bloquear autoplay com som)
+  useEffect(() => {
+    if (!isVideo || !mediaUrl || !mediaRef.current) return;
+    const video = mediaRef.current;
+    video.muted = false;
+    video.volume = 1;
+
+    const playPromise = video.play?.();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        video.muted = true;
+        video.play?.().catch(() => {});
+      });
+    }
+  }, [isVideo, mediaUrl, mediaRef]);
+
   return (
     <div className="relative h-screen w-full overflow-hidden bg-slate-950">
       {!faceValid && (
@@ -373,12 +532,11 @@ function ExposurePhase({ activePiece, faceValid, mediaUrl, showDebugGaze, displa
             ref={mediaRef}
             src={mediaUrl}
             autoPlay
-            muted
             playsInline
             aria-label="Vídeo do experimento"
             className={
               shouldCover
-                ? "h-full w-full object-contain"
+                ? "h-full w-full object-cover"
                 : "max-h-full max-w-full object-contain"
             }
           >
@@ -391,7 +549,7 @@ function ExposurePhase({ activePiece, faceValid, mediaUrl, showDebugGaze, displa
             alt="peça"
             className={
               shouldCover
-                ? "h-full w-full object-contain"
+                ? "h-full w-full object-cover"
                 : "max-h-full max-w-full object-contain"
             }
           />
@@ -410,6 +568,4 @@ function ExposurePhase({ activePiece, faceValid, mediaUrl, showDebugGaze, displa
       )}
     </div>
   );
-
-  return null;
 }

@@ -3,6 +3,7 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 
 export function ActionButton({
   children,
@@ -98,9 +99,12 @@ export function RowCard({
   thumbnail,
   selected = false,
   onClick,
+  onEdit,
   onDelete,
   onMoveLeft,
   onMoveRight,
+  moveLeftDisabled = false,
+  moveRightDisabled = false,
   controlsDisabled = false,
   orientation = "horizontal",
   draggableProps,
@@ -171,30 +175,51 @@ export function RowCard({
         </div>
       )}
       <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onMoveLeft?.();
-          }}
-          disabled={controlsDisabled}
-          className="rounded-full bg-white p-2 text-black transition hover:bg-slate-100 disabled:opacity-40 w-10 h-auto leading-none"
-          aria-label={moveLeftLabel}
-        >
-          {leftIcon}
-        </button>
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onMoveRight?.();
-          }}
-          disabled={controlsDisabled}
-          className="rounded-full bg-white p-2 text-black transition hover:bg-slate-100 disabled:opacity-40 w-10 h-auto leading-none"
-          aria-label={moveRightLabel}
-        >
-          {rightIcon}
-        </button>
+        {onEdit ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onEdit();
+            }}
+            disabled={controlsDisabled}
+            className="rounded-full bg-white p-2 text-black transition hover:bg-slate-100 disabled:opacity-40"
+            aria-label={typeof title === "string" && title ? `Editar ${title}` : "Editar item"}
+            title="Editar"
+          >
+            <EditOutlinedIcon fontSize="small" />
+          </button>
+        ) : null}
+        {onMoveLeft ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onMoveLeft?.();
+            }}
+            disabled={controlsDisabled || moveLeftDisabled}
+            className="rounded-full bg-white p-2 text-black transition hover:bg-slate-100 disabled:opacity-40 w-10 h-auto leading-none"
+            aria-label={moveLeftLabel}
+            title={moveLeftLabel}
+          >
+            {leftIcon}
+          </button>
+        ) : null}
+        {onMoveRight ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              onMoveRight?.();
+            }}
+            disabled={controlsDisabled || moveRightDisabled}
+            className="rounded-full bg-white p-2 text-black transition hover:bg-slate-100 disabled:opacity-40 w-10 h-auto leading-none"
+            aria-label={moveRightLabel}
+            title={moveRightLabel}
+          >
+            {rightIcon}
+          </button>
+        ) : null}
         {onDelete ? (
           <button
             type="button"
@@ -204,7 +229,8 @@ export function RowCard({
             }}
             disabled={controlsDisabled}
             className="rounded-full bg-white p-2 text-black transition hover:bg-red-50 disabled:opacity-40"
-            aria-label="Remover item"
+            aria-label={typeof title === "string" && title ? `Remover ${title}` : "Remover item"}
+            title="Remover"
           >
             <DeleteOutlineIcon fontSize="small" />
           </button>

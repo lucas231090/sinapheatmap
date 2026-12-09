@@ -161,6 +161,73 @@ export const calculateContainLayout = (
 };
 
 /**
+ * Retângulo em que a mídia aparece numa tela de `screenWidth × screenHeight`,
+ * reproduzindo o layout da exposição (NTestStepRunner):
+ *
+ * - "cover" (preencher a tela): escala até cobrir a tela inteira, cortando o
+ *   excesso (object-cover). O retângulo pode passar das bordas da tela.
+ * - "original" (padrão): tamanho natural em px CSS, centralizado, reduzido só
+ *   quando não cabe (max-width/max-height 100% + object-contain).
+ */
+export const calculatePresentationLayout = (
+  screenWidth,
+  screenHeight,
+  mediaWidth,
+  mediaHeight,
+  displayMode = "original",
+) => {
+  const sw = Number(screenWidth) || 0;
+  const sh = Number(screenHeight) || 0;
+  const mw = Number(mediaWidth) || 0;
+  const mh = Number(mediaHeight) || 0;
+
+  if (sw <= 0 || sh <= 0 || mw <= 0 || mh <= 0) {
+    return { width: sw, height: sh, left: 0, top: 0 };
+  }
+
+  const scale =
+    displayMode === "cover"
+      ? Math.max(sw / mw, sh / mh)
+      : Math.min(1, sw / mw, sh / mh);
+  const width = mw * scale;
+  const height = mh * scale;
+
+  return {
+    width,
+    height,
+    left: (sw - width) / 2,
+    top: (sh - height) / 2,
+  };
+};
+
+/**
+ * Estilo absoluto (em % do quadro) para posicionar a mídia no retângulo
+ * `layout`, dado em frações do quadro. Sem layout conhecido, cai no
+ * comportamento por CSS equivalente ao modo de exibição.
+ */
+export const getPresentedMediaStyle = (layout, displayMode = "original") => {
+  if (layout && layout.width > 0 && layout.height > 0) {
+    return {
+      position: "absolute",
+      left: `${layout.left * 100}%`,
+      top: `${layout.top * 100}%`,
+      width: `${layout.width * 100}%`,
+      height: `${layout.height * 100}%`,
+      maxWidth: "none",
+      maxHeight: "none",
+      objectFit: "fill",
+    };
+  }
+  return {
+    position: "absolute",
+    inset: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: displayMode === "cover" ? "cover" : "contain",
+  };
+};
+
+/**
  * High-contrast color palette for distinguishing sessions / participants.
  * Each entry is [fill, stroke] where fill is semi-transparent and stroke is opaque.
  */
@@ -326,62 +393,152 @@ export const simplifyPath = (coords, epsilon = 20) => {
   return simplifyRDP(coords, epsilon);
 };
 
-export const downloadHeatMapImage = ({
+const drawSvgElementToCanvas = (ctx, svgElement, width, height, opacity = 0.75) =>
+  new Promise((resolve) => {
+    if (!svgElement) {
+      resolve();
+      return;
+    }
+
+    try {
+      const cloned = svgElement.cloneNode(true);
+      cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      cloned.setAttribute("width", String(width));
+      cloned.setAttribute("height", String(height));
+      if (!cloned.getAttribute("viewBox")) {
+        cloned.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      }
+
+      const serialized = new XMLSerializer().serializeToString(cloned);
+      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+      const img = new Image();
+      img.onload = () => {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.drawImage(img, 0, 0, width, height);
+        ctx.restore();
+        resolve();
+      };
+      img.onerror = () => resolve();
+      img.src = dataUrl;
+    } catch (err) {
+      console.error("Erro ao rasterizar camada SVG:", err);
+      resolve();
+    }
+  });
+
+export const downloadHeatMapImage = async ({
   heatmapCanvasRef,
   canvasRef,
+  bubbleSvgRef,
+  gazePlotSvgRef,
   imgRef,
   canvasSize,
-  heatmapVisible,
-  canvasVisible,
+  mediaLayout = null,
+  imageDisplayMode = "original",
+  heatmapVisible = true,
+  canvasVisible = false,
+  gazePlotVisible = false,
   fileName,
 }) => {
-  if (!heatmapCanvasRef?.current || !imgRef?.current || !canvasSize?.width) {
-    console.error("Referências necessárias não encontradas para download");
+  if (!canvasSize?.width || !canvasSize?.height) {
+    console.error("Dimensões inválidas para download");
     return;
   }
 
   try {
-    const overlayCanvases = document.querySelectorAll(".heatmap-canvas");
-    const mediaElement = imgRef.current;
-    const mediaWidth =
-      mediaElement?.naturalWidth ||
-      mediaElement?.videoWidth ||
-      canvasSize.width;
-    const mediaHeight =
-      mediaElement?.naturalHeight ||
-      mediaElement?.videoHeight ||
-      canvasSize.height;
-    const containLayout = calculateContainLayout(
-      canvasSize.width,
-      canvasSize.height,
-      mediaWidth,
-      mediaHeight,
-    );
-
     const finalCanvas = document.createElement("canvas");
     const finalContext = finalCanvas.getContext("2d");
 
     finalCanvas.width = canvasSize.width;
     finalCanvas.height = canvasSize.height;
 
-    if (imgRef.current && heatmapVisible) {
+    // Fundo escuro idêntico ao visualizador
+    finalContext.fillStyle = "#020617";
+    finalContext.fillRect(0, 0, canvasSize.width, canvasSize.height);
+
+    // 1. Sempre desenha a imagem de fundo (mesmo quando heatmap está oculto)
+    if (imgRef?.current) {
+      const mediaElement = imgRef.current;
+      const mediaWidth =
+        mediaElement?.naturalWidth ||
+        mediaElement?.videoWidth ||
+        canvasSize.width;
+      const mediaHeight =
+        mediaElement?.naturalHeight ||
+        mediaElement?.videoHeight ||
+        canvasSize.height;
+      // Mesmo posicionamento do visualizador (e da tela do participante).
+      const layout =
+        mediaLayout && mediaLayout.width > 0 && mediaLayout.height > 0
+          ? {
+              left: mediaLayout.left * canvasSize.width,
+              top: mediaLayout.top * canvasSize.height,
+              width: mediaLayout.width * canvasSize.width,
+              height: mediaLayout.height * canvasSize.height,
+            }
+          : imageDisplayMode === "cover"
+            ? calculatePresentationLayout(
+                canvasSize.width,
+                canvasSize.height,
+                mediaWidth,
+                mediaHeight,
+                "cover",
+              )
+            : calculateContainLayout(
+                canvasSize.width,
+                canvasSize.height,
+                mediaWidth,
+                mediaHeight,
+              );
+
       finalContext.drawImage(
-        imgRef.current,
-        containLayout.left,
-        containLayout.top,
-        containLayout.width,
-        containLayout.height,
+        mediaElement,
+        layout.left,
+        layout.top,
+        layout.width,
+        layout.height,
       );
     }
 
+    // 2. Camada de Heatmap
     if (heatmapVisible) {
+      const overlayCanvases = heatmapCanvasRef?.current
+        ? heatmapCanvasRef.current.querySelectorAll(".heatmap-canvas")
+        : document.querySelectorAll(".heatmap-canvas");
       overlayCanvases.forEach((canvas) => {
-        finalContext.drawImage(canvas, 0, 0);
+        if (canvas.width > 0 && canvas.height > 0) {
+          finalContext.drawImage(canvas, 0, 0, canvasSize.width, canvasSize.height);
+        }
       });
     }
 
-    if (canvasRef?.current && canvasVisible) {
-      finalContext.drawImage(canvasRef.current, 0, 0);
+    // 3. Camada de Bubble Points (SVG ou Canvas)
+    const bubbleLayer = bubbleSvgRef?.current || canvasRef?.current;
+    if (canvasVisible && bubbleLayer) {
+      if (bubbleLayer.tagName?.toLowerCase() === "svg") {
+        await drawSvgElementToCanvas(
+          finalContext,
+          bubbleLayer,
+          canvasSize.width,
+          canvasSize.height,
+          0.75,
+        );
+      } else {
+        finalContext.drawImage(bubbleLayer, 0, 0, canvasSize.width, canvasSize.height);
+      }
+    }
+
+    // 4. Camada de Gaze Plot / Fixações (SVG)
+    const gazeLayer = gazePlotSvgRef?.current;
+    if (gazePlotVisible && gazeLayer) {
+      await drawSvgElementToCanvas(
+        finalContext,
+        gazeLayer,
+        canvasSize.width,
+        canvasSize.height,
+        0.75,
+      );
     }
 
     const dataURL = finalCanvas.toDataURL("image/png");

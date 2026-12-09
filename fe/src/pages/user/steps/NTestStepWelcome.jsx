@@ -54,11 +54,12 @@ export default function NTestStepWelcome({ experiment, onNext }) {
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
             {experiment?.basic?.name || "Experimento"}
           </h1>
-          {experiment?.basic?.description && (
-            <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              {experiment.basic.description}
-            </p>
-          )}
+          {experiment?.basic?.showDescriptionOnTest !== false &&
+            experiment?.basic?.description && (
+              <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+                {experiment.basic.description}
+              </p>
+            )}
         </div>
 
         {/* Formulário de Identificação Prévia (se exigido pelo teste) */}

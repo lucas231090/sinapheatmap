@@ -4,6 +4,7 @@ const AnimatedGazePlotFixations = ({
   getFixationRadius,
   latestPerSession,
   fontSize,
+  highlightedSet = null,
 }) => {
   return (
     <>
@@ -11,9 +12,19 @@ const AnimatedGazePlotFixations = ({
         const fullR = getFixationRadius(fix.durationMs);
         const r = fullR * fix.growthFactor;
         const isLatest = latestPerSession.has(fix.globalIndex);
+        const baseOpacity = fix.isComplete ? 0.85 : 1;
+        const hoverOpacity =
+          highlightedSet === null
+            ? baseOpacity
+            : highlightedSet.has(fix.globalIndex)
+              ? 1
+              : 0.12;
 
         return (
-          <g key={`vfix-${fix.globalIndex}`} opacity={(fix.isComplete ? 0.85 : 1) * (fix.opacityFactor ?? 1)}>
+          <g
+            key={`vfix-${fix.globalIndex}`}
+            opacity={hoverOpacity * (fix.opacityFactor ?? 1)}
+          >
             {(isLatest || !fix.isComplete) && (
               <circle
                 cx={fix.x}
