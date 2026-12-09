@@ -233,19 +233,25 @@ $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \a
    Quando o pesquisador ativa a randomização na Etapa 3, o sistema embaralha a lista de trás para frente sorteando um índice $j \in \{0, \dots, i\}$ e trocando `a[i]` com `a[j]`. Diferente de truques ingênuos como `sort(() => Math.random() - 0.5)`, o Fisher-Yates garante matematicamente que cada uma das $n!$ permutações possíveis tenha exatamente a mesma probabilidade $\frac{1}{n!}$, eliminando viés de ordem ou fadiga.
 
 2. **Normalização Multirresolução em 3 Níveis de Prioridade (`useHeatmapData.js`):**
-   Para exibir corretamente coletas feitas em monitores diferentes (notebook HD, desktop Full HD ou importações CSV legadas), cada ponto é projetado na resolução de referência $W_{\text{ref}} \times H_{\text{ref}}$ (padrão `1280×720`) seguindo estritamente esta prioridade:
-   - **Prioridade 1 (coleta nativa atual):** usa `media_x, media_y`, a posição do olhar **relativa ao retângulo onde a mídia apareceu** na tela do participante (descontando as faixas pretas do modo *contain* ou o corte do modo *cover*). O ponto é reprojetado no retângulo *contain* da mídia no canvas de referência: $x = \text{left} + \text{media}_x \cdot W'$.
-   - **Prioridade 2 (sessões sem `media_x`):** reconstrói o retângulo da mídia a partir de `screen_width/height`, das dimensões naturais da mídia e do modo de exibição (*original*, *contain* ou *cover*) e aplica a mesma reprojeção.
+   O heatmap reproduz **a tela em que a peça foi exibida**. A tela de referência é o tamanho de viewport mais comum entre os participantes que viram a peça (`screen_width × screen_height`); o canvas base tem $W_{\text{ref}} = 1280$ e a mesma proporção dessa tela, $H_{\text{ref}} = \operatorname{round}(1280 \cdot H_{\text{tela}} / W_{\text{tela}})$. Sessões sem tamanho de tela usam `basic.screenWidth/Height` do experimento ou `1280×720`.
+
+   Na tela de referência, a mídia ocupa o mesmo retângulo que ocupou no teste (`calculatePresentationLayout`, mesma regra do `NTestStepRunner`):
+   - **Tamanho original** (padrão): tamanho natural em px CSS, centralizado, reduzido só se não couber: $s = \min\!\left(1,\; \frac{W_{\text{tela}}}{W_m},\; \frac{H_{\text{tela}}}{H_m}\right)$.
+   - **Preencher a tela** (*cover*): $s = \max\!\left(\frac{W_{\text{tela}}}{W_m},\; \frac{H_{\text{tela}}}{H_m}\right)$, com o excesso cortado nas bordas.
+
+   O retângulo resultante (left, top, $W'$, $H'$) é usado tanto para desenhar a mídia no visualizador, no PNG e no vídeo exportado quanto para posicionar os pontos, seguindo esta prioridade:
+   - **Prioridade 1 (coleta nativa atual):** usa `media_x, media_y`, a posição do olhar **relativa ao retângulo onde a mídia apareceu** na tela do participante: $x = \text{left} + \text{media}_x \cdot W'$.
+   - **Prioridade 2 (sessões sem `media_x`):** reconstrói o retângulo da mídia a partir de `screen_width/height`, das dimensões naturais da mídia e do modo de exibição, e aplica a mesma reprojeção.
    - **Prioridade 3 (só coordenadas de tela):** usa `normalized_x, normalized_y` $\in [0, 1]$ $\implies x = \text{norm}_x \cdot W_{\text{ref}}$.
    - **Prioridades 4 e 5 (CSV legado):** se $x, y \in [0, 1]$, multiplica por $W_{\text{ref}}, H_{\text{ref}}$; se estiver em pixels, aplica regra de três $x = \frac{x_{\text{orig}}}{W_{\text{orig}}} \cdot W_{\text{ref}}$.
 
-   **Olhares fora da mídia são descartados**, e não "grudados" na borda: um ponto com $\text{media}_x$ ou $\text{media}_y$ fora de $[-0{,}03;\; 1{,}03]$ não entra no heatmap (até 3% além da borda ainda é atribuído à borda). Também são descartadas as predições com $\text{norm}_x$ ou $\text{norm}_y$ exatamente em `0` ou `1`, que são estimativas fora da tela limitadas pelo `clamp`.
+   **Olhares fora da mídia, mas dentro da tela, são mantidos** no fundo escuro, onde de fato caíram (modo tamanho original). Pontos fora da tela exibida (por exemplo, na parte cortada no modo preencher) são descartados, e não "grudados" na borda. Também são descartadas as predições com $\text{norm}_x$ ou $\text{norm}_y$ exatamente em `0` ou `1`, que são estimativas fora da tela limitadas pelo `clamp`.
 
    Em seguida, ajusta-se à janela do pesquisador pela escala responsiva:
    $$s = \operatorname{clamp}\!\left(\min\!\left(\frac{W_{\text{janela}}}{W_{\text{ref}}},\; \frac{H_{\text{janela}}}{H_{\text{ref}}},\; 1\right),\; 0{,}1,\; 2\right)$$
 
 3. **Projeção Proporcional sem Distorção — *Letterbox* (`calculateContainLayout`):**
-   Ao exportar PNG ou exibir mídias com proporção diferente do canvas, o enquadramento *contain* centraliza a imagem sem esticar nem cortar:
+   Quando não se conhecem as dimensões da mídia nem a tela do participante (importações legadas), o PNG usa o enquadramento *contain*, que centraliza a imagem sem esticar nem cortar:
    $$s_c = \min\!\left(\frac{W_{\text{canvas}}}{W_{\text{mídia}}},\; \frac{H_{\text{canvas}}}{H_{\text{mídia}}}\right), \qquad W' = W_{\text{mídia}} \cdot s_c, \qquad H' = H_{\text{mídia}} \cdot s_c, \qquad \text{left} = \frac{W_{\text{canvas}} - W'}{2}, \qquad \text{top} = \frac{H_{\text{canvas}} - H'}{2}$$
 
 4. **Sincronização Temporal e FPS Estimado Robusto:**
@@ -267,7 +273,7 @@ $$w_k = \min\!\big(t_{k+1} - t_k,\; 100\big), \qquad w_{\text{última}} = \min\!
 
 - Participantes coletados a taxas diferentes (ex.: 30 Hz e 60 Hz) pesam o mesmo pelo mesmo tempo olhando.
 - O teto de `100 ms` impede que lacunas (piscadas descartadas, rosto fora do quadro) inflem o último ponto antes delas.
-- O peso é calculado **antes** de descartar os olhares fora da mídia, para que o tempo de um ponto descartado não seja transferido ao anterior.
+- O peso é calculado **antes** de descartar os olhares fora da tela exibida, para que o tempo de um ponto descartado não seja transferido ao anterior.
 
 **Sacadas não são interpoladas.** Durante uma sacada o olho não fixa nada (supressão sacádica); preencher o caminho com pontos sintéticos criava "rastros" de calor onde o participante não olhou.
 
@@ -374,7 +380,7 @@ Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e 
 | Raio / Célula / $\sigma$ (Heatmap) | `max(10, 50·s)` / `R/8` / `R/3` | KDE em grade (`densityHeatmap.js`) |
 | Escala de cor (Heatmap) | `min(50% do pico, 600 ms × participantes)`, fixa no vídeo | Vermelho = atenção alta; nada esfria com o tempo |
 | Curva / Opacidade (Heatmap) | raiz quadrada / `0,5–0,75` (rampa até `0,08`) | Realça atenção baixa e média |
-| Tolerância fora da mídia | `3%` | Olhares além disso são descartados (`useHeatmapData.js`) |
+| Largura do canvas base | `1280 px` | Altura segue a proporção da tela dos participantes (`useHeatmapData.js`) |
 | Modo Fade / FPS (player / exportação) | `3000 ms` / `60 fps` / `30 fps` | Animação temporal Remotion + interpolação sub-frame |
 | I-DT (Dispersão / Duração mínima / Pontos) | `50 px` / `80 ms` / `≥ 2` | Detecção de fixações (Gaze Plot) |
 | Raio de revisitas na região | `50 px` | Tooltip de região no Gaze Plot (até 6 intervalos listados) |

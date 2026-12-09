@@ -3,7 +3,10 @@ import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import HeatmapRenderer from "./HeatmapRenderer";
 import BubbleCanvas from "./BubbleCanvas";
 import GazePlot from "./GazePlot";
-import { downloadHeatMapImage } from "@/utils/heatmapUtils";
+import {
+  downloadHeatMapImage,
+  getPresentedMediaStyle,
+} from "@/utils/heatmapUtils";
 import DownloadIcon from "@mui/icons-material/Download";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
@@ -23,8 +26,10 @@ const NHeatmapStatic = ({
   radiusScale,
   mediaUrl,
   selectedSessionId,
-  // imageDisplayMode não é usado aqui: no heatmap a mídia é sempre exibida
-  // inteira (contain), e as coordenadas já são relativas à mídia.
+  // Onde a mídia apareceu na tela do participante (frações do quadro) e o modo
+  // de exibição do teste, para reproduzir a mesma apresentação.
+  mediaLayout,
+  imageDisplayMode,
 }) => {
   const transformComponentRef = useRef(null);
   const fitContainerRef = useRef(null);
@@ -89,6 +94,8 @@ const NHeatmapStatic = ({
       gazePlotSvgRef: gazePlotImgRef,
       imgRef,
       canvasSize,
+      mediaLayout,
+      imageDisplayMode,
       heatmapVisible,
       canvasVisible,
       gazePlotVisible,
@@ -267,12 +274,16 @@ const NHeatmapStatic = ({
                     >
                       {/* Base Image Layer */}
                       {mediaUrl ? (
-                        <div className="absolute inset-0 flex items-center justify-center bg-slate-950">
+                        <div className="absolute inset-0 overflow-hidden bg-slate-950">
                           <img
                             ref={imgRef}
                             src={mediaUrl}
                             crossOrigin="anonymous"
-                            className="block h-full w-full object-contain object-center visible"
+                            className="block"
+                            style={getPresentedMediaStyle(
+                              mediaLayout,
+                              imageDisplayMode,
+                            )}
                             alt="Heatmap background"
                           />
                         </div>

@@ -1,24 +1,32 @@
 import { Img, OffthreadVideo, Video } from "remotion";
 import { memo } from "react";
+import { getPresentedMediaStyle } from "@/utils/heatmapUtils";
 
+const FRAME_STYLE = {
+  position: "absolute",
+  inset: 0,
+  overflow: "hidden",
+  backgroundColor: "#020617",
+};
+
+/**
+ * Mídia de fundo da composição, no mesmo lugar e tamanho em que apareceu na
+ * tela do participante (`mediaLayout`, em frações do quadro).
+ */
 export const BackgroundMedia = memo(function BackgroundMedia({
   img,
   type,
   durationInFrames,
+  mediaLayout,
+  imageDisplayMode,
   isExport = false,
 }) {
-  if (img && type === 1) {
+  if (!img) return null;
+  const mediaStyle = getPresentedMediaStyle(mediaLayout, imageDisplayMode);
+
+  if (type === 1) {
     return (
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          backgroundColor: "#020617",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
+      <div style={FRAME_STYLE}>
         {isExport ? (
           // Na renderização, OffthreadVideo extrai o frame exato via FFmpeg em vez
           // de fazer seek num <video> do Chromium a cada frame (lento e instável).
@@ -26,7 +34,7 @@ export const BackgroundMedia = memo(function BackgroundMedia({
             src={img}
             startFrom={0}
             endAt={durationInFrames}
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            style={mediaStyle}
           />
         ) : (
           <Video
@@ -34,41 +42,21 @@ export const BackgroundMedia = memo(function BackgroundMedia({
             startFrom={0}
             endAt={durationInFrames}
             crossOrigin="anonymous"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            style={mediaStyle}
           />
         )}
       </div>
     );
   }
-  if (img) {
-    return (
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          backgroundColor: "#020617",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {isExport ? (
-          // Img segura a captura do frame até a imagem carregar (delayRender).
-          <Img
-            src={img}
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            alt="bg"
-          />
-        ) : (
-          <img
-            src={img}
-            crossOrigin="anonymous"
-            style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            alt="bg"
-          />
-        )}
-      </div>
-    );
-  }
-  return null;
+
+  return (
+    <div style={FRAME_STYLE}>
+      {isExport ? (
+        // Img segura a captura do frame até a imagem carregar (delayRender).
+        <Img src={img} style={mediaStyle} alt="bg" />
+      ) : (
+        <img src={img} crossOrigin="anonymous" style={mediaStyle} alt="bg" />
+      )}
+    </div>
+  );
 });

@@ -215,6 +215,7 @@ export const HeatmapComposition = ({
           img={img}
           type={type}
           durationInFrames={durationInFrames}
+          mediaLayout={heatmapData.mediaLayout}
           imageDisplayMode={imageDisplayMode}
           isExport={isExport}
         />

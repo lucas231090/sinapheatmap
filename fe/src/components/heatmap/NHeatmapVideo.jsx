@@ -219,6 +219,7 @@ export default function NHeatmapVideo({
   coords,
   coordsBySession,
   canvasSize,
+  mediaLayout,
   radiusScale,
   mediaUrl,
   exposureSeconds,
@@ -334,10 +335,11 @@ export default function NHeatmapVideo({
     coords: normalizedCoords,
     radiusScale: radiusScale || 1,
     canvasSize: { width, height },
+    mediaLayout: mediaLayout || null,
     exposureSeconds: parsedExposureSeconds,
     durationMs: effectiveDurationMs,
     captureFps: estimatedCaptureFps,
-  }), [normalizedCoords, radiusScale, width, height, parsedExposureSeconds, effectiveDurationMs, estimatedCaptureFps]);
+  }), [normalizedCoords, radiusScale, width, height, mediaLayout, parsedExposureSeconds, effectiveDurationMs, estimatedCaptureFps]);
 
   const resolvedMediaUrl = mediaUrl || "";
 
@@ -371,6 +373,7 @@ export default function NHeatmapVideo({
         coords: (group.coords || []).map(toExportPoint),
       })),
       canvasSize: { width, height },
+      mediaLayout: mediaLayout || null,
       radiusScale,
       mediaUrl,
       exposureSeconds: parsedExposureSeconds,
@@ -489,6 +492,7 @@ export default function NHeatmapVideo({
     normalizedCoordsBySession,
     width,
     height,
+    mediaLayout,
     radiusScale,
     mediaUrl,
     parsedExposureSeconds,

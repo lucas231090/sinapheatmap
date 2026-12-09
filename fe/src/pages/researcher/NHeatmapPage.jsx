@@ -31,6 +31,7 @@ function NHeatmapPage() {
     coordsBySession,
     radiusScale,
     canvasSize,
+    mediaLayout,
     captureFps,
     timelineDurationMs,
   } = useHeatmapData(id);
@@ -226,6 +227,7 @@ function NHeatmapPage() {
             coords={coords}
             coordsBySession={coordsBySession}
             canvasSize={canvasSize}
+            mediaLayout={mediaLayout}
             radiusScale={radiusScale}
             mediaUrl={mediaUrl}
             exposureSeconds={activePiece.exposureSeconds}
@@ -241,6 +243,7 @@ function NHeatmapPage() {
             coords={coords}
             coordsBySession={coordsBySession}
             canvasSize={canvasSize}
+            mediaLayout={mediaLayout}
             radiusScale={radiusScale}
             mediaUrl={mediaUrl}
             selectedSessionId={selectedSessionId}

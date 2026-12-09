@@ -111,11 +111,24 @@ const getRemotionBundle = async () => {
   return bundledPromise;
 };
 
+// Posição da mídia na tela do participante, em frações do quadro.
+const sanitizeMediaLayout = (layout) => {
+  if (!layout || typeof layout !== "object") return null;
+  const values = ["left", "top", "width", "height"].map((key) =>
+    Number(layout[key]),
+  );
+  if (!values.every(Number.isFinite)) return null;
+  const [left, top, width, height] = values;
+  if (width <= 0 || height <= 0) return null;
+  return { left, top, width, height };
+};
+
 const buildExportSpec = (body) => {
   const {
     coords,
     coordsBySession,
     canvasSize,
+    mediaLayout,
     radiusScale,
     mediaUrl,
     exposureSeconds,
@@ -160,6 +173,7 @@ const buildExportSpec = (body) => {
     coords: slimCoords(coords),
     radiusScale: radiusScale || 1,
     canvasSize: { width, height },
+    mediaLayout: sanitizeMediaLayout(mediaLayout),
     exposureSeconds: parsedExposureSeconds,
     durationMs: effectiveDurationMs,
     captureFps: captureFps || 30,

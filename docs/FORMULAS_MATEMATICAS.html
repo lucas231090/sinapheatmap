@@ -1023,17 +1023,18 @@
           </div>
           <div class="tech-card">
             <span class="tech-tag">Qualquer Monitor</span>
-            <h4>Remapeamento em 3 Níveis</h4>
+            <h4>Mesma Tela do Teste</h4>
             <p>
-              Projeta coordenadas para a resolução de referência (\(W_{\text{ref}} \times H_{\text{ref}}\), padrão <code>1280×720</code>)
-              usando: (1) <code>normalized_x/y</code>, (2) <code>x,y ∈ [0,1]</code> ou (3) regra de três com <code>screen_width/height</code>.
+              O canvas tem 1280 px de largura e a proporção da tela mais comum entre os participantes. A mídia ocupa o mesmo
+              retângulo do teste: tamanho original centralizado, \(s = \min(1,\, W_t/W_m,\, H_t/H_m)\), ou preenchendo a tela,
+              \(s = \max(W_t/W_m,\, H_t/H_m)\). Os pontos usam <code>media_x/y</code> nesse retângulo.
             </p>
           </div>
           <div class="tech-card">
             <span class="tech-tag">Sem Cortes nem Esticar</span>
             <h4>Projeção Letterbox (Contain)</h4>
             <p>
-              Ao renderizar ou baixar PNG, calcula \(s_c = \min(W_c/W_m,\, H_c/H_m)\) e centraliza com
+              Sem dimensões da mídia nem tela do participante (importações legadas), calcula \(s_c = \min(W_c/W_m,\, H_c/H_m)\) e centraliza com
               \(\text{left} = (W_c - W_m s_c)/2\), preservando a proporção exata do estímulo.
             </p>
           </div>
@@ -1056,8 +1057,8 @@
           O heatmap representa <strong>tempo de atenção</strong>, e não quantidade de amostras. Cada amostra recebe como peso o
           intervalo até a seguinte, limitado a \(100\text{ ms}\): participantes coletados a 30 Hz e a 60 Hz pesam o mesmo, e lacunas
           (piscadas, rosto fora do quadro) não inflam o último ponto. <strong>Sacadas não são interpoladas</strong>: durante o salto o olho
-          não fixa nada, e preencher o caminho criava rastros de calor onde ninguém olhou. Olhares fora da mídia (além de 3% da borda)
-          são descartados, em vez de grudados na borda.
+          não fixa nada, e preencher o caminho criava rastros de calor onde ninguém olhou. Olhares fora da mídia, mas dentro da tela,
+          aparecem no fundo escuro; olhares fora da tela exibida são descartados, em vez de grudados na borda.
         </p>
         <p>
           As amostras são somadas numa grade (células de \(R/8\)) e suavizadas por um kernel gaussiano com \(\sigma = R/3\).
@@ -1295,7 +1296,7 @@
               <tr><td>Raio / Célula / σ</td><td><code>max(10, 50·s) / R/8 / R/3</code></td><td><code>densityHeatmap.js</code></td><td>KDE em grade com kernel gaussiano</td></tr>
               <tr><td>Escala de cor</td><td><code>min(50% do pico, 600 ms × N)</code></td><td><code>densityHeatmap.js</code></td><td>Fixa no vídeo: nada esfria com o tempo</td></tr>
               <tr><td>Curva / Opacidade</td><td><code>raiz quadrada / 0.5–0.75</code></td><td><code>densityHeatmap.js</code></td><td>Realça atenção baixa e média</td></tr>
-              <tr><td>Tolerância fora da mídia</td><td><code>3%</code></td><td><code>useHeatmapData.js</code></td><td>Olhares além disso são descartados</td></tr>
+              <tr><td>Largura do canvas base</td><td><code>1280 px</code></td><td><code>useHeatmapData.js</code></td><td>Altura segue a proporção da tela dos participantes</td></tr>
               <tr><td>Fade / Vídeo Remotion</td><td><code>3000 ms / 60 fps (MP4: 30 fps)</code></td><td><code>useHeatmapSessionData.js</code></td><td>Evaporação linear em 3s + cursor sub-frame</td></tr>
               <tr><td>I-DT (Fixações)</td><td><code>50 px / 80 ms / ≥ 2 pts</code></td><td><code>heatmapUtils.js</code></td><td>Agrupa amostras estáveis em fixações numeradas</td></tr>
               <tr><td>Raio de Região</td><td><code>50 px</code> (até 6 interv.)</td><td><code>GazePlot.jsx</code></td><td>Soma revisitas na mesma área no tooltip</td></tr>

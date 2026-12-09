@@ -10,23 +10,24 @@ import {
   scaleCoordinates,
   calculateResponsiveScale,
   calculateCanvasSize,
-  calculateContainLayout,
+  calculatePresentationLayout,
   SESSION_COLORS,
   formatSessionParticipantLabel,
 } from "@/utils/heatmapUtils";
 import { assignDwellWeights } from "@/components/heatmap/densityHeatmap";
 
-// Tolerância (fração da mídia) para olhares logo além da borda, que ainda são
-// atribuídos à borda. Além disso, o olhar estava fora da mídia e é descartado.
-const OFF_MEDIA_TOLERANCE = 0.03;
+// Largura do quadro do heatmap antes da escala responsiva. A altura segue a
+// proporção da tela dos participantes; manter a largura fixa preserva o raio do
+// kernel e o tamanho do vídeo exportado.
+const REFERENCE_CANVAS_WIDTH = 1280;
 
-const isWithinMedia = (mx, my) =>
-  mx >= -OFF_MEDIA_TOLERANCE &&
-  mx <= 1 + OFF_MEDIA_TOLERANCE &&
-  my >= -OFF_MEDIA_TOLERANCE &&
-  my <= 1 + OFF_MEDIA_TOLERANCE;
-
-const clamp01 = (value) => Math.max(0, Math.min(1, value));
+const isInsideCanvas = (x, y, width, height) =>
+  Number.isFinite(x) &&
+  Number.isFinite(y) &&
+  x >= 0 &&
+  y >= 0 &&
+  x <= width &&
+  y <= height;
 
 // O modelo de olhar limita a predição a [0, 1] da tela: valores exatamente na
 // borda são estimativas fora da tela "grudadas" no limite, não olhares reais.
@@ -84,10 +85,64 @@ const medianNumber = (values, fallback = 0) => {
     : filtered[middle];
 };
 
-const clampCoord = (value, min, max) => Math.max(min, Math.min(max, value));
-
 const getSessionId = (session) =>
   String(session?.sessao_id || session?.sessionId || session?._id || session?.id || "");
+
+/**
+ * Tela de referência para o heatmap: o tamanho de viewport mais comum entre os
+ * participantes que viram a peça, e as dimensões naturais da mídia registradas
+ * na coleta. Assim o heatmap reproduz a tela em que a peça foi exibida.
+ */
+const resolvePieceCaptureContext = (sessions, sampleId, pieceId) => {
+  const screenVotes = new Map();
+  let media = null;
+
+  (sessions || []).forEach((session) => {
+    (session?.amostras || [])
+      .filter((amostra) => !sampleId || matchesSelectedId(amostra, sampleId))
+      .forEach((amostra) => {
+        const pieceData = (amostra.pecas || []).find((candidate) =>
+          matchesSelectedId(candidate, pieceId),
+        );
+        const samples = pieceData?.dados_eyetracking;
+        if (!Array.isArray(samples)) return;
+
+        const withScreen = samples.find(
+          (coord) =>
+            Number(coord?.screen_width) > 0 && Number(coord?.screen_height) > 0,
+        );
+        if (withScreen) {
+          const key = `${Number(withScreen.screen_width)}x${Number(withScreen.screen_height)}`;
+          screenVotes.set(key, (screenVotes.get(key) || 0) + 1);
+        }
+
+        if (!media) {
+          const withMedia = samples.find(
+            (coord) =>
+              Number(coord?.media_width) > 0 && Number(coord?.media_height) > 0,
+          );
+          if (withMedia) {
+            media = {
+              width: Number(withMedia.media_width),
+              height: Number(withMedia.media_height),
+            };
+          }
+        }
+      });
+  });
+
+  let screen = null;
+  let bestVotes = 0;
+  screenVotes.forEach((votes, key) => {
+    if (votes > bestVotes) {
+      const [width, height] = key.split("x").map(Number);
+      screen = { width, height };
+      bestVotes = votes;
+    }
+  });
+
+  return { screen, media };
+};
 
 const resolvePieceMediaUrl = (piece, experiment) => {
   const raw =
@@ -98,47 +153,6 @@ const resolvePieceMediaUrl = (piece, experiment) => {
     experiment?.mediaPath ||
     "";
   return raw ? getPublicMediaUrl(raw) : "";
-};
-
-/**
- * Calcula o retângulo em que a mídia apareceu na tela do participante no modo legado
- * (quando ainda não salvávamos media_x / media_y diretamente).
- */
-const getLegacySourceMediaRect = (
-  screenWidth,
-  screenHeight,
-  mediaWidth,
-  mediaHeight,
-  imageDisplayMode,
-) => {
-  if (imageDisplayMode === "cover") {
-    // object-cover: a mídia cobre a tela inteira e é cortada nas bordas
-    const coverScale = Math.max(
-      screenWidth / mediaWidth,
-      screenHeight / mediaHeight,
-    );
-    const width = mediaWidth * coverScale;
-    const height = mediaHeight * coverScale;
-    return {
-      width,
-      height,
-      left: (screenWidth - width) / 2,
-      top: (screenHeight - height) / 2,
-    };
-  }
-  const scale = Math.min(
-    1,
-    screenWidth / mediaWidth,
-    screenHeight / mediaHeight,
-  );
-  const width = mediaWidth * scale;
-  const height = mediaHeight * scale;
-  return {
-    width,
-    height,
-    left: (screenWidth - width) / 2,
-    top: (screenHeight - height) / 2,
-  };
 };
 
 export const useHeatmapData = (experimentId) => {
@@ -371,6 +385,18 @@ export const useHeatmapData = (experimentId) => {
       };
     }
 
+    const originalWidth =
+      experiment.experiment?.basic?.screenWidth ||
+      experiment.basic?.screenWidth ||
+      1280;
+    const originalHeight =
+      experiment.experiment?.basic?.screenHeight ||
+      experiment.basic?.screenHeight ||
+      720;
+    let baseWidth = originalWidth;
+    let baseHeight = originalHeight;
+    let mediaLayout = null;
+
     let combinedCoords = [];
     const perSessionCoords = [];
     const captureFpsCandidates = [];
@@ -424,19 +450,56 @@ export const useHeatmapData = (experimentId) => {
               (session) => getSessionId(session) === String(selectedSessionId),
             );
 
-      const originalWidth =
-        experiment.experiment?.basic?.screenWidth ||
-        experiment.basic?.screenWidth ||
-        1280;
-      const originalHeight =
-        experiment.experiment?.basic?.screenHeight ||
-        experiment.basic?.screenHeight ||
-        720;
-
       const probedDims =
         mediaDimensions && mediaDimensions.url === activeMediaUrlForProbe
           ? mediaDimensions
           : null;
+
+      // O quadro do heatmap representa a tela do participante, com a mídia no
+      // mesmo lugar e tamanho em que apareceu no teste (tamanho original
+      // centralizado ou preenchendo a tela).
+      const capture = resolvePieceCaptureContext(
+        sessions,
+        activeSampleId,
+        activePieceId,
+      );
+      const referenceScreen = capture.screen || {
+        width: Number(originalWidth) || 1280,
+        height: Number(originalHeight) || 720,
+      };
+      const baseScale = REFERENCE_CANVAS_WIDTH / referenceScreen.width;
+      baseWidth = REFERENCE_CANVAS_WIDTH;
+      baseHeight = Math.max(1, Math.round(referenceScreen.height * baseScale));
+
+      const mediaSize = capture.media || probedDims;
+      const displayMode = piece.imageDisplayMode || "original";
+      const screenRect =
+        mediaSize?.width > 0 && mediaSize?.height > 0
+          ? calculatePresentationLayout(
+              referenceScreen.width,
+              referenceScreen.height,
+              mediaSize.width,
+              mediaSize.height,
+              displayMode,
+            )
+          : null;
+      // Retângulo da mídia em px do quadro base; sem dimensões, a tela inteira.
+      const targetRect = screenRect
+        ? {
+            left: screenRect.left * baseScale,
+            top: screenRect.top * baseScale,
+            width: screenRect.width * baseScale,
+            height: screenRect.height * baseScale,
+          }
+        : { left: 0, top: 0, width: baseWidth, height: baseHeight };
+      mediaLayout = screenRect
+        ? {
+            left: screenRect.left / referenceScreen.width,
+            top: screenRect.top / referenceScreen.height,
+            width: screenRect.width / referenceScreen.width,
+            height: screenRect.height / referenceScreen.height,
+          }
+        : null;
 
       sessionsToUse.forEach((session) => {
         let timelineOffset = 0;
@@ -470,11 +533,13 @@ export const useHeatmapData = (experimentId) => {
             if (isScreenEdgeClamped(coord)) return null;
             const timestamp = Number(coord.timestamp);
 
-            const natW = Number(coord.media_width) || probedDims?.width || 0;
-            const natH = Number(coord.media_height) || probedDims?.height || 0;
+            const natW = Number(coord.media_width) || mediaSize?.width || 0;
+            const natH = Number(coord.media_height) || mediaSize?.height || 0;
 
-            let finalX = coord.x;
-            let finalY = coord.y;
+            let mediaX = null;
+            let mediaY = null;
+            let finalX = Number(coord.x);
+            let finalY = Number(coord.y);
 
             if (
               typeof coord.media_x === "number" &&
@@ -482,31 +547,16 @@ export const useHeatmapData = (experimentId) => {
               typeof coord.media_y === "number" &&
               Number.isFinite(coord.media_y)
             ) {
-              // Alinhamento exato com o retângulo da mídia renderizada no heatmap
-              const targetRect =
-                natW > 0 && natH > 0
-                  ? calculateContainLayout(
-                      originalWidth,
-                      originalHeight,
-                      natW,
-                      natH,
-                    )
-                  : {
-                      left: 0,
-                      top: 0,
-                      width: originalWidth,
-                      height: originalHeight,
-                    };
-              if (!isWithinMedia(coord.media_x, coord.media_y)) return null;
-              finalX = targetRect.left + clamp01(coord.media_x) * targetRect.width;
-              finalY = targetRect.top + clamp01(coord.media_y) * targetRect.height;
+              mediaX = coord.media_x;
+              mediaY = coord.media_y;
             } else if (
               natW > 0 &&
               natH > 0 &&
               Number(coord.screen_width) > 0 &&
               Number(coord.screen_height) > 0
             ) {
-              // Reconstrução geométrica para sessões legadas sem media_x/media_y
+              // Sessões legadas sem media_x/media_y: reconstrói a posição na
+              // mídia a partir do layout da tela do participante.
               const sw = Number(coord.screen_width);
               const sh = Number(coord.screen_height);
               const px =
@@ -517,52 +567,49 @@ export const useHeatmapData = (experimentId) => {
                 typeof coord.normalized_y === "number"
                   ? coord.normalized_y * sh
                   : Number(coord.y);
-
-              const srcRect = getLegacySourceMediaRect(
+              const srcRect = calculatePresentationLayout(
                 sw,
                 sh,
                 natW,
                 natH,
-                piece.imageDisplayMode,
+                displayMode,
               );
-              const targetRect = calculateContainLayout(
-                originalWidth,
-                originalHeight,
-                natW,
-                natH,
-              );
-
               if (srcRect.width > 0 && srcRect.height > 0) {
-                const mediaX = (px - srcRect.left) / srcRect.width;
-                const mediaY = (py - srcRect.top) / srcRect.height;
-                if (!isWithinMedia(mediaX, mediaY)) return null;
-                finalX = targetRect.left + clamp01(mediaX) * targetRect.width;
-                finalY = targetRect.top + clamp01(mediaY) * targetRect.height;
+                mediaX = (px - srcRect.left) / srcRect.width;
+                mediaY = (py - srcRect.top) / srcRect.height;
               }
+            }
+
+            if (mediaX !== null && mediaY !== null) {
+              // Mesmo deslocamento relativo à mídia; olhares fora dela (no fundo
+              // da tela, no modo tamanho original) continuam onde estavam.
+              finalX = targetRect.left + mediaX * targetRect.width;
+              finalY = targetRect.top + mediaY * targetRect.height;
             } else if (
               typeof coord.normalized_x === "number" &&
               typeof coord.normalized_y === "number"
             ) {
-              finalX = coord.normalized_x * originalWidth;
-              finalY = coord.normalized_y * originalHeight;
+              finalX = coord.normalized_x * baseWidth;
+              finalY = coord.normalized_y * baseHeight;
             } else if (
               coord.x <= 1 &&
               coord.y <= 1 &&
               coord.x >= 0 &&
               coord.y >= 0
             ) {
-              finalX = coord.x * originalWidth;
-              finalY = coord.y * originalHeight;
+              finalX = coord.x * baseWidth;
+              finalY = coord.y * baseHeight;
             } else if (coord.screen_width && coord.screen_height) {
-              finalX = (coord.x / coord.screen_width) * originalWidth;
-              finalY = (coord.y / coord.screen_height) * originalHeight;
+              finalX = (coord.x / coord.screen_width) * baseWidth;
+              finalY = (coord.y / coord.screen_height) * baseHeight;
             }
 
-            const scaledPoint = {
-              ...coord,
-              x: clampCoord(finalX, 0, originalWidth),
-              y: clampCoord(finalY, 0, originalHeight),
-            };
+            // Fora da tela exibida (ex.: parte cortada no modo preencher).
+            if (!isInsideCanvas(finalX, finalY, baseWidth, baseHeight)) {
+              return null;
+            }
+
+            const scaledPoint = { ...coord, x: finalX, y: finalY };
 
             return {
               ...scaledPoint,
@@ -573,8 +620,8 @@ export const useHeatmapData = (experimentId) => {
           });
 
           // Ordena por tempo e pondera cada amostra pelo tempo de permanência,
-          // calculado antes de descartar os olhares fora da mídia (assim um
-          // ponto fora não transfere seu tempo para o ponto anterior).
+          // calculado antes de descartar os olhares fora da tela exibida (assim
+          // um ponto fora não transfere seu tempo para o ponto anterior).
           const weighted = assignDwellWeights(
             mapped
               .map((point, index) =>
@@ -636,25 +683,8 @@ export const useHeatmapData = (experimentId) => {
       estimateCaptureFps(validCoords) ||
       60;
 
-    const originalWidth =
-      experiment.experiment?.basic?.screenWidth ||
-      experiment.basic?.screenWidth ||
-      1280;
-    const originalHeight =
-      experiment.experiment?.basic?.screenHeight ||
-      experiment.basic?.screenHeight ||
-      720;
-
-    const scale = calculateResponsiveScale(
-      originalWidth,
-      originalHeight,
-      windowSize,
-    );
-    const newCanvasSize = calculateCanvasSize(
-      originalWidth,
-      originalHeight,
-      scale,
-    );
+    const scale = calculateResponsiveScale(baseWidth, baseHeight, windowSize);
+    const newCanvasSize = calculateCanvasSize(baseWidth, baseHeight, scale);
     const scaledCoords = scaleCoordinates(validCoords, scale);
 
     // Scale per-session coords too
@@ -672,6 +702,7 @@ export const useHeatmapData = (experimentId) => {
       coordsBySession: scaledCoordsPerSession,
       radiusScale: scale,
       canvasSize: newCanvasSize,
+      mediaLayout,
       captureFps: estimatedCaptureFps,
       timelineDurationMs:
         maxTimelineDurationMs || validCoords[validCoords.length - 1]?.timestamp || 0,
@@ -693,6 +724,7 @@ export const useHeatmapData = (experimentId) => {
     coordsBySession,
     radiusScale,
     canvasSize,
+    mediaLayout,
     captureFps,
     timelineDurationMs,
   } = derivedHeatmapData;
@@ -713,6 +745,7 @@ export const useHeatmapData = (experimentId) => {
     coordsBySession,
     radiusScale,
     canvasSize,
+    mediaLayout,
     captureFps,
     timelineDurationMs,
     windowSize,
