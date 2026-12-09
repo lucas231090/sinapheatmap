@@ -66,13 +66,13 @@ describe("getHeatmapRadius", () => {
 });
 
 describe("resolveHeatScale", () => {
-  it("uses 60% of the peak for short recordings", () => {
-    expect(resolveHeatScale(500, 1)).toBeCloseTo(300);
+  it("uses 50% of the peak for short recordings", () => {
+    expect(resolveHeatScale(500, 1)).toBeCloseTo(250);
   });
 
-  it("caps the scale at 1s of dwell per participant so long videos stay visible", () => {
-    expect(resolveHeatScale(20000, 1)).toBe(1000);
-    expect(resolveHeatScale(20000, 3)).toBe(3000);
+  it("caps the scale at 600ms of dwell per participant so long videos stay visible", () => {
+    expect(resolveHeatScale(20000, 1)).toBe(600);
+    expect(resolveHeatScale(20000, 3)).toBe(1800);
   });
 
   it("returns 0 without any density", () => {

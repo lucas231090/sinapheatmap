@@ -29,11 +29,11 @@ const VISIBILITY_THRESHOLD = 0.02;
 const EDGE_FADE = 0.08;
 
 /**
- * Fração do pico de densidade que já aparece em vermelho. Com 0,6, toda área
- * que recebeu pelo menos 60% da atenção máxima fica vermelha, e não só o ponto
+ * Fração do pico de densidade que já aparece em vermelho. Com 0,5, toda área
+ * que recebeu pelo menos metade da atenção máxima fica vermelha, e não só o ponto
  * mais olhado.
  */
-export const HEAT_SATURATION = 0.6;
+export const HEAT_SATURATION = 0.5;
 
 /**
  * Expoente da curva de intensidade (raiz quadrada). Realça a atenção baixa e
@@ -46,10 +46,10 @@ const INTENSITY_GAMMA = 0.5;
  * Limita a escala em vídeos e sessões longas: sem isso, o pico final é tão alto
  * que tudo fica azul, sobretudo no começo do vídeo.
  */
-export const DWELL_FOR_RED_MS = 1000;
+export const DWELL_FOR_RED_MS = 600;
 
 /**
- * Escala de cor (densidade que vira vermelho): 60% do pico, limitada a
+ * Escala de cor (densidade que vira vermelho): 50% do pico, limitada a
  * DWELL_FOR_RED_MS por participante.
  */
 export const resolveHeatScale = (peak, sessionCount = 1) => {

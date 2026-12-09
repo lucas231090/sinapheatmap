@@ -1061,14 +1061,14 @@
         </p>
         <p>
           As amostras são somadas numa grade (células de \(R/8\)) e suavizadas por um kernel gaussiano com \(\sigma = R/3\).
-          Vira vermelho toda área com pelo menos <strong>60% do pico</strong> ou com <strong>1 s de permanência por participante</strong>,
+          Vira vermelho toda área com pelo menos <strong>50% do pico</strong> ou com <strong>0,6 s de permanência por participante</strong>,
           e uma curva de raiz quadrada realça a atenção baixa e média. No vídeo, essa escala é fixa do início ao fim: o calor de uma
           área só cresce e nunca esfria (exceto no Modo Fade). No modo <strong>"Apenas nas fixações"</strong>, entram os centróides das fixações
           I-DT, cada um pesando a duração da fixação.
         </p>
         <div class="formula-box">
           $$w_k = \min\!\big(t_{k+1} - t_k,\; 100\text{ ms}\big), \qquad I(x, y) = \sum_{k} w_k \cdot \exp\!\left(-\frac{(x - x_k)^2 + (y - y_k)^2}{2\,(R/3)^2}\right), \qquad R = \max(10,\; 50 \cdot s)$$
-          $$S = \min\big(0{,}6\max I,\; 1000\text{ ms}\cdot N\big), \qquad I_{\text{norm}} = \Big(\min\big(1,\; \tfrac{I}{S}\big)\Big)^{0{,}5}, \qquad \alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}08}\right)\cdot\big(0{,}50 + 0{,}25\, I_{\text{norm}}\big)$$
+          $$S = \min\big(0{,}5\max I,\; 600\text{ ms}\cdot N\big), \qquad I_{\text{norm}} = \Big(\min\big(1,\; \tfrac{I}{S}\big)\Big)^{0{,}5}, \qquad \alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}08}\right)\cdot\big(0{,}50 + 0{,}25\, I_{\text{norm}}\big)$$
         </div>
         <p style="font-size:0.9rem;color:var(--muted)">
           <strong>Por que não <code>heatmap.js</code>?</strong> A biblioteca anterior acumulava cada ponto por composição alfa com teto fixo
@@ -1293,7 +1293,7 @@
               <tr><td>Randomização de ordem</td><td><code>Fisher-Yates</code></td><td><code>eyeTrackingMath.js</code></td><td>Permutação imparcial (\(1/n!\)) de amostras/peças</td></tr>
               <tr><td>Peso por amostra</td><td><code>Δt até a próxima, máx. 100 ms</code></td><td><code>densityHeatmap.js</code></td><td>Densidade proporcional ao tempo de atenção</td></tr>
               <tr><td>Raio / Célula / σ</td><td><code>max(10, 50·s) / R/8 / R/3</code></td><td><code>densityHeatmap.js</code></td><td>KDE em grade com kernel gaussiano</td></tr>
-              <tr><td>Escala de cor</td><td><code>min(60% do pico, 1000 ms × N)</code></td><td><code>densityHeatmap.js</code></td><td>Fixa no vídeo: nada esfria com o tempo</td></tr>
+              <tr><td>Escala de cor</td><td><code>min(50% do pico, 600 ms × N)</code></td><td><code>densityHeatmap.js</code></td><td>Fixa no vídeo: nada esfria com o tempo</td></tr>
               <tr><td>Curva / Opacidade</td><td><code>raiz quadrada / 0.5–0.75</code></td><td><code>densityHeatmap.js</code></td><td>Realça atenção baixa e média</td></tr>
               <tr><td>Tolerância fora da mídia</td><td><code>3%</code></td><td><code>useHeatmapData.js</code></td><td>Olhares além disso são descartados</td></tr>
               <tr><td>Fade / Vídeo Remotion</td><td><code>3000 ms / 60 fps (MP4: 30 fps)</code></td><td><code>useHeatmapSessionData.js</code></td><td>Evaporação linear em 3s + cursor sub-frame</td></tr>
@@ -1798,7 +1798,7 @@
       for (let i = 0; i < grid.length; i++) {
         if (grid[i] <= 0.01) continue;
         const norm = hmTrailMode
-          ? Math.sqrt(Math.min(1, grid[i] / ((maxVal || 1) * 0.6)))
+          ? Math.sqrt(Math.min(1, grid[i] / ((maxVal || 1) * 0.5)))
           : 1 - Math.pow(0.75, grid[i]);
         if (norm <= 0.01) continue;
         heatPixels++;
