@@ -21,6 +21,8 @@ const formatTime = (timestamp) => {
 const LAYER_ID = "bubbles";
 
 const BubbleCanvas = ({
+  canvasRef,
+  svgRef,
   canvasSize,
   coords,
   coordsBySession,
@@ -181,14 +183,30 @@ const BubbleCanvas = ({
     [hoverStore],
   );
 
+  const mergedSvgRef = useCallback(
+    (element) => {
+      const targetRef = svgRef || canvasRef;
+      if (targetRef) {
+        if (typeof targetRef === "function") {
+          targetRef(element);
+        } else {
+          targetRef.current = element;
+        }
+      }
+      if (isStandalone && interactive && element) {
+        surfaceRef(element);
+      }
+    },
+    [svgRef, canvasRef, isStandalone, interactive, surfaceRef],
+  );
+
   const standaloneSurfaceProps =
-    isStandalone && interactive
-      ? { ref: surfaceRef, ...surfaceHandlers }
-      : {};
+    isStandalone && interactive ? surfaceHandlers : {};
 
   return (
     <div style={{ position: "relative" }}>
       <svg
+        ref={mergedSvgRef}
         {...standaloneSurfaceProps}
         data-testid="bubble-canvas-svg"
         width={canvasSize.width}

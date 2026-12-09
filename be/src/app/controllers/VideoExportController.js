@@ -1,136 +1,462 @@
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const { bundle } = require("@remotion/bundler");
-const { renderMedia, selectComposition } = require("@remotion/renderer");
+const {
+  renderMedia,
+  selectComposition,
+  makeCancelSignal,
+} = require("@remotion/renderer");
 const webpackOverride = require("../../remotion/webpackOverride");
+const { uploadsVideosDir } = require("../configs/uploadsPaths");
 
-// Singleton do bundler para não recompilar a cada requisição (cache = true por padrão)
+// Singleton do bundler para não recompilar a cada requisição (resetado em caso de falha)
 let bundledPromise = null;
 
+// Registro em memória de jobs assíncronos de exportação (evita timeouts de Nginx/Cloudflare)
+const exportJobs = new Map();
+const JOB_TTL_MS = 15 * 60 * 1000;
+
+// FPS do vídeo exportado. 30 fps basta: o olhar é amostrado pela webcam a ~30 Hz.
+const EXPORT_FPS = (() => {
+  const value = Number.parseInt(process.env.VIDEO_EXPORT_FPS, 10);
+  return Number.isFinite(value) && value >= 10 && value <= 60 ? value : 30;
+})();
+
+// Renderizações usam todos os núcleos disponíveis; rodar duas ao mesmo tempo só
+// deixa ambas mais lentas. A fila garante uma renderização por vez.
+let renderQueue = Promise.resolve();
+const enqueueRender = (task) => {
+  const run = renderQueue.then(task, task);
+  renderQueue = run.catch(() => {});
+  return run;
+};
+
+/**
+ * Mantém apenas os campos usados pela composição. Reduz o payload (e as
+ * inputProps serializadas para cada aba do Chromium) a uma fração do original.
+ */
+const slimCoords = (coords) =>
+  (Array.isArray(coords) ? coords : []).reduce((acc, c) => {
+    const x = Number(c?.x);
+    const y = Number(c?.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return acc;
+    const point = { x, y };
+    const timestamp = Number(c.timestamp);
+    if (Number.isFinite(timestamp)) point.timestamp = timestamp;
+    const weight = Number(c.weight);
+    if (Number.isFinite(weight)) point.weight = weight;
+    acc.push(point);
+    return acc;
+  }, []);
+
+const slimSessions = (coordsBySession) =>
+  (Array.isArray(coordsBySession) ? coordsBySession : []).map((group) => ({
+    sessionId: group?.sessionId,
+    participantName: group?.participantName,
+    color: group?.color,
+    coords: slimCoords(group?.coords),
+  }));
+
+const toEvenDimension = (value, fallback) => {
+  const parsed = Number.parseInt(value, 10);
+  const safe = Number.isFinite(parsed) && parsed >= 2 ? parsed : fallback;
+  return Math.max(2, Math.floor(safe / 2) * 2);
+};
+
+/**
+ * Usa um Chromium do sistema apenas se configurado explicitamente. Por padrão o
+ * Remotion usa o próprio chrome-headless-shell, ~5x mais rápido por frame que o
+ * Chromium completo (pacote "chromium" do Debian / Google Chrome).
+ */
+const resolveBrowserExecutable = () => {
+  const candidate = process.env.REMOTION_CHROMIUM_EXECUTABLE_PATH;
+  return candidate && fs.existsSync(candidate) ? candidate : undefined;
+};
+
+/**
+ * Converte URLs de mídia locais (/uploads/media/...) — sejam relativas ou apontando
+ * para o domínio público atrás do Nginx — para loopback interno do próprio backend,
+ * evitando erros de 404, TLS ou NAT hairpinning dentro do container Docker.
+ */
+const resolveMediaUrlForRenderer = (mediaUrl) => {
+  if (!mediaUrl || typeof mediaUrl !== "string") {
+    return "";
+  }
+
+  const trimmed = mediaUrl.trim();
+  const port = process.env.PORT || 3333;
+  const mediaMatch = trimmed.match(/\/uploads\/media\/([^?#]+)/i);
+
+  if (mediaMatch && mediaMatch[1]) {
+    return `http://127.0.0.1:${port}/uploads/media/${mediaMatch[1]}`;
+  }
+
+  return trimmed;
+};
+
+const getRemotionBundle = async () => {
+  if (!bundledPromise) {
+    console.log("[Remotion] Iniciando Webpack bundle...");
+    bundledPromise = bundle({
+      entryPoint: path.resolve(__dirname, "../../remotion/index.jsx"),
+      webpackOverride,
+    }).catch((err) => {
+      // Limpa o cache se falhar para permitir novas tentativas sem reiniciar o servidor
+      bundledPromise = null;
+      throw err;
+    });
+  }
+
+  return bundledPromise;
+};
+
+const buildExportSpec = (body) => {
+  const {
+    coords,
+    coordsBySession,
+    canvasSize,
+    radiusScale,
+    mediaUrl,
+    exposureSeconds,
+    captureFps,
+    durationMs,
+    selectedSessionId,
+    heatmapVisible,
+    bubblesVisible,
+    gazePlotVisible,
+    heatmapOnlyBubbles,
+    fadeModeVisible,
+    imageDisplayMode,
+  } = body;
+
+  const FPS = EXPORT_FPS;
+  const parsedExposureSeconds =
+    Number.parseFloat(exposureSeconds) > 0
+      ? Number.parseFloat(exposureSeconds)
+      : 10;
+  const parsedDurationMs = Number(durationMs);
+  const effectiveDurationMs =
+    Number.isFinite(parsedDurationMs) && parsedDurationMs > 0
+      ? parsedDurationMs
+      : parsedExposureSeconds * 1000;
+
+  const totalFrames = Math.max(
+    Math.ceil((effectiveDurationMs / 1000) * FPS) + FPS,
+    150,
+  );
+
+  // H.264 (yuv420p) exige dimensões pares
+  const width = toEvenDimension(canvasSize?.width, 1280);
+  const height = toEvenDimension(canvasSize?.height, 720);
+
+  const resolvedMediaUrl = resolveMediaUrlForRenderer(mediaUrl || "");
+  const isVideoFile = /\.(mp4|webm|ogg|mov|m4v)(\?|$|#)/i.test(
+    resolvedMediaUrl || mediaUrl || "",
+  );
+  const mediaType = isVideoFile ? 1 : 0;
+
+  const heatmapData = {
+    coords: slimCoords(coords),
+    radiusScale: radiusScale || 1,
+    canvasSize: { width, height },
+    exposureSeconds: parsedExposureSeconds,
+    durationMs: effectiveDurationMs,
+    captureFps: captureFps || 30,
+  };
+
+  const inputProps = {
+    heatmapData,
+    img: resolvedMediaUrl,
+    type: mediaType,
+    modes: {
+      heatmap: heatmapVisible ?? true,
+      bubbles: bubblesVisible ?? false,
+      gazePlot: gazePlotVisible ?? false,
+      heatmapOnlyBubbles: heatmapOnlyBubbles ?? false,
+      fadeModeVisible: fadeModeVisible ?? false,
+    },
+    coordsBySession: slimSessions(coordsBySession),
+    selectedSessionId: selectedSessionId || "all",
+    imageDisplayMode: imageDisplayMode || "original",
+    isExport: true,
+    exportFps: FPS,
+  };
+
+  return { inputProps, totalFrames };
+};
+
+const renderVideoToFile = async (body, onStageProgress, cancelSignal) => {
+  const { inputProps, totalFrames } = buildExportSpec(body);
+
+  onStageProgress?.("bundling", 0.05);
+  const bundleLocation = await getRemotionBundle();
+
+  const browserExecutable = resolveBrowserExecutable();
+  const browserConfig = {
+    ...(browserExecutable ? { browserExecutable } : {}),
+    chromiumOptions: {
+      disableWebSecurity: true,
+      ignoreCertificateErrors: true,
+    },
+  };
+
+  console.log("[Remotion] Bundle concluído. Selecionando composição...");
+  const composition = await selectComposition({
+    serveUrl: bundleLocation,
+    id: "HeatmapExport",
+    inputProps,
+    ...browserConfig,
+  });
+
+  if (!fs.existsSync(uploadsVideosDir)) {
+    fs.mkdirSync(uploadsVideosDir, { recursive: true });
+  }
+
+  const fileName = `export-${Date.now()}-${crypto.randomBytes(4).toString("hex")}.mp4`;
+  const outputLocation = path.join(uploadsVideosDir, fileName);
+
+  console.log(
+    `[Remotion] Renderizando mídia: ${outputLocation} (Frames: ${totalFrames})`,
+  );
+  onStageProgress?.("rendering", 0.1);
+
+  await renderMedia({
+    composition,
+    serveUrl: bundleLocation,
+    codec: "h264",
+    // Codificação mais rápida; a diferença de qualidade é imperceptível aqui.
+    x264Preset: "veryfast",
+    concurrency: process.env.VIDEO_EXPORT_CONCURRENCY || null,
+    outputLocation,
+    inputProps,
+    cancelSignal,
+    onProgress: ({ progress }) => {
+      onStageProgress?.("rendering", 0.1 + progress * 0.9);
+    },
+    ...browserConfig,
+  });
+
+  console.log("[Remotion] Renderização concluída com sucesso.");
+  return { outputLocation, fileName };
+};
+
+const scheduleJobCleanup = (jobId) => {
+  const timer = setTimeout(() => {
+    const job = exportJobs.get(jobId);
+    if (job?.outputLocation) {
+      fs.unlink(job.outputLocation, () => {});
+    }
+    exportJobs.delete(jobId);
+  }, JOB_TTL_MS);
+
+  if (typeof timer.unref === "function") {
+    timer.unref();
+  }
+};
+
 class VideoExportController {
+  /**
+   * Endpoint síncrono (compatibilidade retroativa).
+   */
   async export(req, res) {
     try {
-      const {
-        coords,
-        coordsBySession,
-        canvasSize,
-        radiusScale,
-        mediaUrl,
-        exposureSeconds,
-        captureFps,
-        durationMs,
-        selectedSessionId,
-        heatmapVisible,
-        bubblesVisible,
-        gazePlotVisible,
-      } = req.body;
+      const { coords, canvasSize } = req.body || {};
 
       if (!coords || !canvasSize) {
-        return res.status(400).json({ error: "Parâmetros de rastreamento inválidos." });
+        return res
+          .status(400)
+          .json({ error: "Parâmetros de rastreamento inválidos." });
       }
 
-      const FPS = 60;
-      
-      const parsedExposureSeconds = Number.parseFloat(exposureSeconds) > 0 ? Number.parseFloat(exposureSeconds) : 10;
-      const parsedDurationMs = Number(durationMs);
-      const effectiveDurationMs =
-        Number.isFinite(parsedDurationMs) && parsedDurationMs > 0
-          ? parsedDurationMs
-          : parsedExposureSeconds * 1000;
+      const { outputLocation, fileName } = await renderVideoToFile(req.body);
 
-      const totalFrames = Math.max(
-        Math.ceil((effectiveDurationMs / 1000) * FPS) + FPS,
-        150
-      );
-
-      const width = parseInt(canvasSize.width, 10) || 1280;
-      const height = parseInt(canvasSize.height, 10) || 720;
-
-      const heatmapData = {
-        coords,
-        radiusScale: radiusScale || 1,
-        canvasSize: { width, height },
-        exposureSeconds: parsedExposureSeconds,
-        durationMs: effectiveDurationMs,
-        captureFps: captureFps || FPS,
-      };
-
-      const isVideoFile = /\.(mp4|webm|ogg|mov)$/i.test(mediaUrl || "");
-      const mediaType = isVideoFile ? 1 : 0;
-
-      const inputProps = {
-        heatmapData,
-        img: mediaUrl || "",
-        type: mediaType,
-        modes: {
-          heatmap: heatmapVisible ?? true,
-          bubbles: bubblesVisible ?? false,
-          gazePlot: gazePlotVisible ?? false,
-        },
-        coordsBySession: coordsBySession || [],
-        selectedSessionId: selectedSessionId || "all",
-      };
-
-      // Inicia ou reaproveita a compilação do Remotion
-      if (!bundledPromise) {
-        console.log("[Remotion] Iniciando Webpack bundle...");
-        bundledPromise = bundle({
-          entryPoint: path.resolve(__dirname, "../../remotion/index.jsx"),
-          webpackOverride: webpackOverride,
-        });
-      }
-
-      const bundleLocation = await bundledPromise;
-
-      console.log("[Remotion] Bundle concluído. Selecionando composição...");
-      const composition = await selectComposition({
-        serveUrl: bundleLocation,
-        id: "HeatmapExport",
-        inputProps,
-        browserExecutable: "/usr/bin/chromium-browser",
-        chromiumOptions: {
-          args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
-        },
-      });
-
-      // Cria diretório temporário para a saída
-      const outputDir = path.resolve(__dirname, "../../../../uploads/videos");
-      if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
-      }
-
-      const fileName = `export-${Date.now()}.mp4`;
-      const outputLocation = path.join(outputDir, fileName);
-
-      console.log(`[Remotion] Renderizando mídia: ${outputLocation} (Frames: ${totalFrames})`);
-
-      await renderMedia({
-        composition,
-        serveUrl: bundleLocation,
-        codec: "h264",
-        outputLocation,
-        inputProps,
-        browserExecutable: "/usr/bin/chromium-browser",
-        chromiumOptions: {
-          args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
-        },
-      });
-
-      console.log("[Remotion] Renderização concluída com sucesso.");
-
-      // Serve o arquivo renderizado
       res.download(outputLocation, fileName, (err) => {
         if (err) {
           console.error("Erro ao fazer o download do arquivo:", err);
         }
-        // Remove arquivo após download
         fs.unlink(outputLocation, () => {});
       });
-
     } catch (error) {
       console.error("[Remotion] Erro durante a exportação:", error);
-      res.status(500).json({ error: "Falha na renderização do vídeo.", details: error.message });
+      res.status(500).json({
+        error: "Falha na renderização do vídeo.",
+        details: error.message,
+      });
     }
+  }
+
+  /**
+   * Inicia um job assíncrono de renderização para evitar timeouts de proxy (Nginx/Cloudflare).
+   */
+  async startJob(req, res) {
+    const { coords, canvasSize } = req.body || {};
+
+    if (!coords || !canvasSize) {
+      return res
+        .status(400)
+        .json({ error: "Parâmetros de rastreamento inválidos." });
+    }
+
+    const jobId = crypto.randomUUID
+      ? crypto.randomUUID()
+      : `job-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`;
+
+    const job = {
+      jobId,
+      status: "queued",
+      progress: 0,
+      error: null,
+      outputLocation: null,
+      fileName: null,
+      createdAt: Date.now(),
+      cancelled: false,
+      cancel: null,
+    };
+    exportJobs.set(jobId, job);
+
+    const { cancelSignal, cancel } = makeCancelSignal();
+    job.cancel = cancel;
+
+    // Executa em background (um render por vez) e responde imediatamente com 202
+    enqueueRender(() => {
+      if (job.cancelled) {
+        throw new Error("Exportação cancelada.");
+      }
+      return renderVideoToFile(
+        req.body,
+        (status, progress) => {
+          const current = exportJobs.get(jobId);
+          if (current && !current.cancelled) {
+            current.status = status;
+            current.progress = Math.max(0, Math.min(1, Number(progress) || 0));
+          }
+        },
+        cancelSignal,
+      );
+    })
+      .then(({ outputLocation, fileName }) => {
+        const current = exportJobs.get(jobId);
+        if (!current || current.cancelled) {
+          fs.unlink(outputLocation, () => {});
+          return;
+        }
+        current.status = "done";
+        current.progress = 1;
+        current.outputLocation = outputLocation;
+        current.fileName = fileName;
+        scheduleJobCleanup(jobId);
+      })
+      .catch((error) => {
+        const current = exportJobs.get(jobId);
+        if (current?.cancelled) {
+          console.log(`[Remotion] Job ${jobId} cancelado.`);
+          exportJobs.delete(jobId);
+          return;
+        }
+        console.error(`[Remotion] Job ${jobId} falhou:`, error);
+        if (current) {
+          current.status = "error";
+          current.error =
+            error?.message || "Falha inesperada na renderização do vídeo.";
+        }
+        scheduleJobCleanup(jobId);
+      });
+
+    return res.status(202).json({
+      jobId,
+      status: job.status,
+      progress: job.progress,
+    });
+  }
+
+  /**
+   * Consulta o progresso de um job de renderização.
+   */
+  async getJobStatus(req, res) {
+    const { jobId } = req.params;
+    const job = exportJobs.get(jobId);
+
+    if (!job) {
+      return res
+        .status(404)
+        .json({ error: "Job de exportação não encontrado ou expirado." });
+    }
+
+    return res.status(200).json({
+      jobId: job.jobId,
+      status: job.status,
+      progress: job.progress,
+      error: job.error,
+    });
+  }
+
+  /**
+   * Cancela um job em andamento (ex.: o usuário saiu da página ou desistiu).
+   */
+  async cancelJob(req, res) {
+    const { jobId } = req.params;
+    const job = exportJobs.get(jobId);
+
+    if (!job) {
+      return res
+        .status(404)
+        .json({ error: "Job de exportação não encontrado ou expirado." });
+    }
+
+    if (job.status === "done" || job.status === "error") {
+      if (job.outputLocation) fs.unlink(job.outputLocation, () => {});
+      exportJobs.delete(jobId);
+      return res.status(200).json({ jobId, status: "cancelled" });
+    }
+
+    job.cancelled = true;
+    job.status = "cancelled";
+    try {
+      job.cancel?.();
+    } catch (err) {
+      console.error(`[Remotion] Falha ao cancelar job ${jobId}:`, err);
+    }
+
+    return res.status(200).json({ jobId, status: "cancelled" });
+  }
+
+  /**
+   * Faz download do MP4 finalizado e limpa o arquivo temporário.
+   */
+  async downloadJob(req, res) {
+    const { jobId } = req.params;
+    const job = exportJobs.get(jobId);
+
+    if (!job) {
+      return res
+        .status(404)
+        .json({ error: "Job de exportação não encontrado ou expirado." });
+    }
+
+    if (job.status !== "done" || !job.outputLocation) {
+      return res.status(409).json({
+        error: "O vídeo ainda não terminou de ser renderizado.",
+        status: job.status,
+      });
+    }
+
+    if (!fs.existsSync(job.outputLocation)) {
+      exportJobs.delete(jobId);
+      return res
+        .status(404)
+        .json({ error: "Arquivo renderizado não encontrado." });
+    }
+
+    const { outputLocation, fileName } = job;
+    exportJobs.delete(jobId);
+
+    return res.download(outputLocation, fileName, (err) => {
+      if (err) {
+        console.error("Erro ao enviar vídeo renderizado:", err);
+      }
+      fs.unlink(outputLocation, () => {});
+    });
   }
 }
 

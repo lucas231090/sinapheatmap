@@ -53,20 +53,23 @@ function NCreatePage() {
               selectedSampleId={wizard.selectedSampleId}
               selectedPieceId={wizard.selectedPieceId}
               fileInputRef={wizard.fileInputRef}
+              isUploadingMedia={wizard.isUploadingMedia}
               onSampleDraftChange={wizard.updateSampleDraft}
               onPieceDraftChange={wizard.updatePieceDraft}
               onSampleSelect={wizard.selectSampleForEdit}
               onPieceSelect={wizard.selectPieceForEdit}
-              onSampleSave={() => wizard.saveSampleDraft(false)}
-              onSampleCreateNew={() => wizard.saveSampleDraft(true)}
-              onPieceSave={() => wizard.savePieceDraft(false)}
-              onPieceCreateNew={() => wizard.savePieceDraft(true)}
+              onSampleSave={wizard.saveSampleDraft}
+              onSampleCreateNew={wizard.clearSampleDraft}
+              onPieceSave={wizard.savePieceDraft}
+              onPieceCreateNew={wizard.clearPieceDraft}
               onSampleDelete={wizard.deleteSample}
               onPieceDelete={wizard.deletePiece}
               onSampleMove={wizard.moveSample}
               onPieceMove={wizard.movePiece}
               onFileUploadClick={() => wizard.fileInputRef.current?.click()}
               onFileSelected={wizard.handlePieceFileSelected}
+              onVideoUrlBlur={wizard.detectVideoDurationFromUrl}
+              onPieceMediaClear={wizard.clearPieceMedia}
               onPrevious={wizard.goToPreviousStep}
               onNext={wizard.goToNextStep}
               onReset={wizard.resetWizard}
@@ -81,12 +84,16 @@ function NCreatePage() {
               organization={wizard.experiment.organization}
               selectedOrganizationSampleId={wizard.organizationSampleId}
               onOrganizationFieldChange={wizard.updateOrganizationField}
+              onToggleSamplePiecesRandomize={
+                wizard.updateSamplePieceRandomization
+              }
               onSelectOrganizationSample={wizard.setOrganizationSampleId}
               onSampleMove={wizard.moveSample}
               onPieceMove={wizard.movePiece}
               onPrevious={wizard.goToPreviousStep}
               onNext={wizard.createExperimentRequest}
               onReset={wizard.resetWizard}
+              isSubmitting={wizard.isSubmitting}
             />
           ) : null}
         </Card>

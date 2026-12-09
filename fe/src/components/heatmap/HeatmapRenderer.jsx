@@ -1,6 +1,41 @@
-import { useCallback, useRef } from "react";
-import h337 from "@mars3d/heatmap.js";
-import { interpolateCoordinates, simplifyPath } from "@/utils/heatmapUtils";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { computeFixations } from "@/utils/heatmapUtils";
+import {
+  assignDwellWeights,
+  getHeatmapRadius,
+  renderDensityHeatmap,
+} from "./densityHeatmap";
+
+const orderByTime = (coords = []) =>
+  [...coords].sort(
+    (a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0),
+  );
+
+/**
+ * Pontos do heatmap estático.
+ * - Padrão: amostras ponderadas pelo tempo de permanência (sem interpolar sacadas).
+ * - onlyFixations: centróides das fixações por sessão, pesando a duração.
+ */
+const buildStaticHeatPoints = (coords, coordsBySession, selectedSessionId, onlyFixations) => {
+  const groups =
+    selectedSessionId === "all" && Array.isArray(coordsBySession) && coordsBySession.length > 0
+      ? coordsBySession.map((group) => group.coords || [])
+      : [coords || []];
+
+  return groups.flatMap((groupCoords) => {
+    const ordered = orderByTime(groupCoords);
+    if (onlyFixations) {
+      return computeFixations(ordered).map((f) => ({
+        x: f.x,
+        y: f.y,
+        weight: Math.max(1, f.durationMs),
+      }));
+    }
+    return ordered.every((c) => Number.isFinite(Number(c.weight)))
+      ? ordered
+      : assignDwellWeights(ordered);
+  });
+};
 
 const HeatmapRenderer = ({
   heatmapCanvasRef,
@@ -11,10 +46,11 @@ const HeatmapRenderer = ({
   radiusScale,
   disableInterpolation = false,
 }) => {
-  const instancesRef = useRef([]);
+  const containerRef = useRef(null);
+  const canvasRef = useRef(null);
 
-  const combinedRef = useCallback((node) => {
-    // 1. Assign ref to forwarded ref from parent
+  useEffect(() => {
+    const node = containerRef.current;
     if (heatmapCanvasRef) {
       if (typeof heatmapCanvasRef === "function") {
         heatmapCanvasRef(node);
@@ -22,53 +58,60 @@ const HeatmapRenderer = ({
         heatmapCanvasRef.current = node;
       }
     }
-
-    // 2. Perform h337 setup and cleanup
-    if (!node) {
-      document.querySelectorAll(".heatmap-canvas").forEach((e) => e.remove());
-      instancesRef.current = [];
-      return;
-    }
-
-    if (canvasSize.width > 0 && canvasSize.height > 0) {
-      document.querySelectorAll(".heatmap-canvas").forEach((e) => e.remove());
-      instancesRef.current = [];
-
-      if (coords && coords.length > 0) {
-        const heatmapInstance = h337.create({
-          container: node,
-          radius: Math.max(10, 50 * radiusScale),
-          maxOpacity: 0.75,
-          minOpacity: 0.5,
-          blur: 0.9,
-          backgroundColor: "rgba(255, 255, 255, 0)",
-        });
-
-        const dataToRender = disableInterpolation 
-          ? coords.map(c => ({ ...c, value: 200 }))
-          : interpolateCoordinates(coords);
-          
-        const dynamicMax = Math.max(200, Math.min(50, dataToRender.length * 3));
-
-        heatmapInstance.setData({
-          max: dynamicMax,
-          data: dataToRender,
-        });
-        instancesRef.current.push(heatmapInstance);
+    return () => {
+      if (heatmapCanvasRef) {
+        if (typeof heatmapCanvasRef === "function") {
+          heatmapCanvasRef(null);
+        } else {
+          heatmapCanvasRef.current = null;
+        }
       }
-    }
-  }, [heatmapCanvasRef, coords, coordsBySession, selectedSessionId, canvasSize, radiusScale, disableInterpolation]);
+    };
+  }, [heatmapCanvasRef]);
+
+  const width = Math.round(Number(canvasSize?.width) || 0);
+  const height = Math.round(Number(canvasSize?.height) || 0);
+
+  const heatPoints = useMemo(
+    () =>
+      buildStaticHeatPoints(
+        coords,
+        coordsBySession,
+        selectedSessionId,
+        disableInterpolation,
+      ),
+    [coords, coordsBySession, selectedSessionId, disableInterpolation],
+  );
+
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || width <= 0 || height <= 0) return;
+    renderDensityHeatmap(canvas, heatPoints, {
+      width,
+      height,
+      radius: getHeatmapRadius(radiusScale),
+    });
+  }, [heatPoints, width, height, radiusScale]);
 
   return (
     <div
       className="heatmapContainer"
-      ref={combinedRef}
+      ref={containerRef}
       style={{
         width: `${canvasSize.width}px`,
         height: `${canvasSize.height}px`,
         position: "relative",
       }}
     >
+      {width > 0 && height > 0 && heatPoints.length > 0 && (
+        <canvas
+          ref={canvasRef}
+          className="heatmap-canvas"
+          width={width}
+          height={height}
+          style={{ position: "absolute", top: 0, left: 0 }}
+        />
+      )}
     </div>
   );
 };

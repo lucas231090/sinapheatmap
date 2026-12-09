@@ -596,8 +596,8 @@
       <a class="nav-link" href="#et-escala">Fisher-Yates, Escala &amp; FPS</a>
 
       <div class="nav-group-label">2. Heatmaps</div>
-      <a class="nav-link" href="#hm-interp">Interpolação &amp; Kernel (Sim. 5)</a>
-      <a class="nav-link" href="#hm-video">60 fps &amp; Fade 3s (Sim. 6)</a>
+      <a class="nav-link" href="#hm-interp">Peso &amp; Densidade (Sim. 5)</a>
+      <a class="nav-link" href="#hm-video">Vídeo &amp; Fade 3s (Sim. 6)</a>
 
       <div class="nav-group-label">3. Gaze Plots (Fixações)</div>
       <a class="nav-link" href="#gp-idt">Algoritmo I-DT (Sim. 7)</a>
@@ -660,18 +660,20 @@
           </div>
           <div class="tech-card">
             <span class="tech-tag">Renderização Térmica</span>
-            <h4>heatmap.js (Kernel Radial)</h4>
+            <h4>Mapa de Densidade (KDE)</h4>
             <p>
-              Funciona como um "spray transparente": cada olhar borrifa uma camada circular suave; onde vários pontos
-              se sobrepõem, o calor soma e muda de <strong>azul → verde → amarelo → vermelho</strong>.
+              Cada amostra do olhar soma o <strong>tempo que o olho ficou ali</strong> numa grade, suavizada por um borrão
+              gaussiano. A cor muda de <strong>azul → verde → amarelo → vermelho</strong> na proporção do tempo de atenção,
+              até o ponto mais olhado.
             </p>
           </div>
           <div class="tech-card">
-            <span class="tech-tag">Vídeos em 60 fps</span>
+            <span class="tech-tag">Vídeo: 60 fps no player, 30 fps no MP4</span>
             <h4>Remotion</h4>
             <p>
-              Motor de vídeo programático que desenha <strong>60 quadros por segundo</strong> sincronizando o estímulo
-              com a trajetória real do olhar — tanto no player do navegador quanto na exportação MP4 (H.264).
+              Motor de vídeo programático que sincroniza o estímulo com a trajetória real do olhar. O player do navegador
+              roda a <strong>60 fps</strong>; a exportação MP4 (H.264) roda a <strong>30 fps</strong>, a mesma ordem da
+              taxa de captura da webcam.
             </p>
           </div>
         </div>
@@ -1049,16 +1051,28 @@
         <div class="section-kicker">Parte 2 • Mapas de Calor</div>
         <h2>2. Formação dos Heatmaps (Estático e Vídeo)</h2>
 
-        <h3><span class="step-pill">1</span> Interpolação de Rastro (30 px) e Soma de Kernels Radiais</h3>
+        <h3><span class="step-pill">1</span> Peso por Tempo de Permanência e Densidade de Atenção (KDE)</h3>
         <p>
-          Quando o olho salta mais de \(30\text{ px}\) entre duas amostras, o modo padrão insere \(k = \lfloor d / 30 \rfloor\)
-          pontos intermediários em linha reta para formar uma mancha contínua (peso \(v = 50\)). No modo <strong>"Apenas nos pontos (sem rastro)"</strong>,
-          a interpolação é desligada, aplica-se RDP (\(\varepsilon = 6\text{ px}\)) e o peso sobe para \(v = 200\).
+          O heatmap representa <strong>tempo de atenção</strong>, e não quantidade de amostras. Cada amostra recebe como peso o
+          intervalo até a seguinte, limitado a \(100\text{ ms}\): participantes coletados a 30 Hz e a 60 Hz pesam o mesmo, e lacunas
+          (piscadas, rosto fora do quadro) não inflam o último ponto. <strong>Sacadas não são interpoladas</strong>: durante o salto o olho
+          não fixa nada, e preencher o caminho criava rastros de calor onde ninguém olhou. Olhares fora da mídia (além de 3% da borda)
+          são descartados, em vez de grudados na borda.
+        </p>
+        <p>
+          As amostras são somadas numa grade (células de \(R/8\)), suavizadas por um kernel gaussiano com \(\sigma = R/3\) e
+          <strong>normalizadas pelo pico real</strong>. No modo <strong>"Apenas nas fixações"</strong>, entram os centróides das fixações
+          I-DT, cada um pesando a duração da fixação.
         </p>
         <div class="formula-box">
-          $$f_j = \frac{j}{k + 1}, \qquad x_j = \operatorname{round}\!\big(x_{i-1} + f_j(x_i - x_{i-1})\big), \qquad y_j = \operatorname{round}\!\big(y_{i-1} + f_j(y_i - y_{i-1})\big), \qquad t_j = t_{i-1} + f_j(t_i - t_{i-1})$$
-          $$I(x, y) = \sum_{k=1}^{M} v_k \cdot K\!\left(\frac{\sqrt{(x - x_k)^2 + (y - y_k)^2}}{R}\right), \qquad R = \max(10,\; 50 \cdot s), \qquad I_{\text{norm}}(x, y) = \operatorname{clamp}\!\left(\frac{I(x, y)}{200},\; 0,\; 1\right)$$
+          $$w_k = \min\!\big(t_{k+1} - t_k,\; 100\text{ ms}\big), \qquad I(x, y) = \sum_{k} w_k \cdot \exp\!\left(-\frac{(x - x_k)^2 + (y - y_k)^2}{2\,(R/3)^2}\right), \qquad R = \max(10,\; 50 \cdot s)$$
+          $$I_{\text{norm}}(x, y) = \frac{I(x, y)}{\max I}, \qquad \alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}15}\right)\cdot\big(0{,}50 + 0{,}25\, I_{\text{norm}}\big)$$
         </div>
+        <p style="font-size:0.9rem;color:var(--muted)">
+          <strong>Por que não <code>heatmap.js</code>?</strong> A biblioteca anterior acumulava cada ponto por composição alfa com teto fixo
+          (<code>max = 200</code>, peso <code>50</code>): bastavam ~4 pontos sobrepostos para saturar em vermelho, e com milhares de amostras a
+          tela inteira ficava vermelha. Redesenhar milhares de pontos a cada quadro também tornava inviável exportar vídeos longos.
+        </p>
         <div class="heat-bar"></div>
         <div class="heat-labels">
           <span>0.0 (Sem atenção)</span>
@@ -1071,36 +1085,36 @@
         <!-- SIMULADOR 5 (NOVO!): MINI-CANVAS DE HEATMAP INTERATIVO -->
         <div class="sim-box">
           <div class="sim-header">
-            <div class="sim-title">Simulador 5 — Clique no Canvas para Somar Calor (Com Rastro vs. Sem Rastro)</div>
+            <div class="sim-title">Simulador 5 — Clique no Canvas para Somar Atenção (Densidade vs. Teto Fixo Antigo)</div>
             <div class="sim-actions">
-              <button class="icon-btn primary" id="btnHmTrail">Modo: Com Rastro (30px)</button>
+              <button class="icon-btn primary" id="btnHmTrail">Modo: Densidade (pico real)</button>
               <button class="icon-btn" id="btnHmReset">Restaurar Exemplo</button>
               <button class="icon-btn" id="btnHmClear">Limpar</button>
             </div>
           </div>
           <div class="sim-grid">
-            <canvas class="sim-canvas" id="hmSimCanvas" width="380" height="220" aria-label="Canvas interativo de soma de kernels radiais"></canvas>
+            <canvas class="sim-canvas" id="hmSimCanvas" width="380" height="220" aria-label="Canvas interativo de densidade de atenção"></canvas>
             <div class="controls">
               <div class="control-row">
-                <label><span>Raio do Kernel Radial (\(R\))</span><span id="hmRVal">38 px</span></label>
+                <label><span>Raio do Kernel (\(R\))</span><span id="hmRVal">38 px</span></label>
                 <input type="range" id="hmR" min="16" max="65" value="38" />
               </div>
               <div class="metrics">
                 <div class="metric"><div class="metric-label">Pontos Clicados</div><div class="metric-val" id="hmRawPts">7</div></div>
-                <div class="metric"><div class="metric-label">Após Interpolação</div><div class="metric-val" id="hmInterpPts">24</div></div>
-                <div class="metric"><div class="metric-label">Pico de Calor</div><div class="metric-val" id="hmPeak" style="color:var(--red)">100%</div></div>
+                <div class="metric"><div class="metric-label">Cliques no Pico</div><div class="metric-val" id="hmInterpPts">5</div></div>
+                <div class="metric"><div class="metric-label">Área Vermelha</div><div class="metric-val" id="hmPeak" style="color:var(--red)">0%</div></div>
               </div>
               <p style="font-size:0.81rem;color:var(--muted);margin:0">
-                <strong>Clique várias vezes no mesmo local</strong> para ver o azul esquentar até vermelho! Depois alterne entre <em>Com Rastro</em> (interpolação de 30 px) e <em>Sem Rastro</em> (apenas pontos) para ver a diferença na prática.
+                <strong>Clique várias vezes no mesmo local</strong>: só a região mais clicada fica vermelha, e as outras esquentam na proporção. Depois alterne para o <em>Teto Fixo Antigo</em> e clique mais: tudo satura em vermelho e a diferença entre as regiões desaparece.
               </p>
             </div>
           </div>
         </div>
 
         <!-- SIMULADOR 6 (APRIMORADO): FADE TEMPORAL 3S + SUB-FRAME 60 FPS -->
-        <h3 id="hm-video"><span class="step-pill">2</span> Animação em Vídeo (60 fps), Interpolação Sub-Frame e Fade (3s)</h3>
+        <h3 id="hm-video"><span class="step-pill">2</span> Animação em Vídeo, Interpolação Sub-Frame e Fade (3s)</h3>
         <p>
-          No player Remotion (60 fps), cada quadro equivale a \(t_{\text{ms}} = \frac{\text{frame}}{60}\times 1000\). Como webcams coletam em torno de 30 fps,
+          No player Remotion (60 fps; na exportação MP4, 30 fps), cada quadro equivale a \(t_{\text{ms}} = \frac{\text{frame}}{\text{FPS}}\times 1000\). Como webcams coletam em torno de 30 fps,
           o indicador brilhante do olhar calcula uma <strong>interpolação temporal sub-frame</strong> entre duas capturas consecutivas para deslizar suavemente a 60 fps.
           E quando o <strong>Modo Fade (3s)</strong> está ativo, cada ponto evapora linearmente após 3000 ms:
         </p>
@@ -1275,9 +1289,11 @@
               <tr><td>RANSAC</td><td><code>200 it. / 4%</code></td><td><code>eyeTrackingMath.js</code></td><td>Ignora distrações na calibração (fallback N &lt; 21)</td></tr>
               <tr><td>EMA Adaptativa</td><td><code>0.1 → 0.9 (d=0.15)</code></td><td><code>eyeTrackingMath.js</code></td><td>Suaviza tremor sem criar atraso em sacadas</td></tr>
               <tr><td>Randomização de ordem</td><td><code>Fisher-Yates</code></td><td><code>eyeTrackingMath.js</code></td><td>Permutação imparcial (\(1/n!\)) de amostras/peças</td></tr>
-              <tr><td>Interpolação Heatmap</td><td><code>30 px</code></td><td><code>heatmapUtils.js</code></td><td>Preenche lacunas térmicas em saltos longos</td></tr>
-              <tr><td>Kernel / Blur / Teto</td><td><code>max(10, 50·s) / 0.9 / 200</code></td><td><code>HeatmapRenderer.jsx</code></td><td>Define suavidade e saturação da mancha térmica</td></tr>
-              <tr><td>Fade / Vídeo Remotion</td><td><code>3000 ms / 60 fps</code></td><td><code>useHeatmapSessionData.js</code></td><td>Evaporação linear em 3s + cursor sub-frame 60 fps</td></tr>
+              <tr><td>Peso por amostra</td><td><code>Δt até a próxima, máx. 100 ms</code></td><td><code>densityHeatmap.js</code></td><td>Densidade proporcional ao tempo de atenção</td></tr>
+              <tr><td>Raio / Célula / σ</td><td><code>max(10, 50·s) / R/8 / R/3</code></td><td><code>densityHeatmap.js</code></td><td>KDE em grade com kernel gaussiano</td></tr>
+              <tr><td>Normalização / Opacidade</td><td><code>pico real / 0.5–0.75</code></td><td><code>densityHeatmap.js</code></td><td>Cor proporcional à densidade, bordas suaves</td></tr>
+              <tr><td>Tolerância fora da mídia</td><td><code>3%</code></td><td><code>useHeatmapData.js</code></td><td>Olhares além disso são descartados</td></tr>
+              <tr><td>Fade / Vídeo Remotion</td><td><code>3000 ms / 60 fps (MP4: 30 fps)</code></td><td><code>useHeatmapSessionData.js</code></td><td>Evaporação linear em 3s + cursor sub-frame</td></tr>
               <tr><td>I-DT (Fixações)</td><td><code>50 px / 80 ms / ≥ 2 pts</code></td><td><code>heatmapUtils.js</code></td><td>Agrupa amostras estáveis em fixações numeradas</td></tr>
               <tr><td>Raio de Região</td><td><code>50 px</code> (até 6 interv.)</td><td><code>GazePlot.jsx</code></td><td>Soma revisitas na mesma área no tooltip</td></tr>
               <tr><td>Tolerância RDP (\(\varepsilon\))</td><td><code>6 px</code></td><td><code>BubbleCanvas.jsx</code></td><td>Remove ~70% do excesso de bolhas mantendo curvas</td></tr>
@@ -1313,7 +1329,7 @@
             Artigo de referência mundial em eye-tracking que formalizou a identificação de fixações por dispersão.
           </li>
           <li>
-            <a href="https://www.remotion.dev/docs/" target="_blank" rel="noreferrer">Remotion &amp; heatmap.js</a><br />
+            <a href="https://www.remotion.dev/docs/" target="_blank" rel="noreferrer">Remotion</a><br />
             Motores usados para renderização térmica em canvas e exportação de vídeos analíticos em 60 fps.
           </li>
         </ul>
@@ -1734,25 +1750,8 @@
       const R = Number(hmRSlider.value);
       document.getElementById("hmRVal").textContent = R + " px";
 
-      // Interpolate if trail mode is active
-      let pts = [];
-      if (hmTrailMode && hmPts.length >= 2) {
-        pts.push(hmPts[0]);
-        for (let i = 1; i < hmPts.length; i++) {
-          const a = hmPts[i - 1], b = hmPts[i];
-          const dist = Math.hypot(b.x - a.x, b.y - a.y);
-          if (dist > 30) {
-            const steps = Math.floor(dist / 30);
-            for (let j = 1; j <= steps; j++) {
-              const f = j / (steps + 1);
-              pts.push({ x: a.x + f * (b.x - a.x), y: a.y + f * (b.y - a.y) });
-            }
-          }
-          pts.push(b);
-        }
-      } else {
-        pts = [...hmPts];
-      }
+      // Sem interpolação de sacadas: só os pontos reais (cada clique = mesma permanência)
+      const pts = hmPts;
 
       const W = hmCanvas.width, H = hmCanvas.height;
       // Draw subtle wireframe stimulus background
@@ -1770,9 +1769,9 @@
       hmCtx.fillText("IMAGEM PRODUTO", 214, 76);
       hmCtx.fillText("BOTÃO DE AÇÃO / OFERTA", 122, 174);
 
-      // Accumulate radial kernels
+      // Kernel gaussiano (σ = R/3): I(x,y) = Σ w·exp(-d²/2σ²), com w = 1 por clique
+      const sigma = R / 3;
       const grid = new Float32Array(W * H);
-      const weight = hmTrailMode ? 55 : 135;
       let maxVal = 0;
       for (const p of pts) {
         const minX = Math.max(0, Math.floor(p.x - R));
@@ -1781,27 +1780,32 @@
         const maxY = Math.min(H - 1, Math.ceil(p.y + R));
         for (let y = minY; y <= maxY; y++) {
           for (let x = minX; x <= maxX; x++) {
-            const dist = Math.hypot(x - p.x, y - p.y);
-            if (dist < R) {
-              const k = Math.pow(1 - dist / R, 1.85);
-              const idx = y * W + x;
-              grid[idx] += weight * k;
-              if (grid[idx] > maxVal) maxVal = grid[idx];
-            }
+            const d2 = (x - p.x) ** 2 + (y - p.y) ** 2;
+            const idx = y * W + x;
+            grid[idx] += Math.exp(-d2 / (2 * sigma * sigma));
+            if (grid[idx] > maxVal) maxVal = grid[idx];
           }
         }
       }
 
+      // Densidade: normaliza pelo pico real. Teto fixo antigo: composição alfa com
+      // 25% por ponto (peso 50 / max 200), que satura com poucas sobreposições.
       const overlay = hmCtx.createImageData(W, H);
+      let redPixels = 0, heatPixels = 0;
       for (let i = 0; i < grid.length; i++) {
-        if (grid[i] > 1) {
-          const norm = Math.min(1, grid[i] / 200);
-          const [r, g, b, a] = thermalColor(norm);
-          overlay.data[i * 4] = r;
-          overlay.data[i * 4 + 1] = g;
-          overlay.data[i * 4 + 2] = b;
-          overlay.data[i * 4 + 3] = a;
-        }
+        if (grid[i] <= 0.01) continue;
+        const norm = hmTrailMode
+          ? grid[i] / (maxVal || 1)
+          : 1 - Math.pow(0.75, grid[i]);
+        if (norm <= 0.01) continue;
+        heatPixels++;
+        if (norm >= 0.85) redPixels++;
+        const [r, g, b, a] = thermalColor(norm);
+        const fade = hmTrailMode ? Math.min(1, norm / 0.15) : 1;
+        overlay.data[i * 4] = r;
+        overlay.data[i * 4 + 1] = g;
+        overlay.data[i * 4 + 2] = b;
+        overlay.data[i * 4 + 3] = Math.round(a * fade);
       }
       const off = document.createElement("canvas");
       off.width = W; off.height = H;
@@ -1817,8 +1821,9 @@
       });
 
       document.getElementById("hmRawPts").textContent = hmPts.length;
-      document.getElementById("hmInterpPts").textContent = pts.length;
-      document.getElementById("hmPeak").textContent = Math.min(100, Math.round((maxVal / 200) * 100)) + "%";
+      document.getElementById("hmInterpPts").textContent = maxVal.toFixed(1);
+      document.getElementById("hmPeak").textContent =
+        (heatPixels ? Math.round((redPixels / heatPixels) * 100) : 0) + "%";
     }
 
     hmCanvas.addEventListener("click", (e) => {
@@ -1832,7 +1837,7 @@
     hmRSlider.addEventListener("input", renderHmSim);
     document.getElementById("btnHmTrail").addEventListener("click", (e) => {
       hmTrailMode = !hmTrailMode;
-      e.target.textContent = hmTrailMode ? "Modo: Com Rastro (30px)" : "Modo: Sem Rastro (Pontos)";
+      e.target.textContent = hmTrailMode ? "Modo: Densidade (pico real)" : "Modo: Teto Fixo Antigo (satura)";
       renderHmSim();
     });
     document.getElementById("btnHmReset").addEventListener("click", () => { hmPts = [...defaultHmPts]; renderHmSim(); });

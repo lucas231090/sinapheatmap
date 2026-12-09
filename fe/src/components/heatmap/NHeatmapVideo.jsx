@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, memo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import api from "@/services/api";
 import { Player } from "@remotion/player";
 import { HeatmapComposition } from "./HeatmapComposition";
@@ -28,6 +28,7 @@ const NHeatmapVideoControls = memo(({
   coordsLength,
   handleDownloadVideo,
   isRecording,
+  exportProgress,
   hasNormalizedCoords,
 }) => (
   <div className="mb-4 flex w-full flex-col gap-4 rounded-[2rem] border border-slate-200 bg-white dark:bg-slate-800 p-4 shadow-sm lg:flex-row">
@@ -103,14 +104,14 @@ const NHeatmapVideoControls = memo(({
             ? "border-sinapgreen-500 bg-sinapgreen-500 text-black shadow-sm"
             : "border-slate-200 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
         }`}
-        title={heatmapOnlyBubbles ? "Heatmap com rastro" : "Heatmap apenas nos pontos (sem rastro)"}
+        title={heatmapOnlyBubbles ? "Heatmap com todas as amostras do olhar" : "Heatmap apenas nas fixações"}
       >
         <input
           type="checkbox"
           checked={heatmapOnlyBubbles}
           onChange={(e) => setHeatmapOnlyBubbles(e.target.checked)}
           className="peer sr-only"
-          aria-label="Alternar modo de rastro"
+          aria-label="Alternar heatmap apenas nas fixações"
         />
         <span className="flex size-8 items-center justify-center rounded-xl text-current transition group-hover:scale-105 peer-checked:text-black">
           <GrainIcon fontSize="small" />
@@ -188,7 +189,11 @@ const NHeatmapVideoControls = memo(({
     >
       <DownloadIcon fontSize="small" />
       {isRecording ? (
-        <span className="text-sm">Gerando...</span>
+        <span className="text-sm">
+          {exportProgress > 0
+            ? `Gerando (${Math.round(exportProgress * 100)}%)...`
+            : "Gerando..."}
+        </span>
       ) : (
         <span className="text-sm hidden sm:inline">Baixar</span>
       )}
@@ -197,6 +202,18 @@ const NHeatmapVideoControls = memo(({
 ));
 
 
+
+// Mantém só o que a composição usa: o payload cai a uma fração do original.
+const toExportPoint = (c) => {
+  const point = { x: c.x, y: c.y, timestamp: c.timestamp };
+  if (Number.isFinite(Number(c.weight))) point.weight = Number(c.weight);
+  return point;
+};
+
+// Falha apenas se o progresso ficar parado por este tempo (o primeiro export
+// após subir o servidor inclui o bundle do Webpack, que pode levar ~1-2 min).
+const EXPORT_STALL_TIMEOUT_MS = 5 * 60 * 1000;
+const EXPORT_POLL_INTERVAL_MS = 1500;
 
 export default function NHeatmapVideo({
   coords,
@@ -223,6 +240,22 @@ export default function NHeatmapVideo({
 
   // Download state
   const [isRecording, setIsRecording] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+  const [exportError, setExportError] = useState("");
+  const activeJobRef = useRef(null);
+
+  const cancelActiveJob = useCallback(() => {
+    const job = activeJobRef.current;
+    if (!job) return;
+    job.cancelled = true;
+    activeJobRef.current = null;
+    if (job.jobId) {
+      api.delete(`/video/export/jobs/${job.jobId}`).catch(() => {});
+    }
+  }, []);
+
+  // Sair da página cancela a renderização no servidor, em vez de deixá-la rodando.
+  useEffect(() => cancelActiveJob, [cancelActiveJob]);
 
   // FPS travado em 60 para bater exatamente com a taxa de atualização da webcam
   const FPS = 60;
@@ -268,6 +301,20 @@ export default function NHeatmapVideo({
     }));
   }, [coords, estimatedCaptureFps]);
 
+  // Normaliza coordsBySession garantindo timestamps válidos também no modo multi/single sessão
+  const normalizedCoordsBySession = useMemo(() => {
+    return (coordsBySession || []).map((group) => ({
+      ...group,
+      coords: (group.coords || []).map((c, i) => ({
+        ...c,
+        timestamp:
+          c.timestamp !== undefined
+            ? c.timestamp
+            : i * (1000 / estimatedCaptureFps),
+      })),
+    }));
+  }, [coordsBySession, estimatedCaptureFps]);
+
   const parsedDurationMs = Number(durationMs);
   const effectiveDurationMs =
     Number.isFinite(parsedDurationMs) && parsedDurationMs > 0
@@ -298,7 +345,7 @@ export default function NHeatmapVideo({
     setPlaybackSpeed(parseFloat(e.target.value));
   };
 
-  const isVideoFile = /\.(mp4|webm|ogg|mov)$/i.test(mediaUrl || "");
+  const isVideoFile = /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(mediaUrl || "");
   const mediaType = isVideoFile ? 1 : 0;
 
   const modes = useMemo(() => ({
@@ -309,37 +356,111 @@ export default function NHeatmapVideo({
     fadeModeVisible: fadeModeVisible,
   }), [heatmapVisible, bubblesVisible, gazePlotVisible, heatmapOnlyBubbles, fadeModeVisible]);
 
-  // Download video processado no Back-end (Remotion API)
+  // Download video processado no Back-end (Remotion API) via job assíncrono (sem timeout de proxy)
   const handleDownloadVideo = useCallback(async () => {
     setIsRecording(true);
+    setExportProgress(0);
+    setExportError("");
+
+    const payload = {
+      coords: normalizedCoords.map(toExportPoint),
+      coordsBySession: normalizedCoordsBySession.map((group) => ({
+        sessionId: group.sessionId,
+        participantName: group.participantName,
+        color: group.color,
+        coords: (group.coords || []).map(toExportPoint),
+      })),
+      canvasSize: { width, height },
+      radiusScale,
+      mediaUrl,
+      exposureSeconds: parsedExposureSeconds,
+      captureFps: estimatedCaptureFps,
+      durationMs: effectiveDurationMs,
+      selectedSessionId,
+      heatmapVisible,
+      bubblesVisible,
+      gazePlotVisible,
+      heatmapOnlyBubbles,
+      fadeModeVisible,
+      imageDisplayMode,
+    };
+
+    const job = { jobId: null, cancelled: false };
+    activeJobRef.current = job;
 
     try {
-      const response = await api.post(
-        "/video/export",
-        {
-          coords,
-          coordsBySession,
-          canvasSize,
-          radiusScale,
-          mediaUrl,
-          exposureSeconds,
-          captureFps,
-          durationMs,
-          selectedSessionId,
-          heatmapVisible,
-          bubblesVisible,
-          gazePlotVisible,
-          heatmapOnlyBubbles,
-          fadeModeVisible,
-          imageDisplayMode,
-        },
-        {
-          responseType: "blob", // Importante para receber o arquivo de vídeo
+      const startRes = await api.post("/video/export/jobs", payload);
+      job.jobId = startRes?.data?.jobId;
+
+      if (!job.jobId) {
+        throw new Error("Servidor não retornou o identificador da renderização.");
+      }
+      if (job.cancelled) {
+        api.delete(`/video/export/jobs/${job.jobId}`).catch(() => {});
+        return;
+      }
+
+      // Polling de progresso até concluir, falhar ou travar
+      let lastProgress = -1;
+      let lastStatus = "";
+      let lastChangeAt = Date.now();
+
+      while (true) {
+        await new Promise((resolve) =>
+          setTimeout(resolve, EXPORT_POLL_INTERVAL_MS),
+        );
+        if (job.cancelled) return;
+
+        const statusRes = await api.get(`/video/export/jobs/${job.jobId}`);
+        const status = statusRes?.data || {};
+
+        if (typeof status.progress === "number") {
+          setExportProgress(status.progress);
         }
+
+        if (status.status === "done") {
+          break;
+        }
+
+        if (status.status === "error") {
+          throw new Error(
+            status.error || "Ocorreu um erro durante a renderização no servidor.",
+          );
+        }
+
+        if (status.status === "cancelled") {
+          return;
+        }
+
+        // Na fila (outro export em andamento) não conta como travado.
+        if (
+          status.status === "queued" ||
+          status.progress !== lastProgress ||
+          status.status !== lastStatus
+        ) {
+          lastProgress = status.progress;
+          lastStatus = status.status;
+          lastChangeAt = Date.now();
+        } else if (Date.now() - lastChangeAt > EXPORT_STALL_TIMEOUT_MS) {
+          api.delete(`/video/export/jobs/${job.jobId}`).catch(() => {});
+          throw new Error(
+            "A renderização parou de progredir no servidor. Tente novamente.",
+          );
+        }
+      }
+
+      if (job.cancelled) return;
+
+      const downloadRes = await api.get(
+        `/video/export/jobs/${job.jobId}/download`,
+        {
+          responseType: "blob",
+        },
       );
 
-      // Cria um link temporário para forçar o download do Blob
-      const url = URL.createObjectURL(new Blob([response.data]));
+      const url = URL.createObjectURL(
+        new Blob([downloadRes.data], { type: "video/mp4" }),
+      );
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute("download", `heatmap-video-${Date.now()}.mp4`);
@@ -348,20 +469,31 @@ export default function NHeatmapVideo({
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } catch (error) {
+      if (job.cancelled) return;
       console.error("Erro ao exportar vídeo no backend:", error);
-      alert("Ocorreu um erro ao renderizar o vídeo. Tente novamente.");
+      const detail =
+        error?.response?.data?.details ||
+        error?.response?.data?.error ||
+        error?.message ||
+        "Ocorreu um erro ao renderizar o vídeo. Tente novamente.";
+      setExportError(detail);
     } finally {
-      setIsRecording(false);
+      if (activeJobRef.current === job) activeJobRef.current = null;
+      if (!job.cancelled) {
+        setIsRecording(false);
+        setExportProgress(0);
+      }
     }
   }, [
-    coords,
-    coordsBySession,
-    canvasSize,
+    normalizedCoords,
+    normalizedCoordsBySession,
+    width,
+    height,
     radiusScale,
     mediaUrl,
-    exposureSeconds,
-    captureFps,
-    durationMs,
+    parsedExposureSeconds,
+    estimatedCaptureFps,
+    effectiveDurationMs,
     selectedSessionId,
     heatmapVisible,
     bubblesVisible,
@@ -370,6 +502,12 @@ export default function NHeatmapVideo({
     fadeModeVisible,
     imageDisplayMode,
   ]);
+
+  const handleCancelExport = useCallback(() => {
+    cancelActiveJob();
+    setIsRecording(false);
+    setExportProgress(0);
+  }, [cancelActiveJob]);
 
   return (
     <div className="flex w-full flex-col items-center">
@@ -390,8 +528,15 @@ export default function NHeatmapVideo({
         coordsLength={coords.length}
         handleDownloadVideo={handleDownloadVideo}
         isRecording={isRecording}
+        exportProgress={exportProgress}
         hasNormalizedCoords={normalizedCoords.length > 0}
       />
+
+      {exportError && (
+        <div className="mb-4 w-full rounded-2xl border border-red-300 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-700 dark:text-red-200">
+          <strong>Erro ao exportar vídeo:</strong> {exportError}
+        </div>
+      )}
 
       {/* Player */}
       <div
@@ -418,9 +563,10 @@ export default function NHeatmapVideo({
               img: resolvedMediaUrl,
               type: mediaType,
               modes,
-              coordsBySession: coordsBySession || [],
+              coordsBySession: normalizedCoordsBySession,
               selectedSessionId: selectedSessionId || "all",
               imageDisplayMode,
+              isExport: false,
             }}
             autoPlay={false}
             clickToPlay={true}
@@ -447,8 +593,17 @@ export default function NHeatmapVideo({
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-white" />
               </span>
               <span className="text-sm font-semibold text-white">
-                Renderizando vídeo no servidor...
+                {exportProgress > 0
+                  ? `Renderizando vídeo no servidor (${Math.round(exportProgress * 100)}%)...`
+                  : "Renderizando vídeo no servidor..."}
               </span>
+              <button
+                type="button"
+                onClick={handleCancelExport}
+                className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white hover:bg-white/30"
+              >
+                Cancelar
+              </button>
             </div>
           </>
         )}

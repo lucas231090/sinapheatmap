@@ -2,7 +2,7 @@
 
 > **Guia didático, visual e completo das tecnologias, equações e algoritmos** utilizados pelo SinapHeatmap para **Eye-Tracking via Webcam**, **Mapas de Calor (Heatmaps)**, **Gráficos de Fixação (Gaze Plots)** e **Caminhos de Sacada (Bubble Maps)**.
 >
-> 💡 **Versão Interativa no Navegador:** Para experimentar **8 simuladores ao vivo** (Alinhamento & Íris, Piscada/EAR animada, RANSAC clicável contra distrações, EMA Adaptativa em sinal real, Heatmap interativo com/sem rastro, Fade de 3 segundos animado, I-DT com tooltip e RDP com destaque do pivô $d_\perp$), abra o arquivo [`FORMULAS_MATEMATICAS.html`](./FORMULAS_MATEMATICAS.html) em qualquer navegador (pronto também para exportar em PDF).
+> 💡 **Versão Interativa no Navegador:** Para experimentar **8 simuladores ao vivo** (Alinhamento & Íris, Piscada/EAR animada, RANSAC clicável contra distrações, EMA Adaptativa em sinal real, Heatmap de densidade interativo (amostras / fixações), Fade de 3 segundos animado, I-DT com tooltip e RDP com destaque do pivô $d_\perp$), abra o arquivo [`FORMULAS_MATEMATICAS.html`](./FORMULAS_MATEMATICAS.html) em qualquer navegador (pronto também para exportar em PDF).
 
 ---
 
@@ -15,8 +15,8 @@ Não é preciso conhecer programação, álgebra linear ou visão computacional 
 | **MediaPipe FaceLandmarker (Google)** | Inteligência artificial gratuita do Google que roda **diretamente no navegador** (o vídeo do rosto nunca sai do computador do participante). Em cada quadro da webcam, ela posiciona uma malha 3D com **478 pontos anatômicos** (*landmarks*) no rosto, pálpebras e centro das íris. |
 | **Coordenadas Normalizadas (`0` a `1`)** | Em vez de medir em pixels (que variam entre notebooks e monitores 4K), tudo é convertido para uma escala universal de **0% a 100%** escrita entre `0,0` e `1,0`. Assim, `(0,5; 0,5)` é **sempre o centro exato da tela**, em qualquer monitor. |
 | **Fixação vs. Sacada** | O olho humano **não desliza como uma câmera**. Ele dá saltos balísticos ultrarrápidos (**sacadas**, 20–50 ms) e faz pequenas paradas de foco (**fixações**, 80–500 ms). É somente nas fixações que o cérebro realmente lê e absorve o conteúdo. |
-| **`heatmap.js`** | Biblioteca que desenha o mapa de calor como um "spray transparente": cada ponto olhado borrifa uma camada circular suave (**kernel radial**); onde vários olhares se acumulam, a cor esquenta de **azul → verde → amarelo → vermelho**. |
-| **Remotion (60 fps)** | Motor de vídeo programático que renderiza **60 quadros por segundo** sincronizando o estímulo (imagem ou vídeo) com a movimentação do olhar — tanto no player da tela quanto na exportação em MP4 (H.264). |
+| **Mapa de densidade (KDE)** | Forma de desenhar o mapa de calor: cada amostra do olhar soma o **tempo que o olho ficou ali** numa grade, que é suavizada por um "borrão" gaussiano. A cor esquenta de **azul → verde → amarelo → vermelho** na proporção do tempo de atenção, até o ponto mais olhado (vermelho). |
+| **Remotion** | Motor de vídeo programático que sincroniza o estímulo (imagem ou vídeo) com a movimentação do olhar. O player da tela roda a **60 fps**; a exportação em MP4 (H.264) roda a **30 fps**, a mesma ordem da taxa de captura da webcam. |
 
 ### Guia Rápido — Como Ler os Símbolos Matemáticos deste Documento
 
@@ -213,6 +213,8 @@ Durante a exibição das mídias (com rosto válido e olho em estado `OPEN`), ca
 
 $$\hat{x}_t = \operatorname{clamp}\!\big(\mathbf{w}_X \cdot \mathbf{f}_t,\; 0,\; 1\big), \qquad \hat{y}_t = \operatorname{clamp}\!\big(\mathbf{w}_Y \cdot \mathbf{f}_t,\; 0,\; 1\big)$$
 
+A predição é calculada **uma vez por quadro da webcam** (~30 Hz), e não a cada quadro da tela (60–144 Hz): o laço de coleta grava uma amostra apenas quando o MediaPipe processou um quadro novo. Assim a suavização abaixo e a quantidade de amostras não dependem do monitor do participante. Durante uma piscada (estado `BLINKING`/`RECOVERING`) o ponto congelado é exibido, mas **não é gravado**, para não somar tempo de permanência falso ao último ponto antes da piscada.
+
 Em seguida, aplica-se a **EMA Adaptativa (Média Móvel Exponencial Adaptativa)**, que varia o peso $\alpha(d)$ conforme o tamanho do deslocamento $d$:
 
 $$d = \sqrt{(\hat{x}_t - x_{t-1})^2 + (\hat{y}_t - y_{t-1})^2}$$
@@ -232,9 +234,12 @@ $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \a
 
 2. **Normalização Multirresolução em 3 Níveis de Prioridade (`useHeatmapData.js`):**
    Para exibir corretamente coletas feitas em monitores diferentes (notebook HD, desktop Full HD ou importações CSV legadas), cada ponto é projetado na resolução de referência $W_{\text{ref}} \times H_{\text{ref}}$ (padrão `1280×720`) seguindo estritamente esta prioridade:
-   - **Prioridade 1 (coleta nativa atual):** usa `normalized_x, normalized_y` $\in [0, 1]$ $\implies x = \text{norm}_x \cdot W_{\text{ref}}$.
-   - **Prioridade 2 (CSV normalizado):** se $x, y \in [0, 1]$, multiplica diretamente por $W_{\text{ref}}, H_{\text{ref}}$.
-   - **Prioridade 3 (CSV em pixels com dimensão da tela):** aplica regra de três $x = \frac{x_{\text{orig}}}{W_{\text{orig}}} \cdot W_{\text{ref}}$.
+   - **Prioridade 1 (coleta nativa atual):** usa `media_x, media_y`, a posição do olhar **relativa ao retângulo onde a mídia apareceu** na tela do participante (descontando as faixas pretas do modo *contain* ou o corte do modo *cover*). O ponto é reprojetado no retângulo *contain* da mídia no canvas de referência: $x = \text{left} + \text{media}_x \cdot W'$.
+   - **Prioridade 2 (sessões sem `media_x`):** reconstrói o retângulo da mídia a partir de `screen_width/height`, das dimensões naturais da mídia e do modo de exibição (*original*, *contain* ou *cover*) e aplica a mesma reprojeção.
+   - **Prioridade 3 (só coordenadas de tela):** usa `normalized_x, normalized_y` $\in [0, 1]$ $\implies x = \text{norm}_x \cdot W_{\text{ref}}$.
+   - **Prioridades 4 e 5 (CSV legado):** se $x, y \in [0, 1]$, multiplica por $W_{\text{ref}}, H_{\text{ref}}$; se estiver em pixels, aplica regra de três $x = \frac{x_{\text{orig}}}{W_{\text{orig}}} \cdot W_{\text{ref}}$.
+
+   **Olhares fora da mídia são descartados**, e não "grudados" na borda: um ponto com $\text{media}_x$ ou $\text{media}_y$ fora de $[-0{,}03;\; 1{,}03]$ não entra no heatmap (até 3% além da borda ainda é atribuído à borda). Também são descartadas as predições com $\text{norm}_x$ ou $\text{norm}_y$ exatamente em `0` ou `1`, que são estimativas fora da tela limitadas pelo `clamp`.
 
    Em seguida, ajusta-se à janela do pesquisador pela escala responsiva:
    $$s = \operatorname{clamp}\!\left(\min\!\left(\frac{W_{\text{janela}}}{W_{\text{ref}}},\; \frac{H_{\text{janela}}}{H_{\text{ref}}},\; 1\right),\; 0{,}1,\; 2\right)$$
@@ -244,7 +249,7 @@ $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \a
    $$s_c = \min\!\left(\frac{W_{\text{canvas}}}{W_{\text{mídia}}},\; \frac{H_{\text{canvas}}}{H_{\text{mídia}}}\right), \qquad W' = W_{\text{mídia}} \cdot s_c, \qquad H' = H_{\text{mídia}} \cdot s_c, \qquad \text{left} = \frac{W_{\text{canvas}} - W'}{2}, \qquad \text{top} = \frac{H_{\text{canvas}} - H'}{2}$$
 
 4. **Sincronização Temporal e FPS Estimado Robusto:**
-   - Para imagens, o *timestamp* usa `performance.now() - startTime`; para vídeos, sincroniza diretamente com o relógio interno do player (`video.currentTime * 1000`), mantendo o olhar travado no quadro exato mesmo se houver *buffering*.
+   - Para imagens, o *timestamp* usa `performance.now() - startTime`. Para vídeos, sincroniza com o relógio do player (`video.currentTime * 1000`), mantendo o olhar travado no quadro exato mesmo se houver *buffering*. Como `currentTime` só avança a cada quadro do vídeo (ex.: 25 fps), o instante entre duas mudanças é interpolado com `performance.now()` (no máximo `100 ms`, e só com o vídeo tocando), sempre de forma monotônica.
    - A taxa de amostragem exibida usa a **mediana** dos intervalos positivos $\Delta t_i = t_i - t_{i-1}$ (imune a eventuais engasgos do navegador):
      $$\text{FPS}_{\text{est}} = \operatorname{round}\!\left(\frac{1000}{\operatorname{mediana}(\Delta t_i)}\right)$$
 
@@ -254,30 +259,43 @@ $$x_t = x_{t-1} + \alpha(d)\cdot(\hat{x}_t - x_{t-1}), \qquad y_t = y_{t-1} + \a
 
 *Arquivos de referência: `HeatmapRenderer.jsx`, `HeatmapComposition.jsx`, `useHeatmapSessionData.js` e `heatmapUtils.js`.*
 
-### 2.1 Interpolação de Trajetória (*Com Rastro* vs *Sem Rastro*)
+### 2.1 Peso de Cada Amostra: Tempo de Permanência
 
-Quando o olho dá um salto maior que $d_{\max} = 30\text{ px}$, o modo padrão cria $k = \lfloor d / 30 \rfloor$ pontos intermediários em linha reta para evitar "buracos" na mancha térmica. Para cada passo $j \in \{1, \dots, k\}$ com fração $f_j = \frac{j}{k + 1}$:
+O heatmap representa **tempo de atenção**, e não quantidade de amostras. Cada amostra $k$ de uma sessão (ordenada por tempo) recebe como peso o intervalo até a amostra seguinte, limitado a $100\text{ ms}$:
 
-$$x_j = \operatorname{round}\!\big(x_{i-1} + f_j(x_i - x_{i-1})\big), \qquad y_j = \operatorname{round}\!\big(y_{i-1} + f_j(y_i - y_{i-1})\big), \qquad t_j = t_{i-1} + f_j(t_i - t_{i-1})$$
+$$w_k = \min\!\big(t_{k+1} - t_k,\; 100\big), \qquad w_{\text{última}} = \min\!\big(\operatorname{mediana}(\Delta t),\; 100\big)$$
 
-- **Modo padrão (com rastro):** peso base $v = 50$ por ponto (originais e interpolados).
-- **Modo "Apenas nos pontos / sem rastro":** desativa a interpolação, aplica RDP ($\varepsilon = 6\text{ px}$) e eleva o peso para $v = 200$ para destacar exclusivamente os vértices reais do olhar.
+- Participantes coletados a taxas diferentes (ex.: 30 Hz e 60 Hz) pesam o mesmo pelo mesmo tempo olhando.
+- O teto de `100 ms` impede que lacunas (piscadas descartadas, rosto fora do quadro) inflem o último ponto antes delas.
+- O peso é calculado **antes** de descartar os olhares fora da mídia, para que o tempo de um ponto descartado não seja transferido ao anterior.
 
-### 2.2 Soma de Calor (Kernel Radial do `heatmap.js`)
+**Sacadas não são interpoladas.** Durante uma sacada o olho não fixa nada (supressão sacádica); preencher o caminho com pontos sintéticos criava "rastros" de calor onde o participante não olhou.
 
-Cada ponto $(x_k, y_k)$ desenha um "morrinho circular de calor" (**kernel radial**) de raio $R = \max(10,\; 50 \cdot s)$ com núcleo forte e borda suave (`blur = 0.9`). Quando vários pontos caem próximos, suas intensidades se somam e são normalizadas pelo teto (`max = 200`, pois $\max(200, \min(50, 3M)) = 200$) para a paleta térmica (**azul → verde → amarelo → vermelho**, opacidade entre `0.50` e `0.75`):
+- **Modo padrão:** todas as amostras reais, cada uma com peso $w_k$.
+- **Modo "Apenas nas fixações":** usa os centróides das fixações I-DT (Parte 3), cada um com peso igual à duração da fixação $\Delta t$. No vídeo, a fixação em andamento pesa apenas o tempo já decorrido: $w = \min(\Delta t,\; t_{\text{ms}} - t_{\text{início}})$.
 
-$$I(x, y) = \sum_{k=1}^{M} v_k \cdot K\!\left(\frac{\sqrt{(x - x_k)^2 + (y - y_k)^2}}{R}\right), \qquad I_{\text{norm}}(x, y) = \operatorname{clamp}\!\left(\frac{I(x, y)}{200},\; 0,\; 1\right)$$
+### 2.2 Densidade de Atenção (KDE em Grade)
 
-### 2.3 Modo Vídeo (60 fps), Interpolação Sub-Frame e Modo Fade (3s)
+O mapa é uma **estimativa de densidade por kernel gaussiano** (KDE), calculada numa grade com células de $c = \operatorname{round}(R / 8)$ px, onde $R = \max(10,\; 50 \cdot s)$:
 
-No player **Remotion** ($\text{FPS} = 60$), cada frame corresponde ao instante $t_{\text{ms}} = \frac{\text{frame}}{60}\times 1000$. Como uma webcam típica coleta a ~30 fps, o indicador brilhante do olhar calcula uma **interpolação temporal sub-frame** entre a amostra anterior $P_{\text{prev}}$ e a seguinte $P_{\text{next}}$, entregando movimento fluido a 60 fps:
+1. **Acúmulo:** cada amostra soma seu peso na célula onde caiu: $G[i, j] \mathrel{+}= w_k$. Pontos fora do canvas são ignorados.
+2. **Suavização:** a grade passa por um borrão gaussiano separável (horizontal e depois vertical) com $\sigma = \frac{R}{3c}$ células, de modo que o kernel cai a ~1% no raio $R$:
+   $$I(x, y) = \sum_{k} w_k \cdot \exp\!\left(-\frac{(x - x_k)^2 + (y - y_k)^2}{2\,(R/3)^2}\right)$$
+3. **Normalização pelo pico real:** $I_{\text{norm}}(x, y) = \dfrac{I(x, y)}{\max I}$. A região mais olhada no instante é sempre vermelha, e o restante é proporcional a ela.
+4. **Cor e opacidade:** a paleta térmica (**azul → verde → amarelo → vermelho**, paradas em `0,25 / 0,55 / 0,85 / 1,0`) é indexada por $I_{\text{norm}}$. A opacidade vai de `0,50` a `0,75` conforme a densidade, com uma rampa suave nas bordas ($I_{\text{norm}} < 0{,}15$) e transparência abaixo de $1\%$:
+   $$\alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}15}\right) \cdot \big(0{,}50 + 0{,}25 \cdot I_{\text{norm}}\big)$$
+
+> **Por que não `heatmap.js`?** A biblioteca anterior acumulava cada ponto por composição alfa e usava um teto fixo (`max = 200`, peso `50` por ponto): bastavam ~4 pontos sobrepostos para saturar em vermelho, e com milhares de amostras a tela inteira ficava vermelha. Além disso, redesenhar milhares de pontos em resolução cheia a cada quadro tornava a exportação de vídeos longos inviável.
+
+### 2.3 Modo Vídeo, Interpolação Sub-Frame e Modo Fade (3s)
+
+No player **Remotion** ($\text{FPS} = 60$; na exportação MP4, $\text{FPS} = 30$), cada frame corresponde ao instante $t_{\text{ms}} = \frac{\text{frame}}{\text{FPS}}\times 1000$. Como uma webcam típica coleta a ~30 fps, o indicador brilhante do olhar calcula uma **interpolação temporal sub-frame** entre a amostra anterior $P_{\text{prev}}$ e a seguinte $P_{\text{next}}$, entregando movimento fluido a 60 fps:
 
 $$\text{frac} = \operatorname{clamp}\!\left(\frac{t_{\text{ms}} - t_{\text{prev}}}{t_{\text{next}} - t_{\text{prev}}},\; 0,\; 1\right), \qquad x(t) = x_{\text{prev}} + \text{frac}\cdot(x_{\text{next}} - x_{\text{prev}}), \qquad y(t) = y_{\text{prev}} + \text{frac}\cdot(y_{\text{next}} - y_{\text{prev}})$$
 
 Quando o **Modo Fade (3s)** está ativado, pontos com idade superior a `3000 ms` são descartados e os recentes decaem linearmente até evaporar:
 
-$$\phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right), \qquad v'_k = v_k \cdot \phi_k(t)$$
+$$\phi_k(t) = \max\!\left(0,\; 1 - \frac{t_{\text{ms}} - t_k}{3000}\right), \qquad w'_k = w_k \cdot \phi_k(t)$$
 
 ---
 
@@ -349,9 +367,11 @@ Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e 
 | RANSAC | `200` iterações / `4%` | Ignora distrações na calibração (fallback se $N < 21$) |
 | EMA Adaptativa ($\alpha_{\min}, \alpha_{\max}, d_{\text{limiar}}$) | `0,10` / `0,90` / `0,15` | Remove tremor sem atrasar sacadas |
 | Embaralhamento de estímulos | Fisher-Yates ($1/n!$) | Ordem imparcial de amostras e peças (`NTestStepRunner.jsx`) |
-| Interpolação Heatmap | `30 px` | Preenchimento do rastro térmico (`heatmapUtils.js`) |
-| Raio / Blur / Opacidade / Teto (Heatmap) | `max(10, 50·s)` / `0,9` / `0,5–0,75` / `200` | Renderização `heatmap.js` |
-| Modo Fade / FPS (Vídeo) | `3000 ms` / `60 fps` | Animação temporal Remotion + interpolação sub-frame |
+| Peso por amostra (Heatmap) | tempo até a próxima, máx. `100 ms` | Densidade proporcional ao tempo de atenção (`densityHeatmap.js`) |
+| Raio / Célula / $\sigma$ (Heatmap) | `max(10, 50·s)` / `R/8` / `R/3` | KDE em grade (`densityHeatmap.js`) |
+| Normalização / Opacidade (Heatmap) | pico real / `0,5–0,75` (rampa até `0,15`) | Cor proporcional à densidade |
+| Tolerância fora da mídia | `3%` | Olhares além disso são descartados (`useHeatmapData.js`) |
+| Modo Fade / FPS (player / exportação) | `3000 ms` / `60 fps` / `30 fps` | Animação temporal Remotion + interpolação sub-frame |
 | I-DT (Dispersão / Duração mínima / Pontos) | `50 px` / `80 ms` / `≥ 2` | Detecção de fixações (Gaze Plot) |
 | Raio de revisitas na região | `50 px` | Tooltip de região no Gaze Plot (até 6 intervalos listados) |
 | Tolerância RDP ($\varepsilon$) | `6 px` | Simplificação de Bubble Maps (~70% menos ruído) |
@@ -366,5 +386,5 @@ Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e 
 - **Ramer-Douglas-Peucker (com GIF animado):** [en.wikipedia.org/wiki/Ramer–Douglas–Peucker_algorithm](https://en.wikipedia.org/wiki/Ramer%E2%80%93Douglas%E2%80%93Peucker_algorithm)
 - **RANSAC — Fischler & Bolles (1981):** [en.wikipedia.org/wiki/Random_sample_consensus](https://en.wikipedia.org/wiki/Random_sample_consensus)
 - **Algoritmo I-DT — Salvucci & Goldberg (2000):** [dl.acm.org/doi/10.1145/355017.355028](https://dl.acm.org/doi/10.1145/355017.355028)
-- **heatmap.js (exemplos interativos):** [patrick-wied.at/static/heatmapjs/](https://www.patrick-wied.at/static/heatmapjs/)
+- **Estimativa de densidade por kernel (KDE):** [en.wikipedia.org/wiki/Kernel_density_estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation)
 - **Remotion (documentação oficial):** [remotion.dev/docs/](https://www.remotion.dev/docs/)

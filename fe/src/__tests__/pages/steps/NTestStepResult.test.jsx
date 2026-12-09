@@ -104,4 +104,24 @@ describe("NTestStepResult", () => {
       ).toBeInTheDocument();
     });
   });
+
+  it("shows restart button when allowMultipleSessions is enabled", async () => {
+    createEyeTrackingSession.mockResolvedValueOnce({});
+    const onRestartTest = vi.fn();
+
+    render(
+      <NTestStepResult
+        experimentId="exp-multi"
+        sessionData={[]}
+        allowMultipleSessions={true}
+        onRestartTest={onRestartTest}
+      />,
+    );
+
+    const restartBtn = await screen.findByRole("button", {
+      name: /realizar novo teste/i,
+    });
+    fireEvent.click(restartBtn);
+    expect(onRestartTest).toHaveBeenCalledTimes(1);
+  });
 });
