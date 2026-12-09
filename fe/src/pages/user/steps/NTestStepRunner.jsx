@@ -92,20 +92,15 @@ const getRenderedMediaRect = (mediaElement, displayMode) => {
     return null;
   }
 
-  const naturalWidth =
-    mediaElement.naturalWidth || mediaElement.videoWidth || elemRect.width;
+  const naturalWidth = mediaElement.naturalWidth || mediaElement.videoWidth || 0;
   const naturalHeight =
-    mediaElement.naturalHeight || mediaElement.videoHeight || elemRect.height;
+    mediaElement.naturalHeight || mediaElement.videoHeight || 0;
 
+  // Mídia ainda carregando: o elemento tem o tamanho da tela (modo preencher)
+  // ou o 300×150 padrão do <video>, e não o da mídia. Sem media_x/media_y, o
+  // heatmap reconstrói a posição a partir das coordenadas de tela.
   if (naturalWidth <= 0 || naturalHeight <= 0) {
-    return {
-      left: elemRect.left,
-      top: elemRect.top,
-      width: elemRect.width,
-      height: elemRect.height,
-      naturalWidth: elemRect.width,
-      naturalHeight: elemRect.height,
-    };
+    return null;
   }
 
   const scale =

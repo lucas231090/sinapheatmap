@@ -87,6 +87,32 @@ describe("useHeatmapData: layout da exposição", () => {
     expect(data.coords[2]).toMatchObject({ x: 160, y: 320 });
   });
 
+  it("ignora as dimensões gravadas antes de a mídia carregar", async () => {
+    // Primeira amostra: <img> ainda sem tamanho natural, com o tamanho da tela.
+    const beforeLoad = {
+      ...sample(0, 0.1, 0.1),
+      media_width: 2000,
+      media_height: 1000,
+      normalized_x: 0.5,
+      normalized_y: 0.5,
+    };
+    const data = await renderWith("original", [
+      beforeLoad,
+      sample(16, 0.5, 0.5),
+      sample(32, 0.5, 0.5),
+    ]);
+
+    // Vale o tamanho da maioria das amostras (500×400), e não o da primeira.
+    expect(data.mediaLayout).toEqual({
+      left: 0.375,
+      top: 0.3,
+      width: 0.25,
+      height: 0.4,
+    });
+    // A amostra antiga é reconstruída pela posição na tela (centro).
+    expect(data.coords[0]).toMatchObject({ x: 640, y: 320 });
+  });
+
   it("descarta olhares na parte cortada no modo preencher", async () => {
     const data = await renderWith("cover", [
       sample(0, 0.5, 0.5),

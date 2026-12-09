@@ -88,14 +88,29 @@ const medianNumber = (values, fallback = 0) => {
 const getSessionId = (session) =>
   String(session?.sessao_id || session?.sessionId || session?._id || session?.id || "");
 
+const pickMostVoted = (votes) => {
+  let best = null;
+  let bestVotes = 0;
+  votes.forEach((count, key) => {
+    if (count > bestVotes) {
+      const [width, height] = key.split("x").map(Number);
+      best = { width, height };
+      bestVotes = count;
+    }
+  });
+  return best;
+};
+
 /**
  * Tela de referência para o heatmap: o tamanho de viewport mais comum entre os
- * participantes que viram a peça, e as dimensões naturais da mídia registradas
- * na coleta. Assim o heatmap reproduz a tela em que a peça foi exibida.
+ * participantes que viram a peça, e as dimensões naturais da mídia mais comuns
+ * na coleta. As primeiras amostras podem ter sido gravadas antes de a mídia
+ * carregar (com o tamanho da tela ou o 300×150 padrão do <video>), por isso
+ * vale a maioria, e não a primeira amostra.
  */
 const resolvePieceCaptureContext = (sessions, sampleId, pieceId) => {
   const screenVotes = new Map();
-  let media = null;
+  const mediaVotes = new Map();
 
   (sessions || []).forEach((session) => {
     (session?.amostras || [])
@@ -116,32 +131,39 @@ const resolvePieceCaptureContext = (sessions, sampleId, pieceId) => {
           screenVotes.set(key, (screenVotes.get(key) || 0) + 1);
         }
 
-        if (!media) {
-          const withMedia = samples.find(
-            (coord) =>
-              Number(coord?.media_width) > 0 && Number(coord?.media_height) > 0,
-          );
-          if (withMedia) {
-            media = {
-              width: Number(withMedia.media_width),
-              height: Number(withMedia.media_height),
-            };
+        samples.forEach((coord) => {
+          const width = Number(coord?.media_width);
+          const height = Number(coord?.media_height);
+          if (width > 0 && height > 0) {
+            const key = `${width}x${height}`;
+            mediaVotes.set(key, (mediaVotes.get(key) || 0) + 1);
           }
-        }
+        });
       });
   });
 
-  let screen = null;
-  let bestVotes = 0;
-  screenVotes.forEach((votes, key) => {
-    if (votes > bestVotes) {
-      const [width, height] = key.split("x").map(Number);
-      screen = { width, height };
-      bestVotes = votes;
-    }
-  });
+  return { screen: pickMostVoted(screenVotes), media: pickMostVoted(mediaVotes) };
+};
 
-  return { screen, media };
+// A amostra foi gravada com as dimensões reais da mídia? (Antes de a mídia
+// carregar, media_x/media_y foram calculados sobre um retângulo errado.)
+const hasTrustedMediaPoint = (coord, mediaSize) => {
+  if (
+    typeof coord.media_x !== "number" ||
+    !Number.isFinite(coord.media_x) ||
+    typeof coord.media_y !== "number" ||
+    !Number.isFinite(coord.media_y)
+  ) {
+    return false;
+  }
+  if (!mediaSize) return true;
+  const width = Number(coord.media_width);
+  const height = Number(coord.media_height);
+  if (!(width > 0 && height > 0)) return true;
+  return (
+    Math.abs(width - mediaSize.width) < 1 &&
+    Math.abs(height - mediaSize.height) < 1
+  );
 };
 
 const resolvePieceMediaUrl = (piece, experiment) => {
@@ -471,7 +493,9 @@ export const useHeatmapData = (experimentId) => {
       baseWidth = REFERENCE_CANVAS_WIDTH;
       baseHeight = Math.max(1, Math.round(referenceScreen.height * baseScale));
 
-      const mediaSize = capture.media || probedDims;
+      // A mídia carregada aqui é a fonte mais confiável; sem ela, a maioria
+      // das amostras.
+      const mediaSize = probedDims || capture.media;
       const displayMode = piece.imageDisplayMode || "original";
       const screenRect =
         mediaSize?.width > 0 && mediaSize?.height > 0
@@ -533,20 +557,16 @@ export const useHeatmapData = (experimentId) => {
             if (isScreenEdgeClamped(coord)) return null;
             const timestamp = Number(coord.timestamp);
 
-            const natW = Number(coord.media_width) || mediaSize?.width || 0;
-            const natH = Number(coord.media_height) || mediaSize?.height || 0;
+            const trustedMediaPoint = hasTrustedMediaPoint(coord, mediaSize);
+            const natW = mediaSize?.width || Number(coord.media_width) || 0;
+            const natH = mediaSize?.height || Number(coord.media_height) || 0;
 
             let mediaX = null;
             let mediaY = null;
             let finalX = Number(coord.x);
             let finalY = Number(coord.y);
 
-            if (
-              typeof coord.media_x === "number" &&
-              Number.isFinite(coord.media_x) &&
-              typeof coord.media_y === "number" &&
-              Number.isFinite(coord.media_y)
-            ) {
+            if (trustedMediaPoint) {
               mediaX = coord.media_x;
               mediaY = coord.media_y;
             } else if (
@@ -555,8 +575,9 @@ export const useHeatmapData = (experimentId) => {
               Number(coord.screen_width) > 0 &&
               Number(coord.screen_height) > 0
             ) {
-              // Sessões legadas sem media_x/media_y: reconstrói a posição na
-              // mídia a partir do layout da tela do participante.
+              // Sessões legadas sem media_x/media_y (ou amostras gravadas antes
+              // de a mídia carregar): reconstrói a posição na mídia a partir do
+              // layout da tela do participante.
               const sw = Number(coord.screen_width);
               const sh = Number(coord.screen_height);
               const px =
