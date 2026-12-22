@@ -33,7 +33,7 @@ describe("HeatmapRenderer", () => {
     expect(mockRender.mock.calls.at(-1)[1]).toMatchObject({
       width: 200,
       height: 100,
-      radius: 50,
+      radius: 65,
     });
   });
 

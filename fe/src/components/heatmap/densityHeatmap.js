@@ -14,42 +14,43 @@
  *    cheia. Isso torna a exportação de vídeos longos viável.
  */
 
-// Mesmo gradiente padrão do heatmap.js, para manter a identidade visual.
+// Gradiente térmico clássico (azul → verde → amarelo → vermelho), com a faixa
+// quente mais ampla para destacar claramente as áreas de maior atenção.
 const DEFAULT_GRADIENT = [
-  [0.25, [0, 0, 255]],
-  [0.55, [0, 255, 0]],
-  [0.85, [255, 255, 0]],
+  [0.18, [0, 0, 255]],
+  [0.42, [0, 255, 0]],
+  [0.68, [255, 255, 0]],
   [1.0, [255, 0, 0]],
 ];
 
 // Intensidade (após a curva) abaixo da qual a célula fica transparente.
 const VISIBILITY_THRESHOLD = 0.02;
-// Faixa estreita em que a opacidade sobe de 0 até minOpacity, só para evitar
-// bordas serrilhadas. Acima dela, toda área olhada tem pelo menos minOpacity.
-const EDGE_FADE = 0.08;
+// Faixa estreita em que a opacidade sobe de 0 até minOpacity, para suavizar
+// as bordas das manchas.
+const EDGE_FADE = 0.1;
 
 /**
- * Fração do pico de densidade que já aparece em vermelho. Com 0,5, toda área
- * que recebeu pelo menos metade da atenção máxima fica vermelha, e não só o ponto
- * mais olhado.
+ * Fração do pico de densidade que já aparece em vermelho. Com 0,3, áreas que
+ * receberam pelo menos 30% da atenção máxima já alcançam o vermelho, evitando
+ * que um único pico concentrado deixe o restante do mapa frio.
  */
-export const HEAT_SATURATION = 0.5;
+export const HEAT_SATURATION = 0.3;
 
 /**
- * Expoente da curva de intensidade (raiz quadrada). Realça a atenção baixa e
- * média, que numa escala linear ficaria quase invisível perto do pico.
+ * Expoente da curva de intensidade (< 1). Realça a atenção baixa e média, que
+ * numa escala linear ficaria apagada perto do pico.
  */
-const INTENSITY_GAMMA = 0.5;
+const INTENSITY_GAMMA = 0.45;
 
 /**
  * Tempo de permanência (ms, por participante) que já basta para o vermelho.
  * Limita a escala em vídeos e sessões longas: sem isso, o pico final é tão alto
  * que tudo fica azul, sobretudo no começo do vídeo.
  */
-export const DWELL_FOR_RED_MS = 600;
+export const DWELL_FOR_RED_MS = 350;
 
 /**
- * Escala de cor (densidade que vira vermelho): 50% do pico, limitada a
+ * Escala de cor (densidade que vira vermelho): 30% do pico, limitada a
  * DWELL_FOR_RED_MS por participante.
  */
 export const resolveHeatScale = (peak, sessionCount = 1) => {
@@ -127,10 +128,11 @@ const blurVertical = (src, dst, gw, gh, kernel) => {
 };
 
 /**
- * Raio do kernel em pixels do canvas, equivalente ao raio usado antes no heatmap.js.
+ * Raio do kernel em pixels do canvas. Com σ = R/3 (~21,7 px em escala 1),
+ * amostras próximas na mesma região se fundem em áreas de calor coesas.
  */
 export const getHeatmapRadius = (radiusScale = 1) =>
-  Math.max(10, 50 * (Number(radiusScale) || 1));
+  Math.max(10, 65 * (Number(radiusScale) || 1));
 
 /**
  * Acumula os pontos numa grade e aplica o kernel gaussiano.
@@ -192,8 +194,8 @@ export const renderDensityHeatmap = (
     width,
     height,
     radius,
-    minOpacity = 0.5,
-    maxOpacity = 0.75,
+    minOpacity = 0.35,
+    maxOpacity = 0.85,
     normalizeMax,
     sessionCount = 1,
   } = {},

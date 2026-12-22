@@ -59,20 +59,20 @@ describe("assignDwellWeights", () => {
 });
 
 describe("getHeatmapRadius", () => {
-  it("keeps the previous heatmap.js radius semantics", () => {
-    expect(getHeatmapRadius(1)).toBe(50);
+  it("scales kernel radius proportionally with a minimum floor", () => {
+    expect(getHeatmapRadius(1)).toBe(65);
     expect(getHeatmapRadius(0.1)).toBe(10);
   });
 });
 
 describe("resolveHeatScale", () => {
-  it("uses 50% of the peak for short recordings", () => {
-    expect(resolveHeatScale(500, 1)).toBeCloseTo(250);
+  it("uses 30% of the peak for short recordings", () => {
+    expect(resolveHeatScale(500, 1)).toBeCloseTo(150);
   });
 
-  it("caps the scale at 600ms of dwell per participant so long videos stay visible", () => {
-    expect(resolveHeatScale(20000, 1)).toBe(600);
-    expect(resolveHeatScale(20000, 3)).toBe(1800);
+  it("caps the scale at 350ms of dwell per participant so long videos stay visible", () => {
+    expect(resolveHeatScale(20000, 1)).toBe(350);
+    expect(resolveHeatScale(20000, 3)).toBe(1050);
   });
 
   it("returns 0 without any density", () => {

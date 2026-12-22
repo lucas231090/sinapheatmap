@@ -282,15 +282,15 @@ $$w_k = \min\!\big(t_{k+1} - t_k,\; 100\big), \qquad w_{\text{última}} = \min\!
 
 ### 2.2 Densidade de Atenção (KDE em Grade)
 
-O mapa é uma **estimativa de densidade por kernel gaussiano** (KDE), calculada numa grade com células de $c = \operatorname{round}(R / 8)$ px, onde $R = \max(10,\; 50 \cdot s)$:
+O mapa é uma **estimativa de densidade por kernel gaussiano** (KDE), calculada numa grade com células de $c = \operatorname{round}(R / 8)$ px, onde $R = \max(10,\; 65 \cdot s)$:
 
 1. **Acúmulo:** cada amostra soma seu peso na célula onde caiu: $G[i, j] \mathrel{+}= w_k$. Pontos fora do canvas são ignorados.
 2. **Suavização:** a grade passa por um borrão gaussiano separável (horizontal e depois vertical) com $\sigma = \frac{R}{3c}$ células, de modo que o kernel cai a ~1% no raio $R$:
    $$I(x, y) = \sum_{k} w_k \cdot \exp\!\left(-\frac{(x - x_k)^2 + (y - y_k)^2}{2\,(R/3)^2}\right)$$
-3. **Escala de cor:** a densidade que vira vermelho é $S = \min\big(0{,}5 \cdot \max I,\; 600\text{ ms} \cdot N_{\text{participantes}}\big)$. Toda área com pelo menos metade da atenção máxima fica vermelha, e **0,6 segundo de permanência por participante** já basta para o vermelho, o que mantém visíveis as fixações de vídeos e sessões longas.
-4. **Curva de intensidade:** $I_{\text{norm}} = \big(\min(1,\; I / S)\big)^{0{,}5}$. A raiz quadrada realça a atenção baixa e média, que numa escala linear ficaria quase invisível perto do pico.
-5. **Cor e opacidade:** a paleta térmica (**azul → verde → amarelo → vermelho**, paradas em `0,25 / 0,55 / 0,85 / 1,0`) é indexada por $I_{\text{norm}}$. Toda área olhada tem opacidade entre `0,50` e `0,75`, com uma rampa estreita só para suavizar a borda ($I_{\text{norm}} < 0{,}08$):
-   $$\alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}08}\right) \cdot \big(0{,}50 + 0{,}25 \cdot I_{\text{norm}}\big)$$
+3. **Escala de cor:** a densidade que vira vermelho é $S = \min\big(0{,}3 \cdot \max I,\; 350\text{ ms} \cdot N_{\text{participantes}}\big)$. Toda área com pelo menos 30% da atenção máxima fica vermelha, e **0,35 segundo de permanência por participante** já basta para o vermelho, o que mantém visíveis as áreas de calor mesmo com picos isolados ou vídeos longos.
+4. **Curva de intensidade:** $I_{\text{norm}} = \big(\min(1,\; I / S)\big)^{0{,}45}$. A curva de potência realça a atenção baixa e média, que numa escala linear ficaria apagada perto do pico.
+5. **Cor e opacidade:** a paleta térmica (**azul → verde → amarelo → vermelho**, paradas em `0,18 / 0,42 / 0,68 / 1,0`) é indexada por $I_{\text{norm}}$. Toda área olhada tem opacidade entre `0,35` e `0,85` (bordas frias mais suaves e centros quentes bem destacados), com rampa na borda ($I_{\text{norm}} < 0{,}10$):
+   $$\alpha = \min\!\left(1,\; \frac{I_{\text{norm}}}{0{,}10}\right) \cdot \big(0{,}35 + 0{,}50 \cdot I_{\text{norm}}\big)$$
 
 > **Por que não `heatmap.js`?** A biblioteca anterior acumulava cada ponto por composição alfa e usava um teto fixo (`max = 200`, peso `50` por ponto): bastavam ~4 pontos sobrepostos para saturar em vermelho, e com milhares de amostras a tela inteira ficava vermelha. Além disso, redesenhar milhares de pontos em resolução cheia a cada quadro tornava a exportação de vídeos longos inviável.
 
@@ -377,9 +377,9 @@ Isso remove cerca de **~70% do excesso de bolhas**, deixando o percurso limpo e 
 | EMA Adaptativa ($\alpha_{\min}, \alpha_{\max}, d_{\text{limiar}}$) | `0,10` / `0,90` / `0,15` | Remove tremor sem atrasar sacadas |
 | Embaralhamento de estímulos | Fisher-Yates ($1/n!$) | Ordem imparcial de amostras e peças (`NTestStepRunner.jsx`) |
 | Peso por amostra (Heatmap) | tempo até a próxima, máx. `100 ms` | Densidade proporcional ao tempo de atenção (`densityHeatmap.js`) |
-| Raio / Célula / $\sigma$ (Heatmap) | `max(10, 50·s)` / `R/8` / `R/3` | KDE em grade (`densityHeatmap.js`) |
-| Escala de cor (Heatmap) | `min(50% do pico, 600 ms × participantes)`, fixa no vídeo | Vermelho = atenção alta; nada esfria com o tempo |
-| Curva / Opacidade (Heatmap) | raiz quadrada / `0,5–0,75` (rampa até `0,08`) | Realça atenção baixa e média |
+| Raio / Célula / $\sigma$ (Heatmap) | `max(10, 65·s)` / `R/8` / `R/3` | KDE em grade (`densityHeatmap.js`) |
+| Escala de cor (Heatmap) | `min(30% do pico, 350 ms × participantes)`, fixa no vídeo | Vermelho = atenção alta; nada esfria com o tempo |
+| Curva / Opacidade (Heatmap) | potência `0,45` / `0,35–0,85` (rampa até `0,10`) | Destaca áreas de calor com bordas frias mais suaves |
 | Largura do canvas base | `1280 px` | Altura segue a proporção da tela dos participantes (`useHeatmapData.js`) |
 | Modo Fade / FPS (player / exportação) | `3000 ms` / `60 fps` / `30 fps` | Animação temporal Remotion + interpolação sub-frame |
 | I-DT (Dispersão / Duração mínima / Pontos) | `50 px` / `80 ms` / `≥ 2` | Detecção de fixações (Gaze Plot) |
