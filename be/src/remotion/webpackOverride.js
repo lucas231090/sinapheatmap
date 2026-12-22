@@ -34,7 +34,7 @@ const resolvePackageDir = (name) => {
 
 const SHARED_PACKAGES = ["remotion", "react", "react-dom"];
 
-module.exports = (currentConfiguration) => {
+const webpackOverride = (currentConfiguration) => {
   const feSrc = resolveFrontendSrc();
   const sharedAliases = SHARED_PACKAGES.reduce((acc, name) => {
     const dir = resolvePackageDir(name);
@@ -67,3 +67,7 @@ module.exports = (currentConfiguration) => {
     },
   };
 };
+
+webpackOverride.resolveFrontendSrc = resolveFrontendSrc;
+
+module.exports = webpackOverride;

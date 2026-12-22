@@ -10,8 +10,10 @@ const {
 const webpackOverride = require("../../remotion/webpackOverride");
 const { uploadsVideosDir } = require("../configs/uploadsPaths");
 
-// Singleton do bundler para não recompilar a cada requisição (resetado em caso de falha)
+// Singleton do bundler invalidado automaticamente quando os arquivos da
+// composição ou do heatmap em fe/src mudam (resetado em caso de falha).
 let bundledPromise = null;
+let bundledFingerprint = null;
 
 // Registro em memória de jobs assíncronos de exportação (evita timeouts de Nginx/Cloudflare)
 const exportJobs = new Map();
@@ -44,8 +46,10 @@ const slimCoords = (coords) =>
     const point = { x, y };
     const timestamp = Number(c.timestamp);
     if (Number.isFinite(timestamp)) point.timestamp = timestamp;
-    const weight = Number(c.weight);
-    if (Number.isFinite(weight)) point.weight = weight;
+    if (c.weight !== null && c.weight !== undefined && c.weight !== "") {
+      const weight = Number(c.weight);
+      if (Number.isFinite(weight)) point.weight = weight;
+    }
     acc.push(point);
     return acc;
   }, []);
@@ -95,15 +99,61 @@ const resolveMediaUrlForRenderer = (mediaUrl) => {
   return trimmed;
 };
 
+const collectFilesFingerprint = (targets) => {
+  const entries = [];
+  const walk = (targetPath) => {
+    if (!targetPath || !fs.existsSync(targetPath)) return;
+    let stat;
+    try {
+      stat = fs.statSync(targetPath);
+    } catch {
+      return;
+    }
+    if (stat.isDirectory()) {
+      for (const name of fs.readdirSync(targetPath).sort()) {
+        walk(path.join(targetPath, name));
+      }
+    } else if (stat.isFile()) {
+      entries.push(`${targetPath}:${stat.size}:${Math.trunc(stat.mtimeMs)}`);
+    }
+  };
+  for (const target of targets) walk(target);
+  return entries.join("|");
+};
+
+const getRemotionSourceFingerprint = () => {
+  const remotionDir = path.resolve(__dirname, "../../remotion");
+  const feSrc = webpackOverride.resolveFrontendSrc?.();
+  const targets = [remotionDir];
+  if (feSrc) {
+    targets.push(
+      path.join(feSrc, "components/heatmap"),
+      path.join(feSrc, "utils/heatmapUtils.js"),
+    );
+  }
+  return collectFilesFingerprint(targets);
+};
+
 const getRemotionBundle = async () => {
-  if (!bundledPromise) {
-    console.log("[Remotion] Iniciando Webpack bundle...");
+  const fingerprint = getRemotionSourceFingerprint();
+  if (!bundledPromise || (fingerprint && fingerprint !== bundledFingerprint)) {
+    const isRebuild = Boolean(bundledPromise);
+    console.log(
+      isRebuild
+        ? "[Remotion] Fontes do heatmap alteradas — recompilando Webpack bundle..."
+        : "[Remotion] Iniciando Webpack bundle...",
+    );
+    bundledFingerprint = fingerprint;
     bundledPromise = bundle({
       entryPoint: path.resolve(__dirname, "../../remotion/index.jsx"),
       webpackOverride,
+      // Evita cache obsoleto em node_modules/.cache/webpack (volume persistente
+      // no Docker) quando densityHeatmap.js ou a composição são atualizados.
+      enableCaching: false,
     }).catch((err) => {
       // Limpa o cache se falhar para permitir novas tentativas sem reiniciar o servidor
       bundledPromise = null;
+      bundledFingerprint = null;
       throw err;
     });
   }

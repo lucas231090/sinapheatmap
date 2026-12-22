@@ -206,7 +206,14 @@ const NHeatmapVideoControls = memo(({
 // Mantém só o que a composição usa: o payload cai a uma fração do original.
 const toExportPoint = (c) => {
   const point = { x: c.x, y: c.y, timestamp: c.timestamp };
-  if (Number.isFinite(Number(c.weight))) point.weight = Number(c.weight);
+  if (
+    c.weight !== null &&
+    c.weight !== undefined &&
+    c.weight !== "" &&
+    Number.isFinite(Number(c.weight))
+  ) {
+    point.weight = Number(c.weight);
+  }
   return point;
 };
 

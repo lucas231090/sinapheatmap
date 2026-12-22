@@ -65,10 +65,52 @@ describe("VideoExportController", () => {
 
     await VideoExportController.export(req, res);
 
-    expect(bundle).toHaveBeenCalled();
+    expect(bundle).toHaveBeenCalledWith(
+      expect.objectContaining({ enableCaching: false }),
+    );
     expect(selectComposition).toHaveBeenCalled();
     expect(renderMedia).toHaveBeenCalled();
     expect(res.download).toHaveBeenCalled();
+  });
+
+  it("re-bundles when heatmap or remotion source files change", async () => {
+    const fs = require("fs");
+    const realStatSync = jest.requireActual("fs").statSync;
+    const statSpy = jest.spyOn(fs, "statSync").mockImplementation((targetPath) => {
+      const stat = realStatSync(targetPath);
+      if (String(targetPath).endsWith("Root.jsx")) {
+        return { ...stat, isDirectory: () => false, isFile: () => true, mtimeMs: stat.mtimeMs + 5000 };
+      }
+      return stat;
+    });
+
+    bundle.mockResolvedValue("mocked-rebuilt-bundle-url");
+    selectComposition.mockResolvedValue("mocked-composition");
+    renderMedia.mockResolvedValue();
+
+    const req = {
+      body: {
+        coords: [{ x: 10, y: 10, timestamp: 100 }],
+        canvasSize: { width: 1280, height: 720 },
+        exposureSeconds: 5,
+        mediaUrl: "image.png",
+      },
+    };
+    const res = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn(),
+      download: jest.fn((p, name, cb) => cb(null)),
+    };
+
+    try {
+      await VideoExportController.export(req, res);
+      expect(bundle).toHaveBeenCalledTimes(1);
+      expect(selectComposition).toHaveBeenCalledWith(
+        expect.objectContaining({ serveUrl: "mocked-rebuilt-bundle-url" }),
+      );
+    } finally {
+      statSpy.mockRestore();
+    }
   });
 
   it("should return 500 if remotion fails", async () => {
