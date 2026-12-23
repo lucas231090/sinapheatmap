@@ -715,6 +715,11 @@
   resolved "https://registry.npmjs.org/@jsdevtools/ono/-/ono-7.1.3.tgz"
   integrity sha512-4JQNk+3mVzK3xh2rqd6RB4J46qUR19azEHBneZyTZM+c456qOrbbM/5xcR8huNCCcbVt7+UmizG6GuUvPvKUYg==
 
+"@mars3d/heatmap.js@^2.0.7":
+  version "2.0.7"
+  resolved "https://registry.npmjs.org/@mars3d/heatmap.js/-/heatmap.js-2.0.7.tgz"
+  integrity sha512-cIXF6XF761d0ZS0XB43UlNvvXZrHj9VIJv4H6da2AiGS/R1gUs7KvSeu0XEEztiG4FdoeLrwIjIV0yZYDwIDZg==
+
 "@mediabunny/aac-encoder@1.50.8":
   version "1.50.8"
   resolved "https://registry.npmjs.org/@mediabunny/aac-encoder/-/aac-encoder-1.50.8.tgz"

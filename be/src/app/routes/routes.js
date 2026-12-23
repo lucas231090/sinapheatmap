@@ -28,6 +28,13 @@ routes.post("/eyetracking", EyeTrackingController.store);
 routes.post("/eyetracking/sessions", EyeTrackingController.storeSession);
 routes.get("/eyetracking/:_id/sessions", EyeTrackingController.getSessions);
 routes.post("/video/export", VideoExportController.export);
+routes.post("/video/export/jobs", VideoExportController.startJob);
+routes.get("/video/export/jobs/:jobId", VideoExportController.getJobStatus);
+routes.delete("/video/export/jobs/:jobId", VideoExportController.cancelJob);
+routes.get(
+  "/video/export/jobs/:jobId/download",
+  VideoExportController.downloadJob,
+);
 
 // Servir arquivos de mídia: público para que a visualização do heatmap carregue a imagem/vídeo
 routes.get("/uploads/media/:filename", (req, res) => {

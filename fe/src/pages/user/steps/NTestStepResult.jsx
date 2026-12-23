@@ -16,6 +16,8 @@ export default function NTestStepResult({
   experimentId,
   sessionData,
   participantData,
+  allowMultipleSessions = false,
+  onRestartTest,
 }) {
   const [status, setStatus] = useState(() => {
     if (
@@ -73,6 +75,21 @@ export default function NTestStepResult({
         if (sessionData && typeof sessionData === "object") {
           submittedSessionsCache.add(sessionData);
         }
+        if (
+          !allowMultipleSessions &&
+          experimentId &&
+          typeof window !== "undefined" &&
+          window.localStorage
+        ) {
+          try {
+            window.localStorage.setItem(
+              `sinapheatmap_completed_${experimentId}`,
+              new Date().toISOString(),
+            );
+          } catch {
+            // ignore storage errors
+          }
+        }
         if (isMountedRef.current) {
           setStatus("success");
         }
@@ -90,7 +107,13 @@ export default function NTestStepResult({
           setStatus("error");
         }
       });
-  }, [sessionId, experimentId, sessionData, participantData]);
+  }, [
+    sessionId,
+    experimentId,
+    sessionData,
+    participantData,
+    allowMultipleSessions,
+  ]);
 
   useEffect(() => {
     handleSave();
@@ -136,6 +159,18 @@ export default function NTestStepResult({
           <p className="mb-8 text-xl text-slate-200">
             Sua contribuição é essencial para nossa pesquisa.
           </p>
+
+          {allowMultipleSessions && onRestartTest && (
+            <div className="mb-8">
+              <button
+                type="button"
+                onClick={onRestartTest}
+                className="rounded-full bg-sinapgreen-500 px-8 py-3 font-bold text-black transition hover:bg-sinapgreen-400 cursor-pointer shadow-lg"
+              >
+                Realizar novo teste
+              </button>
+            </div>
+          )}
 
           <div className="inline-block rounded-2xl border border-white/10 bg-white/10 p-6">
             <p className="mb-2 text-sm uppercase tracking-widest text-slate-300">

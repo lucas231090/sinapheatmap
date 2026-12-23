@@ -1,10 +1,30 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { simplifyPath } from "@/utils/heatmapUtils";
+import { hitTestCircles, useHoverLayer } from "./hover/hoverStore";
+import HoverTooltip from "./hover/HoverTooltip";
+
+const formatTime = (timestamp) => {
+  const milliseconds = Number(timestamp);
+  if (!Number.isFinite(milliseconds)) return "Tempo indisponível";
+  const wholeMilliseconds = Math.max(0, Math.round(milliseconds));
+  const minutes = Math.floor(wholeMilliseconds / 60000);
+  const seconds = Math.floor((wholeMilliseconds % 60000) / 1000);
+  const remainder = wholeMilliseconds % 1000;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(remainder).padStart(3, "0")} (${wholeMilliseconds} ms)`;
+};
+
+const LAYER_ID = "video-bubbles";
+
+const NOOP_STORE = {
+  registerLayer: () => () => {},
+  subscribe: () => () => {},
+  getState: () => ({ layerId: null, index: null, clientX: 0, clientY: 0 }),
+};
 
 /**
  * Animated Bubble overlay for Remotion video context.
- * Shows bubbles appearing progressively as time advances.
- * No hover interaction (it's a video).
+ * Shows bubbles appearing progressively as time advances, with hover tooltips
+ * matching the static BubbleCanvas when interactive.
  */
 const AnimatedBubbleOverlay = ({
   canvasSize,
@@ -13,11 +33,12 @@ const AnimatedBubbleOverlay = ({
   selectedSessionId,
   currentTimeMs,
   fadeModeVisible,
+  hoverStore,
+  interactive = false,
 }) => {
   const isMultiSession =
     selectedSessionId === "all" && coordsBySession && coordsBySession.length > 1;
 
-  // Build flat list of bubbles with session color info and timestamps
   const allBubbles = useMemo(() => {
     if (isMultiSession && coordsBySession) {
       const result = [];
@@ -39,7 +60,8 @@ const AnimatedBubbleOverlay = ({
       return result;
     }
 
-    const defaultColor = {
+    const singleSessionGroup = coordsBySession?.[0];
+    const defaultColor = singleSessionGroup?.color || {
       fill: "rgba(255, 0, 0, 0.4)",
       stroke: "#FF6384",
       label: "#FF6384",
@@ -49,19 +71,17 @@ const AnimatedBubbleOverlay = ({
       x: coord.x,
       y: coord.y,
       timestamp: coord.timestamp ?? index * (1000 / 60),
-      sessionId: "single",
-      participantName: "",
+      sessionId: singleSessionGroup?.sessionId || "single",
+      participantName: singleSessionGroup?.participantName || "",
       color: defaultColor,
       localIndex: index,
       globalIndex: index,
     }));
   }, [coords, coordsBySession, isMultiSession]);
 
-  // Only show bubbles whose timestamp <= currentTimeMs
-  // If fadeModeVisible is true, limit to the last 3000ms
   const visibleBubbles = useMemo(() => {
     let bubbles = allBubbles.filter((b) => b.timestamp <= currentTimeMs);
-    
+
     if (fadeModeVisible) {
       const windowStart = currentTimeMs - 3000;
       bubbles = bubbles.filter((b) => b.timestamp >= windowStart);
@@ -76,7 +96,6 @@ const AnimatedBubbleOverlay = ({
     return bubbles;
   }, [allBubbles, currentTimeMs, fadeModeVisible]);
 
-  // Group visible bubbles by session for saccade lines
   const sessionGroups = useMemo(() => {
     const groups = {};
     visibleBubbles.forEach((bubble) => {
@@ -88,13 +107,11 @@ const AnimatedBubbleOverlay = ({
     return groups;
   }, [visibleBubbles]);
 
-  // Reversed for rendering: first bubbles on top
   const reversedVisible = useMemo(
     () => [...visibleBubbles].reverse(),
     [visibleBubbles],
   );
 
-  // The latest bubble per session for pulse effect
   const latestPerSession = useMemo(() => {
     const latest = new Set();
     Object.values(sessionGroups).forEach((group) => {
@@ -109,7 +126,43 @@ const AnimatedBubbleOverlay = ({
   const lineWidth = 1.5;
   const fontSize = 11;
 
-  // Legend for multi-session
+  const hitTest = useCallback(
+    (x, y, unitsPerPixel) =>
+      hitTestCircles(
+        visibleBubbles,
+        (bubble) =>
+          latestPerSession.has(bubble.globalIndex) ? radius * 1.3 : radius,
+        x,
+        y,
+        unitsPerPixel,
+      ),
+    [visibleBubbles, latestPerSession],
+  );
+
+  const activeStore = hoverStore || NOOP_STORE;
+  const hoveredIdx = useHoverLayer(activeStore, LAYER_ID, {
+    priority: 1,
+    hitTest,
+    enabled: Boolean(hoverStore && interactive && visibleBubbles.length > 0),
+  });
+  const hovered = hoveredIdx !== null ? visibleBubbles[hoveredIdx] : null;
+
+  const highlightedSet = useMemo(() => {
+    if (!hovered) return null;
+    const sessionBubbles = sessionGroups[hovered.sessionId] || [];
+    const posInSession = sessionBubbles.findIndex(
+      (b) => b.globalIndex === hovered.globalIndex,
+    );
+    const highlighted = new Set([hovered.globalIndex]);
+    if (posInSession > 0) {
+      highlighted.add(sessionBubbles[posInSession - 1].globalIndex);
+    }
+    if (posInSession < sessionBubbles.length - 1) {
+      highlighted.add(sessionBubbles[posInSession + 1].globalIndex);
+    }
+    return highlighted;
+  }, [hovered, sessionGroups]);
+
   const legend = useMemo(() => {
     if (!isMultiSession || !coordsBySession) return [];
     return coordsBySession.map((group) => ({
@@ -145,6 +198,13 @@ const AnimatedBubbleOverlay = ({
         {Object.entries(sessionGroups).map(([sessionId, sessionBubbles]) =>
           sessionBubbles.slice(1).map((bubble, i) => {
             const prev = sessionBubbles[i];
+            const highlightFactor =
+              highlightedSet === null
+                ? 0.35
+                : highlightedSet.has(prev.globalIndex) &&
+                    highlightedSet.has(bubble.globalIndex)
+                  ? 0.9
+                  : 0.06;
             return (
               <line
                 key={`vline-${sessionId}-${i}`}
@@ -154,7 +214,7 @@ const AnimatedBubbleOverlay = ({
                 y2={bubble.y}
                 stroke={bubble.color.stroke}
                 strokeWidth={lineWidth}
-                opacity={0.35 * bubble.opacityFactor}
+                opacity={highlightFactor * bubble.opacityFactor}
               />
             );
           }),
@@ -164,10 +224,19 @@ const AnimatedBubbleOverlay = ({
         {reversedVisible.map((bubble) => {
           const isLatest = latestPerSession.has(bubble.globalIndex);
           const r = isLatest ? radius * 1.3 : radius;
+          const baseOpacity = isLatest ? 1 : 0.85;
+          const hoverOpacity =
+            highlightedSet === null
+              ? baseOpacity
+              : highlightedSet.has(bubble.globalIndex)
+                ? 1
+                : 0.12;
 
           return (
-            <g key={`vbub-${bubble.globalIndex}`} opacity={(isLatest ? 1 : 0.85) * bubble.opacityFactor}>
-              {/* Pulse ring on latest */}
+            <g
+              key={`vbub-${bubble.globalIndex}`}
+              opacity={hoverOpacity * bubble.opacityFactor}
+            >
               {isLatest && (
                 <circle
                   cx={bubble.x}
@@ -179,14 +248,12 @@ const AnimatedBubbleOverlay = ({
                   opacity={0.5}
                 />
               )}
-              {/* Shadow */}
               <circle
                 cx={bubble.x}
                 cy={bubble.y + 1}
                 r={r}
                 fill="rgba(0,0,0,0.25)"
               />
-              {/* Main circle */}
               <circle
                 cx={bubble.x}
                 cy={bubble.y}
@@ -195,7 +262,6 @@ const AnimatedBubbleOverlay = ({
                 stroke="rgba(255,255,255,0.85)"
                 strokeWidth={1.5}
               />
-              {/* Number */}
               <text
                 x={bubble.x}
                 y={bubble.y}
@@ -212,11 +278,61 @@ const AnimatedBubbleOverlay = ({
             </g>
           );
         })}
+
+        {/* Destaque do item sob o cursor */}
+        {hovered && (
+          <g pointerEvents="none">
+            <circle
+              cx={hovered.x}
+              cy={hovered.y}
+              r={
+                latestPerSession.has(hovered.globalIndex)
+                  ? radius * 1.3
+                  : radius
+              }
+              fill={hovered.color.fill}
+              stroke="white"
+              strokeWidth={2.5}
+            />
+            <text
+              x={hovered.x}
+              y={hovered.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill="white"
+              fontSize={fontSize}
+              fontFamily="Arial, sans-serif"
+              fontWeight="700"
+              style={{ userSelect: "none" }}
+            >
+              {hovered.localIndex + 1}
+            </text>
+          </g>
+        )}
       </svg>
+
+      {hovered && hoverStore && (
+        <HoverTooltip
+          store={hoverStore}
+          accentColor={hovered.color.stroke}
+          title={`Item ${hovered.localIndex + 1}`}
+          rows={[
+            { label: "Tempo", value: formatTime(hovered.timestamp) },
+            {
+              label: "Posição",
+              value: `${Math.round(hovered.x)}, ${Math.round(hovered.y)}`,
+            },
+            ...(hovered.participantName
+              ? [{ label: "Participante", value: hovered.participantName }]
+              : []),
+          ]}
+        />
+      )}
 
       {/* Legend */}
       {isMultiSession && legend.length > 0 && (
         <div
+          data-hover-ignore
           style={{
             position: "absolute",
             top: 6,

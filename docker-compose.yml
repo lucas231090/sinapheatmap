@@ -16,10 +16,11 @@ services:
 
   backend:
     build:
-      context: ./be
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: be/Dockerfile
     container_name: sinapheatmap-backend
     restart: unless-stopped
+    shm_size: "1gb"
     ports:
       - "3333:3333"
     environment:
@@ -57,6 +58,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+        VITE_PUBLIC_URL: ${VITE_PUBLIC_URL:-}
     container_name: sinapheatmap-frontend
     restart: unless-stopped
     ports:

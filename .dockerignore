@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/logs/*.log
+be/uploads/media/*
+be/uploads/tmp/*
+be/uploads/videos/*
+be/src/app/uploads/*
+docs
+temp_sinapeye_branch
+.env

@@ -226,6 +226,7 @@ const GazePlotFixations = ({
 };
 
 const GazePlot = ({
+  svgRef,
   canvasSize,
   coords,
   coordsBySession,
@@ -444,8 +445,23 @@ const GazePlot = ({
     () => getSurfaceHandlers(hoverStore),
     [hoverStore],
   );
+  const mergedSvgRef = useCallback(
+    (element) => {
+      if (svgRef) {
+        if (typeof svgRef === "function") {
+          svgRef(element);
+        } else {
+          svgRef.current = element;
+        }
+      }
+      if (isStandalone && interactive && element) {
+        surfaceRef(element);
+      }
+    },
+    [svgRef, isStandalone, interactive, surfaceRef],
+  );
   const standaloneSurfaceProps =
-    isStandalone && interactive ? { ref: surfaceRef, ...surfaceHandlers } : {};
+    isStandalone && interactive ? surfaceHandlers : {};
 
   const tooltip = useMemo(() => {
     if (!hovered) return null;
@@ -492,6 +508,7 @@ const GazePlot = ({
   return (
     <div style={{ position: "relative" }}>
       <svg
+        ref={mergedSvgRef}
         {...standaloneSurfaceProps}
         data-testid="gazeplot-svg"
         width={canvasSize.width}

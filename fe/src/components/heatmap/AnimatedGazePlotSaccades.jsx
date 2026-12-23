@@ -1,5 +1,11 @@
 /* eslint-disable deslop/unused-file */
-const AnimatedGazePlotSaccades = ({ sessionGroups, arrowSize, getFixationRadius, lineWidth }) => {
+const AnimatedGazePlotSaccades = ({
+  sessionGroups,
+  arrowSize,
+  getFixationRadius,
+  lineWidth,
+  highlightedSet = null,
+}) => {
   return (
     <>
       <defs>
@@ -44,6 +50,14 @@ const AnimatedGazePlotSaccades = ({ sessionGroups, arrowSize, getFixationRadius,
           const x2 = fix.x - ux * r;
           const y2 = fix.y - uy * r;
 
+          const lineOpacity =
+            highlightedSet === null
+              ? 0.45
+              : highlightedSet.has(prev.globalIndex) &&
+                  highlightedSet.has(fix.globalIndex)
+                ? 0.9
+                : 0.06;
+
           return (
             <line
               key={`vsacline-${sessionId}-${fix.globalIndex}`}
@@ -53,7 +67,7 @@ const AnimatedGazePlotSaccades = ({ sessionGroups, arrowSize, getFixationRadius,
               y2={y2}
               stroke={fix.color.stroke}
               strokeWidth={lineWidth}
-              opacity={0.45 * (fix.opacityFactor ?? 1)}
+              opacity={lineOpacity * (fix.opacityFactor ?? 1)}
               markerEnd={`url(#varrowhead-${sessionId})`}
             />
           );

@@ -3,7 +3,10 @@ import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import HeatmapRenderer from "./HeatmapRenderer";
 import BubbleCanvas from "./BubbleCanvas";
 import GazePlot from "./GazePlot";
-import { downloadHeatMapImage } from "@/utils/heatmapUtils";
+import {
+  downloadHeatMapImage,
+  getPresentedMediaStyle,
+} from "@/utils/heatmapUtils";
 import DownloadIcon from "@mui/icons-material/Download";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import ZoomOutIcon from "@mui/icons-material/ZoomOut";
@@ -13,7 +16,6 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import CircleOutlinedIcon from "@mui/icons-material/CircleOutlined";
 import AdjustIcon from "@mui/icons-material/Adjust";
 import GrainIcon from "@mui/icons-material/Grain";
-import { simplifyPath } from "@/utils/heatmapUtils";
 import { createHoverStore, getSurfaceHandlers } from "./hover/hoverStore";
 
 const NHeatmapStatic = ({
@@ -24,6 +26,9 @@ const NHeatmapStatic = ({
   radiusScale,
   mediaUrl,
   selectedSessionId,
+  // Onde a mídia apareceu na tela do participante (frações do quadro) e o modo
+  // de exibição do teste, para reproduzir a mesma apresentação.
+  mediaLayout,
   imageDisplayMode,
 }) => {
   const transformComponentRef = useRef(null);
@@ -62,12 +67,8 @@ const NHeatmapStatic = ({
     [hoverStore, canvasSize.width, canvasSize.height],
   );
 
-  const heatmapCoords = useMemo(() => {
-    if (heatmapOnlyBubbles) {
-      return simplifyPath(coords, 6);
-    }
-    return coords;
-  }, [coords, heatmapOnlyBubbles]);
+  // O modo "apenas fixações" é resolvido no HeatmapRenderer, por sessão.
+  const heatmapCoords = coords;
 
   useEffect(() => {
     if (!fitContainerRef.current) return;
@@ -89,10 +90,15 @@ const NHeatmapStatic = ({
     downloadHeatMapImage({
       heatmapCanvasRef,
       canvasRef,
+      bubbleSvgRef: canvasRef,
+      gazePlotSvgRef: gazePlotImgRef,
       imgRef,
       canvasSize,
+      mediaLayout,
+      imageDisplayMode,
       heatmapVisible,
       canvasVisible,
+      gazePlotVisible,
       fileName: `experiment-${experimentId}`,
     });
   };
@@ -171,7 +177,7 @@ const NHeatmapStatic = ({
                 ? "border-sinapgreen-500 bg-sinapgreen-500 text-black shadow-sm"
                 : "border-slate-200 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
             }`}
-            title={heatmapOnlyBubbles ? "Heatmap com rastro" : "Heatmap apenas nos pontos (sem rastro)"}
+            title={heatmapOnlyBubbles ? "Heatmap com todas as amostras do olhar" : "Heatmap apenas nas fixações"}
           >
             <input
               type="checkbox"
@@ -268,22 +274,16 @@ const NHeatmapStatic = ({
                     >
                       {/* Base Image Layer */}
                       {mediaUrl ? (
-                        <div
-                          className={
-                            imageDisplayMode === "cover"
-                              ? "absolute inset-0 bg-slate-950"
-                              : "absolute inset-0 flex items-center justify-center bg-slate-950"
-                          }
-                        >
+                        <div className="absolute inset-0 overflow-hidden bg-slate-950">
                           <img
                             ref={imgRef}
                             src={mediaUrl}
                             crossOrigin="anonymous"
-                            className={
-                              imageDisplayMode === "cover"
-                                ? "block h-full w-full object-contain object-center visible"
-                                : "block max-h-full max-w-full object-contain object-center visible"
-                            }
+                            className="block"
+                            style={getPresentedMediaStyle(
+                              mediaLayout,
+                              imageDisplayMode,
+                            )}
                             alt="Heatmap background"
                           />
                         </div>
@@ -341,6 +341,7 @@ const NHeatmapStatic = ({
                     }}
                   >
                     <GazePlot
+                      svgRef={gazePlotImgRef}
                       canvasSize={canvasSize}
                       coords={coords}
                       coordsBySession={coordsBySession}

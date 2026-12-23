@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SinapHeatmap">
+  <circle cx="32" cy="32" r="31" fill="#00BED5" />
+  <circle cx="32" cy="11.5" r="4.3" fill="#FFFFFF" />
+  <circle cx="41" cy="12" r="2.3" fill="#FFFFFF" />
+  <circle cx="32.5" cy="21.5" r="2.3" fill="#FFFFFF" />
+  <circle cx="40.5" cy="21.5" r="4.3" fill="#FFFFFF" />
+  <circle cx="23.5" cy="31.5" r="4.3" fill="#FFFFFF" />
+  <circle cx="32" cy="31.5" r="2.3" fill="#FFFFFF" />
+  <circle cx="40.5" cy="31.5" r="4.3" fill="#FFFFFF" />
+  <circle cx="23.5" cy="42" r="4.3" fill="#FFFFFF" />
+  <circle cx="32" cy="42" r="2.3" fill="#FFFFFF" />
+  <circle cx="23.5" cy="51.5" r="2.3" fill="#FFFFFF" />
+  <circle cx="32" cy="51.5" r="4.3" fill="#FFFFFF" />
+</svg>

@@ -20,6 +20,7 @@ function createEmptyOrganizationData() {
   return {
     randomizeSamples: false,
     randomizePieces: false,
+    randomizePiecesBySample: {},
   };
 }
 
@@ -120,8 +121,63 @@ export function isVideoSource({
   sourceUrl = "",
   fileName = "",
 }) {
-  const source = `${mimeType} ${sourceUrl} ${fileName}`.toLowerCase();
-  return /video|\.(mp4|webm|mov|avi)$/i.test(source);
+  // O tipo MIME, quando existe, é a fonte mais confiável.
+  const mime = String(mimeType || "").trim().toLowerCase();
+  if (mime.startsWith("video/")) return true;
+  if (mime.startsWith("image/")) return false;
+
+  // Senão, testa a extensão de cada campo separadamente (montar uma string única
+  // com espaços impedia o casamento com "$" quando fileName vinha vazio).
+  const hasVideoExtension = (value) =>
+    /\.(mp4|webm|mov|avi|ogg|m4v)(\?|#|$)/i.test(String(value || "").trim());
+  return hasVideoExtension(sourceUrl) || hasVideoExtension(fileName);
+}
+
+/**
+ * Lê a duração (em segundos, arredondada para cima) de um arquivo/URL de vídeo
+ * usando os metadados nativos do elemento HTMLVideoElement.
+ */
+export function extractVideoDurationSeconds(videoUrl) {
+  return new Promise((resolve) => {
+    if (!videoUrl || typeof document === "undefined") {
+      resolve(null);
+      return;
+    }
+
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+
+    let settled = false;
+    const finish = (seconds) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      video.removeAttribute("src");
+      try {
+        video.load();
+      } catch {
+        // ignore cleanup errors in JSDOM
+      }
+      resolve(seconds);
+    };
+
+    const timeoutId = setTimeout(() => finish(null), 8000);
+
+    video.onloadedmetadata = () => {
+      const duration = video.duration;
+      if (Number.isFinite(duration) && duration > 0) {
+        finish(Math.max(1, Math.ceil(duration)));
+      } else {
+        finish(null);
+      }
+    };
+
+    video.onerror = () => finish(null);
+    video.src = videoUrl;
+  });
 }
 
 
@@ -159,6 +215,9 @@ export function normalizeExperimentRecord(record) {
     organization: {
       ...baseState.organization,
       ...(rawExperiment.organization || {}),
+      randomizePiecesBySample: {
+        ...(rawExperiment.organization?.randomizePiecesBySample || {}),
+      },
     },
 
     samples: normalizedSamples.map((sample) => ({

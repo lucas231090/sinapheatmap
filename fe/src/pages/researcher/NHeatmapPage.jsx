@@ -31,6 +31,7 @@ function NHeatmapPage() {
     coordsBySession,
     radiusScale,
     canvasSize,
+    mediaLayout,
     captureFps,
     timelineDurationMs,
   } = useHeatmapData(id);
@@ -86,6 +87,16 @@ function NHeatmapPage() {
     mediaUrl = normalizeMediaUrl(experiment.mediaPath);
   }
 
+  const handleSampleChange = (nextSampleId) => {
+    setForceVideoHeatmap(false);
+    setSelectedSampleId(nextSampleId);
+  };
+
+  const handlePieceChange = (nextPieceId) => {
+    setForceVideoHeatmap(false);
+    setSelectedPieceId(nextPieceId);
+  };
+
   const isVideo = activePiece?.previewKind === "video" || forceVideoHeatmap;
 
   return (
@@ -114,7 +125,7 @@ function NHeatmapPage() {
               <select
                 id="select-sample"
                 value={selectedSampleId}
-                onChange={(e) => setSelectedSampleId(e.target.value)}
+                onChange={(e) => handleSampleChange(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-white dark:bg-slate-800 px-4 py-3 text-black dark:text-white outline-none transition focus:border-sinapgreen-500 focus:ring-2 focus:ring-sinapgreen-500/20"
               >
                 {samples.map((s, index) => (
@@ -137,7 +148,7 @@ function NHeatmapPage() {
               <select
                 id="select-piece"
                 value={selectedPieceId}
-                onChange={(e) => setSelectedPieceId(e.target.value)}
+                onChange={(e) => handlePieceChange(e.target.value)}
                 className="w-full rounded-2xl border border-slate-200 bg-white dark:bg-slate-800 px-4 py-3 text-black dark:text-white outline-none transition focus:border-sinapgreen-500 focus:ring-2 focus:ring-sinapgreen-500/20"
               >
                 {isOldImported ? (
@@ -211,10 +222,12 @@ function NHeatmapPage() {
           </div>
         ) : isVideo ? (
           <NHeatmapVideo
+            key={`video-${selectedSampleId}-${selectedPieceId}`}
             experimentId={id}
             coords={coords}
             coordsBySession={coordsBySession}
             canvasSize={canvasSize}
+            mediaLayout={mediaLayout}
             radiusScale={radiusScale}
             mediaUrl={mediaUrl}
             exposureSeconds={activePiece.exposureSeconds}
@@ -225,10 +238,12 @@ function NHeatmapPage() {
           />
         ) : (
           <NHeatmapStatic
+            key={`static-${selectedSampleId}-${selectedPieceId}`}
             experimentId={id}
             coords={coords}
             coordsBySession={coordsBySession}
             canvasSize={canvasSize}
+            mediaLayout={mediaLayout}
             radiusScale={radiusScale}
             mediaUrl={mediaUrl}
             selectedSessionId={selectedSessionId}

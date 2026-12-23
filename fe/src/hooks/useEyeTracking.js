@@ -78,6 +78,11 @@ export function useEyeTracking(videoRef) {
   const modelX = useRef(null); // Coeficientes para predição X
   const modelY = useRef(null); // Coeficientes para predição Y
   const lastSmoothedGazeRef = useRef(null);
+  // Contador de frames da webcam já processados pelo FaceLandmarker. Permite a
+  // quem consome o olhar gravar uma amostra por frame real (e não por frame de
+  // tela, que pode ser 2–4× mais frequente) e aplicar o EMA uma vez por frame.
+  const frameSeqRef = useRef(0);
+  const lastGazeRef = useRef(null);
 
   // ─── Máquina de estados de piscada ────────────────────────────────────────
   // Estados possíveis: 'OPEN' → 'BLINKING' → 'RECOVERING' → 'OPEN'
@@ -262,6 +267,7 @@ export function useEyeTracking(videoRef) {
 
             const eyeData = buildEyeFeatures(landmarks);
             latestEyeData.current = eyeData;
+            frameSeqRef.current += 1;
 
             // ── Atualiza histórico de EAR ──────────────────────────────────
             const history = earHistoryRef.current;
@@ -363,6 +369,7 @@ export function useEyeTracking(videoRef) {
     earHistoryRef.current = [];
     recoveryCounterRef.current = 0;
     lastSmoothedGazeRef.current = null;
+    lastGazeRef.current = null;
     latestEyeData.current = null;
   }, [videoRef]);
 
@@ -388,22 +395,46 @@ export function useEyeTracking(videoRef) {
     modelY.current = ransacLinear(calibrationDataset.current, (s) => s.targetY);
   }, []);
 
+  const resetCalibration = useCallback(() => {
+    frameBuffer.current = [];
+    calibrationDataset.current = [];
+    modelX.current = null;
+    modelY.current = null;
+    lastSmoothedGazeRef.current = null;
+    lastGazeRef.current = null;
+    frozenGazeRef.current = null;
+    blinkStateRef.current = "OPEN";
+    earHistoryRef.current = [];
+    recoveryCounterRef.current = 0;
+  }, []);
+
   // ─── Predição de olhar ────────────────────────────────────────────────────
   const getCurrentGaze = useCallback(() => {
     if (!latestEyeData.current || !modelX.current || !modelY.current) {
       return null;
     }
 
-    // Durante piscada ou recuperação: retorna a última posição estável congelada.
-    // Isso evita o artefato de "olhar para baixo" causado pela distorção das
-    // coordenadas de íris enquanto a pálpebra fecha/abre.
+    const frameSeq = frameSeqRef.current;
+
+    // Durante piscada ou recuperação: retorna a última posição estável congelada,
+    // marcada com blinking=true. Isso evita o artefato de "olhar para baixo"
+    // (íris distorcida pela pálpebra); quem grava dados deve descartar essas
+    // amostras para não somar tempo de permanência falso ao ponto congelado.
     if (blinkStateRef.current !== "OPEN") {
       if (!frozenGazeRef.current) return null;
       return {
         x: frozenGazeRef.current.x,
         y: frozenGazeRef.current.y,
         timestamp: Date.now(),
+        frameSeq,
+        blinking: true,
       };
+    }
+
+    // Mesmo frame da webcam: devolve o mesmo olhar, sem reaplicar o EMA (senão a
+    // suavização dependeria da taxa de atualização do monitor).
+    if (lastGazeRef.current && lastGazeRef.current.frameSeq === frameSeq) {
+      return { ...lastGazeRef.current, timestamp: Date.now() };
     }
 
     const pX = clamp(dot(modelX.current, latestEyeData.current.features), 0, 1);
@@ -418,7 +449,15 @@ export function useEyeTracking(videoRef) {
     // Mantém referência congelada atualizada para quando a próxima piscada ocorrer
     frozenGazeRef.current = smoothedGaze;
 
-    return { x: smoothedGaze.x, y: smoothedGaze.y, timestamp: Date.now() };
+    const gaze = {
+      x: smoothedGaze.x,
+      y: smoothedGaze.y,
+      timestamp: Date.now(),
+      frameSeq,
+      blinking: false,
+    };
+    lastGazeRef.current = gaze;
+    return gaze;
   }, []);
 
   // ─── Limpeza ─────────────────────────────────────────────────────────────
@@ -444,6 +483,7 @@ export function useEyeTracking(videoRef) {
     addCalibrationPoint,
     clearFrameBuffer, // NOVO: necessário para NTestStepCalibration
     finalizeCalibration,
+    resetCalibration,
     getCurrentGaze,
   };
 }

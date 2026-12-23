@@ -15,6 +15,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@mars3d/heatmap.js": "^2.0.7",
     "@remotion/bundler": "^4.0.513",
     "@remotion/renderer": "^4.0.513",
     "bcryptjs": "^2.4.3",

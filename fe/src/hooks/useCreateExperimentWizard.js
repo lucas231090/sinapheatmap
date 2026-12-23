@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { useNotifications } from "@/hooks/useNotifications";
@@ -13,6 +13,7 @@ import {
   createEmptyExperimentState,
   createEmptyPieceDraft,
   createEmptySampleDraft,
+  extractVideoDurationSeconds,
   isVideoSource,
   moveItem,
   reorderPiecesWithinSample,
@@ -35,7 +36,44 @@ export function useCreateExperimentWizard() {
   const [selectedPieceId, setSelectedPieceId] = useState(null);
   const [organizationSampleId, setOrganizationSampleId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingMedia, setIsUploadingMedia] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
+
+  // Identifica o rascunho de peça atual. Uploads e detecções assíncronas guardam
+  // o token do início e descartam o resultado se o rascunho mudou nesse meio
+  // tempo (ex.: o pesquisador abriu outra peça durante o envio).
+  const draftTokenRef = useRef(0);
+  // Object URL (blob:) do preview local do rascunho atual, para ser liberado.
+  const previewBlobUrlRef = useRef(null);
+  // Última URL cuja duração já foi detectada: evita sobrescrever a exposição
+  // ajustada pelo pesquisador a cada vez que o campo perde o foco.
+  const lastDetectedUrlRef = useRef("");
+
+  const releasePreviewBlob = useCallback(() => {
+    if (previewBlobUrlRef.current) {
+      URL.revokeObjectURL(previewBlobUrlRef.current);
+      previewBlobUrlRef.current = null;
+    }
+  }, []);
+
+  // Chamado sempre que o rascunho de peça é trocado por outro.
+  const invalidatePieceDraft = useCallback(
+    (nextSourceUrl = "") => {
+      draftTokenRef.current += 1;
+      releasePreviewBlob();
+      lastDetectedUrlRef.current = (nextSourceUrl || "").trim();
+      setIsUploadingMedia(false);
+    },
+    [releasePreviewBlob],
+  );
+
+  useEffect(
+    () => () => {
+      draftTokenRef.current += 1;
+      releasePreviewBlob();
+    },
+    [releasePreviewBlob],
+  );
 
   const selectedOrganizationPieces = useMemo(() => {
     if (!organizationSampleId) {
@@ -94,6 +132,23 @@ export function useCreateExperimentWizard() {
     }));
   }, []);
 
+  const updateSamplePieceRandomization = useCallback(
+    (sampleId, shouldRandomize) => {
+      if (!sampleId) return;
+      setExperiment((current) => ({
+        ...current,
+        organization: {
+          ...current.organization,
+          randomizePiecesBySample: {
+            ...(current.organization.randomizePiecesBySample || {}),
+            [sampleId]: Boolean(shouldRandomize),
+          },
+        },
+      }));
+    },
+    [],
+  );
+
   const updateSampleDraft = useCallback((field, value) => {
     setSampleDraft((current) => ({
       ...current,
@@ -120,13 +175,13 @@ export function useCreateExperimentWizard() {
     [experiment.samples],
   );
 
-  const saveSampleDraft = useCallback(
-    (shouldCreateNew = false) => {
+  const saveSampleDraft = useCallback(() => {
       if (!sampleDraft.name.trim()) {
         notifyError("Informe o nome da amostra.");
         return null;
       }
 
+      const isEditing = Boolean(selectedSampleId);
       const sampleId =
         selectedSampleId || sampleDraft.id || crypto.randomUUID();
       const normalizedSample = {
@@ -152,18 +207,32 @@ export function useCreateExperimentWizard() {
         setOrganizationSampleId(sampleId);
       }
 
-      if (shouldCreateNew) {
-        setSelectedSampleId(null);
-        setSampleDraft(createEmptySampleDraft());
-      } else {
-        setSelectedSampleId(sampleId);
-        setSampleDraft(normalizedSample);
+      // Ao criar uma nova amostra, vincula automaticamente o formulário de peças a ela
+      // (exceto se uma peça existente estiver em edição: ela não deve mudar de amostra)
+      if (!isEditing && !selectedPieceId) {
+        setPieceDraft((current) => ({
+          ...current,
+          sampleId,
+        }));
       }
 
+      setSelectedSampleId(null);
+      setSampleDraft(createEmptySampleDraft());
+      notifySuccess(
+        isEditing
+          ? "Amostra atualizada com sucesso."
+          : "Amostra adicionada! Agora vincule peças a ela.",
+      );
+
       return sampleId;
-    },
-    [notifyError, organizationSampleId, sampleDraft, selectedSampleId],
-  );
+    }, [
+      notifyError,
+      notifySuccess,
+      organizationSampleId,
+      sampleDraft,
+      selectedPieceId,
+      selectedSampleId,
+    ]);
 
   const deleteSample = useCallback(
     (sampleId) => {
@@ -187,22 +256,22 @@ export function useCreateExperimentWizard() {
       setOrganizationSampleId((currentOrganization) =>
         currentOrganization === sampleId ? null : currentOrganization,
       );
-      setPieceDraft((currentDraft) =>
-        currentDraft.sampleId === sampleId
-          ? createEmptyPieceDraft("")
-          : currentDraft,
-      );
+      if (pieceDraft.sampleId === sampleId) {
+        invalidatePieceDraft();
+        setPieceDraft(createEmptyPieceDraft(""));
+      }
 
       if (selectedSampleId === sampleId) {
         setSampleDraft(createEmptySampleDraft());
       }
 
       if (selectedPiece && selectedPiece.sampleId === sampleId) {
+        invalidatePieceDraft();
         setPieceDraft(createEmptyPieceDraft());
         setSelectedPieceId(null);
       }
     },
-    [selectedPiece, selectedSampleId],
+    [invalidatePieceDraft, pieceDraft.sampleId, selectedPiece, selectedSampleId],
   );
 
   const updatePieceDraft = useCallback((field, value) => {
@@ -220,17 +289,45 @@ export function useCreateExperimentWizard() {
         return;
       }
 
-      // eslint-disable-next-line react-doctor/no-create-object-url-without-revoke
+      const isVideo =
+        selectedFile.type.startsWith("video/") ||
+        isVideoSource({
+          mimeType: selectedFile.type,
+          fileName: selectedFile.name,
+        });
+
+      // O arquivo anterior do mesmo rascunho é substituído: libera seu preview e
+      // invalida um upload anterior ainda em andamento.
+      draftTokenRef.current += 1;
+      const token = draftTokenRef.current;
+      releasePreviewBlob();
+      // Liberado em releasePreviewBlob (troca, remoção, salvar, desmontar)
       const localPreviewUrl = URL.createObjectURL(selectedFile);
+      previewBlobUrlRef.current = localPreviewUrl;
+      setIsUploadingMedia(true);
 
       (async () => {
         try {
-          const uploadedMedia = await uploadExperimentMedia(selectedFile);
+          const [uploadedMedia, detectedDuration] = await Promise.all([
+            uploadExperimentMedia(selectedFile),
+            isVideo
+              ? extractVideoDurationSeconds(localPreviewUrl)
+              : Promise.resolve(null),
+          ]);
           const uploadedUrl =
             uploadedMedia?.data?.mediaUrl || uploadedMedia?.mediaUrl || "";
           const uploadedPath =
             uploadedMedia?.data?.mediaPath || uploadedMedia?.mediaPath || "";
 
+          // O rascunho mudou durante o envio: não aplica a mídia em outra peça.
+          if (draftTokenRef.current !== token) {
+            notifyInfo(
+              "O envio terminou, mas a peça em edição mudou. A mídia não foi aplicada.",
+            );
+            return;
+          }
+
+          lastDetectedUrlRef.current = "";
           setPieceDraft((current) => ({
             ...current,
             sourceType: "file",
@@ -240,30 +337,96 @@ export function useCreateExperimentWizard() {
             previewUrl: localPreviewUrl,
             sourceUrl: uploadedUrl,
             mediaPath: uploadedPath,
-            previewKind: selectedFile.type.startsWith("video/")
-              ? "video"
-              : "image",
+            previewKind: isVideo ? "video" : "image",
+            exposureSeconds: detectedDuration
+              ? String(detectedDuration)
+              : current.exposureSeconds,
           }));
+
+          if (detectedDuration) {
+            notifyInfo(
+              `Duração do vídeo detectada automaticamente: ${detectedDuration}s.`,
+            );
+          }
         } catch (error) {
-          URL.revokeObjectURL(localPreviewUrl);
+          if (previewBlobUrlRef.current === localPreviewUrl) {
+            releasePreviewBlob();
+          }
+          if (draftTokenRef.current !== token) return;
           notifyError(
             getApiErrorMessage(
               error,
-              "Nao foi possivel enviar a midia selecionada.",
+              "Não foi possível enviar a mídia selecionada.",
             ),
           );
+        } finally {
+          if (draftTokenRef.current === token) {
+            setIsUploadingMedia(false);
+          }
         }
       })();
 
       event.target.value = "";
     },
-    [notifyError],
+    [notifyError, notifyInfo, releasePreviewBlob],
+  );
+
+  // Remove a mídia do rascunho atual (botão "Remover"), cancelando um envio em
+  // andamento e liberando o preview local.
+  const clearPieceMedia = useCallback(() => {
+    invalidatePieceDraft();
+    setPieceDraft((current) => ({
+      ...current,
+      sourceType: "file",
+      sourceLabel: "",
+      fileName: "",
+      mimeType: "",
+      previewUrl: "",
+      sourceUrl: "",
+      mediaPath: "",
+      previewKind: "image",
+    }));
+  }, [invalidatePieceDraft]);
+
+  const detectVideoDurationFromUrl = useCallback(
+    async (url) => {
+      const trimmed = (url || "").trim();
+      if (!trimmed || !isVideoSource({ sourceUrl: trimmed })) {
+        return;
+      }
+      // Só detecta quando a URL mudou desde a última detecção.
+      if (trimmed === lastDetectedUrlRef.current) {
+        return;
+      }
+      lastDetectedUrlRef.current = trimmed;
+      const token = draftTokenRef.current;
+      const detectedDuration = await extractVideoDurationSeconds(trimmed);
+      if (detectedDuration && draftTokenRef.current === token) {
+        setPieceDraft((current) => {
+          if ((current.sourceUrl || "").trim() !== trimmed) {
+            return current;
+          }
+          return {
+            ...current,
+            previewKind: "video",
+            exposureSeconds: String(detectedDuration),
+          };
+        });
+        notifyInfo(
+          `Duração do vídeo detectada automaticamente: ${detectedDuration}s.`,
+        );
+      }
+    },
+    [notifyInfo],
   );
 
   const clearPieceDraft = useCallback(() => {
-    setPieceDraft(createEmptyPieceDraft(selectedSampleId || ""));
+    invalidatePieceDraft();
+    setPieceDraft((current) =>
+      createEmptyPieceDraft(current.sampleId || selectedSampleId || ""),
+    );
     setSelectedPieceId(null);
-  }, [selectedSampleId]);
+  }, [invalidatePieceDraft, selectedSampleId]);
 
   const selectPieceForEdit = useCallback(
     (pieceId) => {
@@ -273,20 +436,24 @@ export function useCreateExperimentWizard() {
         return;
       }
 
+      // A URL já salva da peça conta como detectada: focar e sair do campo não
+      // deve redefinir a exposição ajustada.
+      invalidatePieceDraft(piece.sourceUrl);
       setSelectedPieceId(pieceId);
       setPieceDraft({ ...piece });
       if (piece.sampleId) {
         setOrganizationSampleId(piece.sampleId);
       }
     },
-    [experiment.pieces],
+    [experiment.pieces, invalidatePieceDraft],
   );
 
-  const savePieceDraft = useCallback(
-    (shouldCreateNew = false) => {
-      const resolvedSampleId = (pieceDraft.sampleId && experiment.samples.some((s) => s.id === pieceDraft.sampleId))
-        ? pieceDraft.sampleId
-        : (experiment.samples[0]?.id || "");
+  const savePieceDraft = useCallback(() => {
+      const resolvedSampleId =
+        pieceDraft.sampleId &&
+        experiment.samples.some((s) => s.id === pieceDraft.sampleId)
+          ? pieceDraft.sampleId
+          : experiment.samples[0]?.id || "";
 
       if (!resolvedSampleId) {
         notifyError("Selecione uma amostra para vincular a peça.");
@@ -304,10 +471,18 @@ export function useCreateExperimentWizard() {
       }
 
       if (pieceDraft.sourceType === "file" && !pieceDraft.sourceUrl.trim()) {
-        notifyError("A mídia do arquivo ainda nao foi enviada.");
+        notifyError("A mídia do arquivo ainda não foi enviada.");
         return null;
       }
 
+      const rawExposure = String(pieceDraft.exposureSeconds ?? "").trim();
+      const exposureNumber = rawExposure === "" ? 10 : Number(rawExposure);
+      if (!Number.isFinite(exposureNumber) || exposureNumber < 1) {
+        notifyError("O tempo de exposição deve ser de pelo menos 1 segundo.");
+        return null;
+      }
+
+      const isEditing = Boolean(selectedPieceId);
       const pieceId = selectedPieceId || pieceDraft.id || crypto.randomUUID();
       const normalizedPiece = {
         id: pieceId,
@@ -324,7 +499,7 @@ export function useCreateExperimentWizard() {
             ? pieceDraft.previewUrl
             : "",
         mediaPath: pieceDraft.mediaPath || "",
-        exposureSeconds: String(pieceDraft.exposureSeconds || "10").trim(),
+        exposureSeconds: String(exposureNumber),
         previewKind: isVideoSource(pieceDraft) ? "video" : "image",
         imageDisplayMode: pieceDraft.imageDisplayMode || "original",
       };
@@ -342,19 +517,24 @@ export function useCreateExperimentWizard() {
         };
       });
 
-      setSelectedPieceId(pieceId);
-
-      if (shouldCreateNew) {
-        setSelectedPieceId(null);
-        setPieceDraft(createEmptyPieceDraft(resolvedSampleId));
-      } else {
-        setPieceDraft(normalizedPiece);
-      }
+      invalidatePieceDraft();
+      setSelectedPieceId(null);
+      setPieceDraft(createEmptyPieceDraft(resolvedSampleId));
+      notifySuccess(
+        isEditing
+          ? "Peça atualizada com sucesso."
+          : "Peça adicionada à amostra.",
+      );
 
       return pieceId;
-    },
-    [experiment.samples, notifyError, pieceDraft, selectedPieceId],
-  );
+    }, [
+      experiment.samples,
+      invalidatePieceDraft,
+      notifyError,
+      notifySuccess,
+      pieceDraft,
+      selectedPieceId,
+    ]);
 
   const deletePiece = useCallback(
     (pieceId) => {
@@ -373,10 +553,11 @@ export function useCreateExperimentWizard() {
       );
 
       if (selectedPieceId === pieceId) {
+        invalidatePieceDraft();
         setPieceDraft(createEmptyPieceDraft(pieceDraft.sampleId));
       }
     },
-    [pieceDraft.sampleId, selectedPieceId],
+    [invalidatePieceDraft, pieceDraft.sampleId, selectedPieceId],
   );
 
   const moveSample = useCallback((sampleId, direction) => {
@@ -401,38 +582,41 @@ export function useCreateExperimentWizard() {
     });
   }, []);
 
-  const movePiece = useCallback(
-    (pieceId, direction) => {
-      setExperiment((current) => {
-        const currentPieces = current.pieces.filter(
-          (piece) => piece.sampleId === organizationSampleId,
-        );
-        const currentIndex = currentPieces.findIndex(
-          (piece) => piece.id === pieceId,
-        );
-        const nextIndex = currentIndex + direction;
+  const movePiece = useCallback((pieceId, direction) => {
+    setExperiment((current) => {
+      const targetPiece = current.pieces.find((piece) => piece.id === pieceId);
+      if (!targetPiece) {
+        return current;
+      }
 
-        if (
-          currentIndex < 0 ||
-          nextIndex < 0 ||
-          nextIndex >= currentPieces.length
-        ) {
-          return current;
-        }
+      const sampleId = targetPiece.sampleId;
+      const currentPieces = current.pieces.filter(
+        (piece) => piece.sampleId === sampleId,
+      );
+      const currentIndex = currentPieces.findIndex(
+        (piece) => piece.id === pieceId,
+      );
+      const nextIndex = currentIndex + direction;
 
-        return {
-          ...current,
-          pieces: reorderPiecesWithinSample(
-            current.pieces,
-            organizationSampleId,
-            currentIndex,
-            nextIndex,
-          ),
-        };
-      });
-    },
-    [organizationSampleId],
-  );
+      if (
+        currentIndex < 0 ||
+        nextIndex < 0 ||
+        nextIndex >= currentPieces.length
+      ) {
+        return current;
+      }
+
+      return {
+        ...current,
+        pieces: reorderPiecesWithinSample(
+          current.pieces,
+          sampleId,
+          currentIndex,
+          nextIndex,
+        ),
+      };
+    });
+  }, []);
 
   const canContinueToOrganization = useMemo(
     () => canAdvanceFromAssets(experiment.samples, experiment.pieces),
@@ -450,7 +634,7 @@ export function useCreateExperimentWizard() {
     if (!canContinueToOrganization) {
       notifyError("Cada amostra precisa ter pelo menos uma peça.");
       setSubmissionError("Cada amostra precisa ter pelo menos uma peça.");
-      setActiveStep(3);
+      setActiveStep(2);
       return false;
     }
 
@@ -459,7 +643,6 @@ export function useCreateExperimentWizard() {
   }, [
     canContinueToOrganization,
     experiment.basic.name,
-    experiment.participants,
     notifyError,
     setActiveStep,
     setSubmissionError,
@@ -472,20 +655,31 @@ export function useCreateExperimentWizard() {
       return false;
     }
 
-    if (activeStep === 3 && !canContinueToOrganization) {
+    if (activeStep === 2 && !canContinueToOrganization) {
       setSubmissionError("Cada amostra precisa ter pelo menos uma peça.");
       notifyError("Cada amostra precisa ter pelo menos uma peça.");
       return false;
     }
 
+    if (activeStep === 2) {
+      const hasValidOrgSample = experiment.samples.some(
+        (sample) => sample.id === organizationSampleId,
+      );
+      if (!hasValidOrgSample && experiment.samples[0]?.id) {
+        setOrganizationSampleId(experiment.samples[0].id);
+      }
+    }
+
     setSubmissionError("");
-    setActiveStep((current) => Math.min(current + 1, 4));
+    setActiveStep((current) => Math.min(current + 1, 3));
     return true;
   }, [
     activeStep,
     canContinueToOrganization,
     experiment.basic.name,
+    experiment.samples,
     notifyError,
+    organizationSampleId,
   ]);
 
   const goToPreviousStep = useCallback(() => {
@@ -549,34 +743,16 @@ export function useCreateExperimentWizard() {
       setExperiment(nextExperiment);
 
       const defaultSampleId = nextExperiment.samples[0]?.id || null;
-      const defaultPieceId = nextExperiment.pieces[0]?.id || null;
-      const selectedSampleId = options.selectedSampleId ?? defaultSampleId;
-      const selectedPieceId = options.selectedPieceId ?? defaultPieceId;
-
-      setSelectedSampleId(selectedSampleId);
-      setSelectedPieceId(selectedPieceId);
-
-      const selectedSample = nextExperiment.samples.find(
-        (sample) => sample.id === selectedSampleId,
-      );
-      const selectedPiece = nextExperiment.pieces.find(
-        (piece) => piece.id === selectedPieceId,
-      );
-
       const organizationSampleId =
         options.organizationSampleId ??
         nextExperiment.organization?.sampleOrder?.[0] ??
-        selectedSampleId;
+        defaultSampleId;
 
+      setSelectedSampleId(options.selectedSampleId ?? null);
+      setSelectedPieceId(options.selectedPieceId ?? null);
       setOrganizationSampleId(organizationSampleId || null);
-      setSampleDraft(
-        selectedSample ? { ...selectedSample } : createEmptySampleDraft(),
-      );
-      setPieceDraft(
-        selectedPiece
-          ? { ...selectedPiece }
-          : createEmptyPieceDraft(selectedSampleId || ""),
-      );
+      setSampleDraft(createEmptySampleDraft());
+      setPieceDraft(createEmptyPieceDraft(defaultSampleId || ""));
       setActiveStep(options.activeStep ?? 1);
       setSubmissionError("");
       setIsSubmitting(false);
@@ -607,6 +783,7 @@ export function useCreateExperimentWizard() {
     sampleDraft,
     pieceDraft,
     isSubmitting,
+    isUploadingMedia,
     submissionError,
     canContinueToOrganization,
     setActiveStep,
@@ -619,6 +796,7 @@ export function useCreateExperimentWizard() {
     updateBasicField,
 
     updateOrganizationField,
+    updateSamplePieceRandomization,
     updateSampleDraft,
     clearSampleDraft,
     selectSampleForEdit,
@@ -626,6 +804,8 @@ export function useCreateExperimentWizard() {
     deleteSample,
     updatePieceDraft,
     handlePieceFileSelected,
+    clearPieceMedia,
+    detectVideoDurationFromUrl,
     clearPieceDraft,
     selectPieceForEdit,
     savePieceDraft,

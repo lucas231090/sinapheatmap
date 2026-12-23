@@ -31,9 +31,29 @@ function normalizeTarget(rawTarget) {
 
 const apiTarget = normalizeTarget(apiBaseUrl);
 
+// Robôs de prévia (WhatsApp, Facebook, X, Slack) exigem URL absoluta em
+// og:image / twitter:image. Com VITE_PUBLIC_URL definida no build, os caminhos
+// relativos dessas meta tags viram absolutos; sem ela, ficam como estão.
+const publicUrl = String(process.env.VITE_PUBLIC_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+
+function absoluteSocialImagesPlugin() {
+  return {
+    name: "absolute-social-images",
+    transformIndexHtml(html) {
+      if (!publicUrl) return html;
+      return html.replace(
+        /(<meta\s+(?:property|name)="(?:og:image|twitter:image)"\s+content=")(\/[^"]*)"/g,
+        (_, prefix, relativePath) => `${prefix}${publicUrl}${relativePath}"`,
+      );
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [tailwindcss(), react()],
+  plugins: [tailwindcss(), react(), absoluteSocialImagesPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
